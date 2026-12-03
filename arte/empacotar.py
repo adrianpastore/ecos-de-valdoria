@@ -75,12 +75,21 @@ import sys
 if '--herois' in sys.argv:
     for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)
     sys.exit()
-folha('monstros', [
+# monstros comuns de arte/modelos/monstros.py: (sprite, pe = MARGIN do modelo)
+# uma folha por região (folhas muito altas falham em alguns celulares); cada uma vira img/arte/monstros_<região>.js
+COMUNS = {'valdor': [('slime', 2), ('esporinho', 2), ('esporov', 2), ('esquilo', 2.5), ('verme', 5), ('aranha', 3),
+                     ('esqueleto', 2.2), ('orc', 2.2), ('golem', 2.4), ('mimico', 2.4)]}
+def monstros():
+    folha('monstros', [
     ('lobo', quadros_anim(R('lobo.npz')), 3.6, 1, 8, 5),
     ('wyrm', quadros_anim(R('wyrm.npz')), 20*1.15, 1.6, 8, 5),
     ('senhorOssos', quadros_anim(R('ossos.npz')), 4*1.35, 1.7, 8, 5),
     ('raposaAnc', quadros_anim(R('raposa.npz')), 5*1.25, 1.5, 8, 5),
-])
+    ])
+    for reg, lista in COMUNS.items():
+        folha('monstros_' + reg, [(n, quadros_anim(R(n + '.npz')), pe, 1, 8, 5) for n, pe in lista if os.path.exists(R(n + '.npz'))])
+if '--monstros' in sys.argv: monstros(); sys.exit()
+monstros()
 folha('cenario', [('tree1_%d' % k, quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for k in range(4)] +
                  [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
 for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)

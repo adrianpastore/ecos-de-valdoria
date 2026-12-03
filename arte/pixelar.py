@@ -31,8 +31,15 @@ PAL = {
  'lamina_br': ['#c8c0b0', '#f4ecdc', '#ffffff'],
  'tronco': ['#4a2c18', '#6a4224', '#8a5a32'], 'folha': ['#2a6430', '#4a9a42', '#7fd06a'],
  'pedra': ['#64605a', '#96918a', '#c8c4bc'], 'musgo': ['#3e7a32', '#5e9e44', '#8ac85a'],
+ 'geleia': ['#2f8a3a', '#5fcf5a', '#a8f0a0'], 'geleia_br': ['#c8ffc0', '#ffffff', '#ffffff'],
+ 'cogumelo': ['#9a4a1a', '#d8743a', '#ffb080'], 'caule': ['#c8b898', '#efe0c0', '#fff8ec'], 'branco': ['#d8d0c8', '#fff4e0', '#ffffff'],
+ 'esp_roxo': ['#4a1a5a', '#8a3aa0', '#c070d0'], 'esp_luz': ['#8ac030', '#c8ff60', '#f0ffc0'],
+ 'esquilo': ['#8a4a1a', '#c8642a', '#e88a4a'], 'esq_claro': ['#c8a070', '#f4d8b0', '#fff0dc'],
+ 'verme': ['#9a4a6a', '#d87a9a', '#f0a8c0'], 'verme_esc': ['#6a2a48', '#a85478', '#d07ca0'], 'aranha': ['#2a1238', '#3e2152', '#6a3a8a'],
+ 'orc': ['#3a5a1e', '#6b9a3e', '#9ac868'], 'dente': ['#c8c0a0', '#f5f0da', '#ffffff'],
+ 'runa_c': ['#2aa89e', '#54e3d6', '#bfffff'], 'lingua': ['#8a1a24', '#c0303a', '#ff6a6a'],
 }
-PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3}
+PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2}
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 
