@@ -57,6 +57,7 @@ PAL = {
  'pele_af': ['#4a6a5a', '#7a9a8a', '#a8c8b8'], 'polvo': ['#4a2a6a', '#8a4ab8', '#c080f0'], 'branco_n': ['#b8c0cc', '#eef2f8', '#ffffff'],
  'gelo': ['#5aa8d8', '#a8e0ff', '#e8f8ff'], 'pedra_az': ['#4a5068', '#7a8098', '#a8b0c8'], 'pagina': ['#c8bc98', '#f0e8d0', '#fffaf0'],
  'capa_l': ['#4a1a2a', '#7a2a3a', '#a84a5a'], 'robe_az': ['#2a3448', '#3a4a6a', '#5a6a8a'], 'eco': ['#1e1030', '#3a2460', '#5a3a8a'],
+ 'salge': ['#2e5e22', '#5a8e38', '#8cc05a'], 'salg_ve': ['#22361a', '#40582c', '#647a46'], 'manto_e': ['#1a0e24', '#2e1a3c', '#46285a'],
  'eco_br': ['#8a6aff', '#c8a0ff', '#f0e0ff'], 'gaviao': ['#4a3420', '#8a7458', '#b8a080'],
 }
 PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2, 'luz': 2, 'esp_azul': 1.5, 'vermelho': 1.5, 'amarelo': 1.3, 'olho_verde': 5, 'orbe': 2, 'flor': 1.5, 'capacete': 1.3, 'eco_br': 4, 'carang': 1.2}

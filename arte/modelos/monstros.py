@@ -16,7 +16,7 @@ REMAP = {'sentinelaR': {'pedra': 'pedra_az', 'musgo': 'pedra_az'},
          'gaviao': {'abutre': 'gaviao', 'abutre_cl': 'asa_br', 'pele_ab': 'asa_br'},
          'loboN': {'chacal': 'branco_n', 'esq_claro': 'branco_n', 'roupa': 'cinza', 'olho_am': 'celeste'},
          'cabra': {'chacal': 'branco_n', 'esq_claro': 'branco_n', 'roupa': 'pelo_pg'},
-         'aprendiz': {'manto_k': 'robe_az', 'ouro': 'cinza', 'olho_verm': 'eco_br', 'orbe': 'eco_br', 'void': 'void'},
+         'aprendiz': {'manto_k': 'robe_az', 'ouro': 'cinza', 'olho_verm': 'eco_br', 'orbe': 'eco_br', 'void': 'void', 'madeira': 'madeira_esc'},
          'corsario': {'veu': 'capa', 'turbante': 'roupa', 'pele_pg': 'pele_af', 'vermelho': 'couro_esc', 'olho_am': 'olho_verm'}}.get(WHO, {})
 def mid(n):
     n = REMAP.get(n, n)
@@ -52,6 +52,19 @@ def box(name, size, loc, mat, parent=None, bevel=0.3, rot=(0,0,0), lumpy=0, seed
         bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True); bm.normal_update()
         for v in bm.verts: v.co += v.normal*lumpy*noise.noise(v.co*0.5 + Vector((seed, seed*3, 1)))
     return ob_bm(name, bm, mat, parent, loc, rot, smooth=bevel > 0)
+
+def rugo(ob, amp=0.3, freq=0.9, sul=0, nsul=0, cuts=2, seed=0):
+    """textura no próprio modelo: subdivide e mexe a superfície (ruído fino e, com nsul, sulcos em volta do eixo z, como casca ou dobras de pano)"""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True); bm.normal_update()
+    for v in bm.verts:
+        a = math.atan2(v.co.y, v.co.x); o = Vector((seed, seed*1.7, seed*0.3))
+        d = amp*noise.noise(v.co*freq + o)
+        if nsul: d += sul*math.sin(a*nsul + 2.2*noise.noise(v.co*0.35 + o))
+        v.co += v.normal*d
+    bm.to_mesh(ob.data); bm.free()
+    for f in ob.data.polygons: f.use_smooth = True
+    return ob
 
 def cone(name, r1, r2, h, loc, mat, parent=None, rot=(0,0,0), seg=16, caps=True):
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=caps, segments=seg, radius1=r1, radius2=r2, depth=h)
@@ -372,30 +385,51 @@ elif WHO == 'mimico':     # Mímico: o baú que morde
 elif WHO in ('salgueiro', 'salgueiroA'):   # árvores que andam
     vel = WHO == 'salgueiroA'
     ELEV, FRAME, MARGIN = 26, (28, 30) if not vel else (32, 34), 2.4
-    folh = 'salg_v' if vel else 'salg'; K = 1.12 if vel else 1.0
+    folh = 'salg_v' if vel else 'salg'; fesc = folh + 'e'; K = 1.12 if vel else 1.0
+    import random; rnd = random.Random(4 if not vel else 9)
     body = emp('corpo', (0, 0, 0), root); legs = []
     for i, (x, y, ph) in enumerate(((-2.0, -0.6, 0), (2.0, -0.6, math.pi), (0, 1.8, math.pi/2))):
         h = emp('raiz%d' % i, (x*K, y*K, 2.6*K), body)
-        seg('raiz%d' % i, (0, 0, 0), (x*0.5*K, y*0.5*K - 0.6, -2.4*K), 1.1*K, 0.5*K, 'tronco', h)
+        rugo(seg('raiz%d' % i, (0, 0, 0), (x*0.5*K, y*0.5*K - 0.6, -2.4*K), 1.1*K, 0.5*K, 'tronco', h), 0.18, 1.4, 0.15, 5, seed=i)
         legs.append((h, ph))
     tr = emp('tronco', (0, 0, 2.2*K), body)
-    seg('tronco', (0, 0, 0), (0, 0.3, 9.0*K), 2.6*K, 1.9*K, 'tronco', tr)
+    rugo(seg('tronco', (0, 0, 0), (0, 0.3, 9.0*K), 2.6*K, 1.9*K, 'tronco', tr, n=20), 0.22, 1.3, 0.32, 9, cuts=3, seed=3 if vel else 1)
+    for i in range(9):   # sulcos escuros da casca
+        a = i/9*2*math.pi + 0.3; rr_ = 2.45*K
+        seg('sulco%d' % i, (math.cos(a)*rr_, math.sin(a)*rr_, 0.4), (math.cos(a + 0.25)*1.85*K, math.sin(a + 0.25)*1.85*K + 0.3, 8.4*K), 0.28, 0.2, 'madeira_esc', tr, n=4)
+    for i, (x, z, r) in enumerate(((-1.7, 6.6, 0.6), (1.9, 1.2, 0.5), (1.2, 7.8, 0.45))):   # nós da casca
+        sph('no%d' % i, r*K, (x*K, -1.9*K, z*K), 'madeira_esc', tr, s=(1, 0.5, 1.3))
     for k in (-1, 1):
-        box('olho%d' % k, (1.0, 0.5, 0.7), (k*0.95*K, -2.2*K, 3.6*K), 'olho_verm' if vel else 'olho_am', tr, bevel=0.1)
-        seg('galho%d' % k, (k*1.4*K, 0, 5.8*K), (k*4.4*K, -0.6, 7.6*K), 0.7*K, 0.3*K, 'tronco', tr)
-    seg('boca', (-0.8*K, -2.25*K, 2.2*K), (0.8*K, -2.25*K, 2.4*K), 0.3, 0.3, 'olho', tr)
+        sph('cova%d' % k, 1, (k*0.95*K, -2.0*K, 3.6*K), 'madeira_esc', tr, s=(0.85*K, 0.5, 0.65*K))
+        box('olho%d' % k, (0.8, 0.5, 0.55), (k*0.95*K, -2.3*K, 3.6*K), 'olho_verm' if vel else 'olho_am', tr, bevel=0.1)
+        seg('sobr%d' % k, (k*0.3*K, -2.35*K, 4.5*K), (k*1.8*K, -2.2*K, 4.1*K + (0.5 if vel else 0.2)), 0.42, 0.3, 'tronco', tr, n=6)
+        rugo(seg('galho%d' % k, (k*1.4*K, 0, 5.8*K), (k*4.4*K, -0.6, 7.6*K), 0.7*K, 0.3*K, 'tronco', tr), 0.12, 1.5, seed=k+5)
+        seg('galhinho%d' % k, (k*3.4*K, -0.4, 7.1*K), (k*4.0*K, -1.2, 8.6*K), 0.3, 0.12, 'tronco', tr, n=5)
+        sph('folhag%d' % k, 1.0, (k*4.6*K, -0.8, 7.9*K), folh, tr, s=(1.1, 0.9, 0.8), lumpy=0.3, seed=k)
+    sph('boca', 1, (0, -2.2*K, 2.3*K), 'olho', tr, s=(0.95*K, 0.4, 0.42*K))
+    for i, (x, z) in enumerate(((-1.5, 0.6), (1.4, 5.6), (-0.3, 8.4))):   # musgo na casca
+        sph('musgo%d' % i, 0.7*K, (x*K, -1.95*K, z*K), 'musgo', tr, s=(1.3, 0.5, 0.8), lumpy=0.2, seed=i)
     cp = emp('copa', (0, 1.0, 11.2*K), tr)
-    sph('copa', 1, (0, 0, 0), folh, cp, s=(6.6*K, 5.6*K, 3.6*K), lumpy=0.9, seed=11 if vel else 5)
-    import random; rnd = random.Random(4)
-    for i in range(16):
-        a = i/16*2*math.pi; r = 5.6*K
+    rugo(sph('copa', 1, (0, 0, 0), fesc, cp, s=(6.2*K, 5.2*K, 3.3*K), lumpy=0.6, seed=11 if vel else 5), 0.35, 1.8, seed=2)
+    for i in range(26):   # tufos de folhas por cima da copa
+        a = rnd.uniform(0, 2*math.pi); u = rnd.uniform(0.25, 1.0)
+        x, y = math.cos(a)*u*5.0*K, math.sin(a)*u*4.2*K
+        z = 3.3*K*math.sqrt(max(0, 1 - u*u*0.8)) - 0.6
+        te = emp('tufo%d' % i, (x, y, z), cp)   # cada tufo num grupo próprio: ganha contorno por dentro da copa
+        rugo(sph('tufo%d' % i, rnd.uniform(1.5, 2.2)*K, (0, 0, 0), folh if i % 3 else fesc, te, s=(1, 1, 0.75), lumpy=0.3, seed=i),
+             0.45, 2.3, seed=i*3)
+    for i in range(20):
+        a = i/20*2*math.pi; r = 5.5*K
         x, y = math.cos(a)*r, math.sin(a)*r*0.85
         if math.sin(a) < -0.55: continue
-        seg('fio%d' % i, (x, y, -0.4), (x*1.08, y*1.08, -rnd.uniform(4.0, 6.5)*K), 0.75*K, 0.35*K, folh, cp, n=6)
+        L = rnd.uniform(4.0, 6.8)*K; m = folh if i % 2 else fesc
+        seg('fio%d' % i, (x, y, -0.4), (x*1.08, y*1.08, -L), 0.7*K, 0.3*K, m, cp, n=6)
+        for j in range(2): sph('fol%d_%d' % (i, j), 0.55*K, (x*(1.02 + 0.03*j), y*(1.02 + 0.03*j), -L*(0.35 + 0.35*j)), folh, cp, s=(1, 1, 1.4))
     if vel:
-        for i, (x, y, z) in enumerate(((-2.5, -4.6, 0.5), (3.0, -3.8, 1.5), (0.8, -5.0, -1.4))):
-            sph('baga%d' % i, 0.7, (x, y, z), 'vermelho', cp)
-        sph('barba', 1, (0, -2.3*K, 1.0*K), 'musgo', tr, s=(1.5, 0.7, 1.2), lumpy=0.3)
+        for i, (x, y, z) in enumerate(((-2.5, -4.4, 1.2), (3.0, -3.6, 2.0), (0.8, -4.8, 0.4), (-4.2, -2.0, 0.8), (1.9, -3.0, 3.2))):
+            sph('baga%d' % i, 0.65, (x, y, z), 'vermelho', cp)
+        rugo(sph('barba', 1, (0, -2.3*K, 1.0*K), 'musgo', tr, s=(1.6, 0.7, 1.4), lumpy=0.3), 0.15, 2.0)
+        for k in (-1, 1): seg('barbaf%d' % k, (k*0.8, -2.4*K, 0.2*K), (k*1.0, -2.6*K, -1.2*K), 0.35, 0.15, 'musgo', tr, n=5)
     andar(legs, 0.35, body, 0.3)
     ANIM.append(lambda t: rest(cp, dy=0 if t is None else 0.05*math.sin(t)))
 
@@ -652,29 +686,77 @@ elif WHO in ('zumbi', 'saqueador', 'corsario', 'mumia', 'sentinela', 'sacerdote'
         seg('haste', (0, 0, -4.0), (0, 0, 9.0), 0.3, 0.3, 'madeira', lc, n=6)
         cone('ponta', 0.7, 0.05, 2.0, (0, 0, 10.0), 'ouro', lc, seg=6)
         andar(legs, 0.4, body, 0.3)
-    else:  # sacerdote
+    else:  # sacerdote (e o aprendiz, que usa o mesmo corpo com outras cores e roupa rasgada)
+        apr = WHO == 'aprendiz'
         body = emp('corpo', (0, 0, 0), root); legs = []
         robe = emp('manto', (0, 0, 0), body)
-        cone('saia', 4.2, 2.6, 8.0, (0, 0, 4.0), 'manto_k', robe, seg=20)
-        cone('barra', 4.35, 4.3, 0.6, (0, 0, 0.3), 'ouro', robe, seg=20, caps=False)
+        rugo(cone('saia', 4.2, 2.6, 8.0, (0, 0, 4.0), 'manto_k', robe, seg=32, caps=False), 0.14, 1.4, 0.42, 11, cuts=3, seed=4)
+        sl = math.atan((4.2-2.6)/8)
+        if not apr:
+            cone('barra', 4.35, 4.3, 0.6, (0, 0, 0.3), 'ouro', robe, seg=32, caps=False)
+            cone('barra2', 4.2, 4.15, 0.4, (0, 0, 1.0), 'vermelho', robe, seg=32, caps=False)
+            # painel da frente com hieróglifos de ouro
+            pn = emp('painel', (0, -3.55, 3.7), robe, rot=(-sl, 0, 0))
+            box('painel', (2.4, 0.3, 7.0), (0, 0, 0), 'manto_e', pn, bevel=0.1)
+            for k in (-1, 1): box('borda%d' % k, (0.35, 0.4, 7.0), (k*1.3, 0, 0), 'ouro', pn, bevel=0.05)
+            box('hier1', (1.2, 0.45, 0.45), (0, -0.05, 2.2), 'ouro', pn, bevel=0.05)
+            sph('hier2', 0.4, (0, -0.1, 2.2), 'olho_verde', pn)
+            cone('hier3', 0.55, 0.55, 0.4, (0, -0.1, 0.4), 'ouro', pn, rot=(math.pi/2, 0, 0), seg=10)
+            for i in range(3): box('hier4_%d' % i, (0.35, 0.45, 0.35), (-0.5 + i*0.5, -0.05, -1.4 + (i % 2)*0.4), 'ouro', pn, bevel=0.05)
+            cone('hier5', 0.6, 0.05, 0.9, (0, -0.1, -2.8), 'ouro', pn, rot=(0, 0, 0), seg=3)
+            pc = emp('costas', (0, 3.55, 3.7), robe, rot=(sl, 0, 0))   # costas: faixa escura com a coroa de Kharzen
+            box('faixa_c', (2.0, 0.3, 7.0), (0, 0, 0), 'manto_e', pc, bevel=0.1)
+            for k in (-1, 1): box('bordac%d' % k, (0.3, 0.4, 7.0), (k*1.1, 0, 0), 'ouro', pc, bevel=0.05)
+            box('coroa_c', (1.4, 0.45, 0.5), (0, 0.05, 1.8), 'ouro', pc, bevel=0.05)
+            for i in range(3): cone('pontacc%d' % i, 0.3, 0.05, 0.7, (-0.5 + i*0.5, 0.05, 2.35), 'ouro', pc, seg=4)
+        else:
+            for i, (x, z, z2) in enumerate(((1.2, 1.4, 3.6), (-1.0, 4.2, 6.6))):   # rachaduras nas costas
+                seg('rachac%d' % i, (x, 3.9 - z*0.2, z), (x - 0.5, 3.9 - z2*0.2, z2), 0.18, 0.12, 'orbe', robe, n=4)
+            box('remendo2', (1.2, 0.4, 1.0), (-1.3, 3.4, 2.4), 'cinza', robe, bevel=0.1, rot=(sl, 0, -0.3))
+            for i in range(14):   # barra rasgada
+                a = i/14*2*math.pi; r = 4.0
+                cone('trapo%d' % i, 0.75, 0.05, 1.2 + 0.6*(i % 3 == 0), (math.cos(a)*r, math.sin(a)*r, 0.4), 'manto_k', robe, rot=(math.pi, 0, 0), seg=4)
+            box('remendo', (1.4, 0.4, 1.2), (1.4, -3.3, 3.0), 'cinza', robe, bevel=0.1, rot=(-sl, 0, 0.35))
+            for i, (x, z, z2) in enumerate(((-1.6, 2.2, 4.6), (1.0, 5.0, 6.8), (-0.4, 0.8, 1.8))):   # rachaduras de eco no pano
+                seg('racha%d' % i, (x, -3.9 + z*0.2, z), (x + 0.6, -3.9 + z2*0.2, z2), 0.18, 0.12, 'orbe', robe, n=4)
         tr = emp('tronco', (0, 0, 8.0), body)
-        sph('ombros', 1, (0, 0, 0.6), 'manto_k', tr, s=(3.4, 2.4, 1.8))
-        seg('faixa', (0, -2.3, 1.0), (0, -3.2, -7.0), 0.7, 0.9, 'ouro', tr)
+        rugo(sph('ombros', 1, (0, 0, 0.6), 'manto_k', tr, s=(3.4, 2.4, 1.8)), 0.1, 1.6, seed=7)
+        if not apr:
+            sph('colar', 1, (0, -0.2, 1.4), 'ouro', tr, s=(2.9, 2.2, 0.55), cut=lambda c: c.z < -0.2)
+            for i in range(9):
+                a = math.radians(-90 + (i-4)*20); sph('conta%d' % i, 0.32, (math.cos(a)*2.6, math.sin(a)*1.9 - 0.2, 1.25), 'gema' if i % 2 else 'vermelho', tr)
+            sph('escaravelho', 1, (0, -2.25, -0.2), 'gema', tr, s=(0.7, 0.35, 0.85))
+            for k in (-1, 1): seg('asaesc%d' % k, (k*0.4, -2.3, -0.1), (k*1.3, -2.25, 0.3), 0.25, 0.12, 'ouro', tr, n=5)
+            cone('cinto', 2.85, 2.85, 0.6, (0, 0, -0.3), 'ouro', tr, seg=24, caps=False)
+        else:
+            cone('cinto', 2.8, 2.8, 0.45, (0, 0, -0.3), 'corda', tr, seg=20, caps=False)
+            seg('ponta_c', (0.9, -2.6, -0.4), (1.1, -2.9, -2.4), 0.2, 0.2, 'corda', tr, n=4)
+            lv = emp('livro', (-2.4, -1.6, -1.4), tr, rot=(0, 0, 0.4))
+            box('capa_l', (1.6, 0.8, 2.0), (0, 0, 0), 'couro', lv, bevel=0.1)
+            box('folhas_l', (1.3, 0.85, 1.7), (0.15, 0, 0), 'papel', lv, bevel=0.05)
+            sph('vazio', 1, (0, -2.2, 0.6), 'void', tr, s=(0.9, 0.4, 0.9))
         head = emp('cabeca', (0, 0, 3.4), tr)
-        sph('capuz', 2.7, (0, 0.2, 0.2), 'manto_k', head, s=(1, 1.05, 1.1))
+        rugo(sph('capuz', 2.7, (0, 0.2, 0.2), 'manto_k', head, s=(1, 1.05, 1.1)), 0.12, 1.5, 0.12, 6, seed=9)
+        seg('ponta_cap', (0, 1.6, 2.2), (0, 3.2, 0.8), 0.9, 0.2, 'manto_k', head)
         sph('rosto', 1, (0, -1.9, -0.2), 'void', head, s=(1.7, 0.8, 1.6))
+        for i in range(12):   # beira do capuz
+            a = i/12*2*math.pi; sph('beira%d' % i, 0.32, (math.cos(a)*1.85, -2.35 - 0.15*abs(math.cos(a)), -0.2 + math.sin(a)*1.75), 'ouro' if not apr else 'manto_k', head)
         for k in (-1, 1): sph('olho%d' % k, 0.4, (k*0.7, -2.55, 0.1), 'olho_verm', head)
-        if WHO == 'sacerdote': cone('coroa', 1.8, 2.0, 1.0, (0, 0.2, 2.6), 'ferro_esc', head, seg=12, caps=False)
-        for i in range(5 if WHO == 'sacerdote' else 0):
-            a = math.radians(-90 + (i-2)*35); cone('pontac%d' % i, 0.35, 0.05, 1.0, (math.cos(a)*1.9, math.sin(a)*1.9 + 0.2, 3.5), 'ferro_esc', head, seg=5)
+        if not apr:
+            cone('coroa', 1.8, 2.0, 1.0, (0, 0.2, 2.6), 'ferro_esc', head, seg=12, caps=False)
+            for i in range(5):
+                a = math.radians(-90 + (i-2)*35); cone('pontac%d' % i, 0.35, 0.05, 1.0, (math.cos(a)*1.9, math.sin(a)*1.9 + 0.2, 3.5), 'ferro_esc', head, seg=5)
+            sph('rubi_c', 0.35, (0, -1.85, 2.7), 'rubi', head)
         arms = {}
         for k in (-1, 1):
             sh_ = emp('ombro%d' % k, (k*3.0, 0, 0.6), tr, rot=(0, k*0.15, 0))
-            seg('manga%d' % k, (0, 0, 0), (0, -0.3, -4.0), 1.1, 1.5, 'manto_k', sh_)
+            rugo(seg('manga%d' % k, (0, 0, 0), (0, -0.3, -4.0), 1.1, 1.5, 'manto_k', sh_, n=16), 0.08, 1.6, 0.15, 6, seed=k+2)
+            cone('punho%d' % k, 1.55, 1.55, 0.5, (0, -0.3, -3.8), 'ouro' if not apr else 'corda', sh_, seg=16, caps=False)
             sph('mao%d' % k, 0.7, (0, -0.4, -4.4), 'pele_pg', sh_)
             legs.append((sh_, math.pi if k < 0 else 0)); arms[k] = sh_
         st = emp('cajado', (0, -0.5, -4.4), arms[1], rot=(math.radians(-8), 0, 0))
         seg('vara', (0, 0, -4.0), (0, 0, 7.0), 0.35, 0.3, 'madeira', st, n=6)
+        for z in (1.5, 4.5): cone('anel%d' % z, 0.45, 0.45, 0.4, (0, 0, z), 'ouro', st, seg=8)
         sph('orbe', 1.2, (0, 0, 8.0), 'orbe', st)
         for kk in range(3):
             b = math.radians(kk*120); seg('garra%d' % kk, (0, 0, 6.8), (math.cos(b)*1.1, math.sin(b)*1.1, 8.6), 0.25, 0.1, 'ouro', st, n=5)
