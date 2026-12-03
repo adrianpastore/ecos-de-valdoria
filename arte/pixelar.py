@@ -1,0 +1,81 @@
+# Transforma o render do Blender em pixel art do jogo: 3 tons por material e contorno k.
+import numpy as np, sys
+from PIL import Image
+K = (0x1b, 0x13, 0x20)
+PAL = {
+ 'calca': ['#2e2638', '#4a3f58', '#63587a'], 'couro': ['#5a3a1a', '#8a6a42', '#b08a5a'],
+ 'malha': ['#4e566a', '#7d889c', '#a8b2c4'], 'ouro': ['#8a6a20', '#c8a040', '#ffe08a'],
+ 'aco': ['#5d6679', '#98a4b8', '#dfe6ef'], 'pele': ['#c8906c', '#f1c7a0', '#ffe2c4'],
+ 'lamina': ['#7a8498', '#c4cedc', '#f4f8ff'], 'aco_esc': ['#3e4558', '#5d6679', '#98a4b8'],
+ 'olho': ['#1b1320']*3, 'pelo': ['#555766', '#8d8f9c', '#b4b6c2'],
+ 'pelo_claro': ['#8d8f9c', '#c6c8d2', '#e8eaf0'], 'pelo_esc': ['#3e4050', '#555766', '#7a7c8a'],
+ 'olho_am': ['#ffdd33']*3,
+ 'escama': ['#6a1a22', '#b0303a', '#e0584a'], 'barriga': ['#b07a2a', '#e8b048', '#ffd880'],
+ 'asa': ['#4a1018', '#7a2430', '#a83c44'], 'chifre': ['#9a8a70', '#e0d4b8', '#fff8e8'],
+ 'manto': ['#1c1230', '#3a2860', '#5a4290'], 'osso': ['#a8a090', '#e0dccc', '#fffcf0'],
+ 'olho_roxo': ['#d0a0ff']*3, 'gema': ['#1e8a50', '#4ad884', '#c8ffe0'], 'madeira': ['#4a2c18', '#7a5230', '#a07444'],
+ 'creme': ['#d0a060', '#f4d4a0', '#fff2d8'], 'fogo': ['#b83410', '#f07420', '#ffc040'], 'olho_verm': ['#e02020']*3,
+ 'capa': ['#6a1420', '#a82030', '#d84a50'], 'couro_esc': ['#3a2410', '#5a3a1a', '#7a5432'],
+ 'lamina_ep': ['#6a7ea8', '#b8cce8', '#f0f8ff'], 'runa': ['#4ac8ff', '#8ae8ff', '#e0fbff'],
+ 'tronco': ['#4a2c18', '#6a4224', '#8a5a32'], 'folha': ['#2a6430', '#4a9a42', '#7fd06a'],
+ 'pedra': ['#64605a', '#96918a', '#c8c4bc'], 'musgo': ['#3e7a32', '#5e9e44', '#8ac85a'],
+}
+PRIO = {'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3}
+TH = (0.45, 0.95)
+hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
+
+def sh(A, dy, dx, fill=0):
+    B = np.full_like(A, fill); H, W = A.shape
+    B[max(dy,0):H+min(dy,0), max(dx,0):W+min(dx,0)] = A[max(-dy,0):H+min(-dy,0), max(-dx,0):W+min(-dx,0)]
+    return B
+
+TH_M = {'folha': (0.36, 0.7), 'musgo': (0.36, 0.75)}
+def tone(v, m=None):
+    t = TH_M.get(m, TH)
+    return 0 if v < t[0] else 1 if v < t[1] else 2
+
+def pixelate(a, mats, f, outline=True, inner=True):
+    idm, lum, al = a[..., 0].astype(int), a[..., 1], a[..., 2]
+    grp, dep = a[..., 3].astype(int), a[..., 4]
+    H, W = idm.shape; h, w = H//f, W//f
+    out = np.zeros((h, w, 4), np.uint8); G = np.full((h, w), -1); D = np.full((h, w), 1e9)
+    for y in range(h):
+        for x in range(w):
+            sl = (slice(y*f, (y+1)*f), slice(x*f, (x+1)*f))
+            blk = idm[sl]; lb = lum[sl]
+            n = blk.size; ids, cnt = np.unique(blk, return_counts=True)
+            score = {i: c*(PRIO.get(mats[i], 1) if i >= 0 else 1) for i, c in zip(ids, cnt)}
+            if score.get(-1, 0) > n*0.55:
+                continue
+            best = max((i for i in score if i >= 0), key=lambda i: score[i])
+            sel = blk == best
+            v = float(lb[sel].mean())
+            out[y, x, :3] = hx(PAL[mats[best]][tone(v, mats[best])]); out[y, x, 3] = 255
+            gs, gc = np.unique(grp[sl][sel], return_counts=True); G[y, x] = gs[gc.argmax()]
+            D[y, x] = float(np.median(dep[sl][sel]))
+    op = out[..., 3] > 0
+    nb = sum(sh(op, dy, dx).astype(int) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    lone = op & (nb == 0); out[lone] = 0; op &= ~lone
+    if inner:
+        mark = np.zeros_like(op)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            Gq = sh(G, dy, dx, -1); Dq = sh(D, dy, dx, 1e9)
+            mark |= op & (Gq >= 0) & (Gq != G) & (Dq < D - 0.9)
+        out[mark, :3] = K
+    if outline:
+        ring = np.zeros_like(op)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ring |= sh(op, dy, dx)
+        ring &= ~op; out[ring, :3] = K; out[ring, 3] = 255
+    return out
+
+def smooth(a, mats):
+    """Versão sem pixelar: o render grande com os mesmos tons (para ver o modelo)."""
+    idm, lum, al = a[..., 0].astype(int), a[..., 1], a[..., 2]
+    out = np.zeros(idm.shape + (4,), np.uint8)
+    for i, m in enumerate(mats):
+        sel = idm == i
+        for t in range(3):
+            s2 = sel & (np.vectorize(tone)(lum) == t) if False else sel & ((lum >= ([-9]+list(TH))[t]) & (lum < (list(TH)+[9])[t]))
+            out[s2, :3] = hx(PAL[m][t]); out[s2, 3] = 255
+    return out

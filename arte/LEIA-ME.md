@@ -1,0 +1,28 @@
+# Arte do Blender (visual novo)
+
+Decidido pelo dono em 03/12/2026: toda a arte do jogo vai ser refeita no Blender e virar pixel art com o dobro de detalhe.
+Enquanto a troca acontece, o visual novo é uma opção (ajuda ❓ → Visual: Clássico / Novo). O que ainda não tem desenho novo usa o antigo.
+
+## Folha de estilo (o que não pode mudar entre um desenho e outro)
+- **Dobro de detalhe:** cada pixel do jogo vira 2×2. O render sai 8× maior e o `pixelar.py` reduz para 2×.
+- **Câmera ortográfica**, olhando de cima em 3/4: 18° para heróis e gente (o rosto aparece), 30° para bichos e cenário, 24° para chefes em pé altos.
+- **Luz** de sol do alto à esquerda (a mesma dos desenhos antigos) e luz ambiente cinza.
+- **3 tons por material** (paletas em `PAL`, no `pixelar.py`), sem degradê. Material novo = 3 cores novas em `PAL`.
+- **Contorno escuro `#1b1320`** por fora e linhas internas onde uma peça fica na frente de outra.
+- **8 direções** (S, SE, E, NE, N, NO, O, SO) para quem anda, com 5 quadros cada (parado + 4 passos). Cenário: 1 direção, 1 quadro, com sombra no chão.
+- **Tamanho na tela** igual ao do desenho antigo (chefes medidos na `scale` do `MDEF`).
+
+## Como gerar (na nuvem: `pip install bpy pillow numpy`)
+```
+cd arte
+python3 modelos/heroi_e_lobo.py --who lobo
+python3 modelos/chefes.py --who wyrm    # e ossos, raposa
+python3 modelos/cenario.py
+python3 empacotar.py                     # junta tudo em img/arte/*.js
+```
+Os renders brutos ficam em `arte/render/` (fora do git). As folhas prontas (`img/arte/*.js`) vão para o git: o jogo não precisa do Blender.
+
+## Desenho novo
+1. Modele em `modelos/` (peças simples por roteiro, cada parte com um material de `PAL`).
+2. Acrescente em `empacotar.py`, com o **mesmo nome do sprite antigo** (`SPR`): é ele que é trocado.
+3. Rode o teste de fumaça: ele confere que todo desenho novo tem um antigo de mesmo nome e desenha sem erro.
