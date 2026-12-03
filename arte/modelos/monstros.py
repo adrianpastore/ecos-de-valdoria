@@ -214,7 +214,8 @@ elif WHO == 'aranha':     # Aranha do Pântano
         lift(body, 0 if t is None else 0.3*abs(math.sin(t*2)))
     ANIM.append(f)
 
-elif WHO == 'esqueleto':  # Esqueleto Guerreiro: escudo e espada
+elif WHO in ('esqueleto', 'esqArq'):  # Esqueleto Guerreiro (escudo e espada) e Esqueleto Arqueiro (capuz, arco e aljava)
+    arq = WHO == 'esqArq'
     ELEV, FRAME, MARGIN = 20, (26, 26), 2.2
     body = emp('corpo', (0, 0, 0), root); legs = []
     for k in (-1, 1):
@@ -237,7 +238,7 @@ elif WHO == 'esqueleto':  # Esqueleto Guerreiro: escudo e espada
     box('dentes', (2.2, 0.3, 0.4), (0, -2.55, -1.8), 'olho', head, bevel=0)
     for k in (-1, 1):
         sph('orbita%d' % k, 0.85, (k*1.0, -2.2, 0.3), 'olho', head, s=(1, 0.6, 1.1))
-        sph('brilho%d' % k, 0.35, (k*1.0, -2.6, 0.3), 'olho_verm', head)
+        sph('brilho%d' % k, 0.35, (k*1.0, -2.6, 0.3), 'celeste' if arq else 'olho_verm', head)
     box('nariz', (0.5, 0.4, 0.7), (0, -2.6, -0.8), 'olho', head, bevel=0)
     arms = {}
     for k in (-1, 1):
@@ -246,6 +247,21 @@ elif WHO == 'esqueleto':  # Esqueleto Guerreiro: escudo e espada
         seg('radio%d' % k, (0, 0, -3.0), (0, -1.2, -5.4), 0.4, 0.35, 'osso', sh_)
         sph('mao%d' % k, 0.6, (0, -1.3, -5.7), 'osso', sh_)
         legs.append((sh_, math.pi if k < 0 else 0)); arms[k] = sh_
+    if arq:
+        sph('capuz', 2.95, (0, 0.35, 0.4), 'capuz', head, s=(1.05, 1.05, 1.08), cut=lambda c: c.y < -1.2 and c.z < 2.0)
+        cone('ponta_c', 1.2, 0.1, 2.0, (0, 2.4, 1.0), 'capuz', head, rot=(math.radians(-70), 0, 0), seg=10)
+        sph('capa', 1, (0, 0.8, 5.4), 'capuz', tr, s=(3.2, 2.2, 1.6))
+        seg('capa_c', (0, 1.6, 5.4), (0, 2.2, 0.6), 2.6, 3.0, 'capuz', tr)
+        aj = emp('aljava', (1.2, 2.4, 4.0), tr, rot=(math.radians(-15), math.radians(20), 0))
+        seg('aljava', (0, 0, -2.0), (0, 0, 2.6), 0.9, 1.0, 'couro', aj)
+        for i in range(3): seg('flecha%d' % i, (0.3*(i-1), 0, 2.4), (0.35*(i-1), 0, 3.8), 0.2, 0.25, 'osso', aj, n=5)
+        bw = emp('arco', (0, -1.4, -5.7), arms[-1], rot=(0, 0, 0))
+        pts = [(0, -2.4*math.sin(math.radians(-60 + k*15)) + 2.6, 0) for k in range(9)]
+        pts = [(0, -0.8 - 1.4*math.cos(math.radians(-60 + k*15)), 4.2*math.sin(math.radians(-60 + k*15))) for k in range(9)]
+        for i in range(8): seg('arco%d' % i, pts[i], pts[i+1], 0.35, 0.35, 'madeira', bw, n=6)
+        seg('corda', pts[0], pts[-1], 0.1, 0.1, 'osso', bw, n=4)
+        andar(legs, 0.45, body, 0.3)
+if WHO == 'esqueleto':
     sw = emp('espada', (0, -1.4, -5.7), arms[1], rot=(math.radians(-60), 0, 0))
     box('lamina', (0.9, 0.35, 6.8), (0, 0, 4.2), 'aco', sw, bevel=0.1)
     box('guarda', (2.4, 0.6, 0.5), (0, 0, 0.7), 'ferro_esc', sw, bevel=0.1)
@@ -256,6 +272,7 @@ elif WHO == 'esqueleto':  # Esqueleto Guerreiro: escudo e espada
     sph('umbo', 1.0, (0, -0.4, 0), 'aco', shd, s=(1, 0.6, 1))
     andar(legs, 0.45, body, 0.3)
 
+if WHO in ('esqueleto', 'esqArq'): pass
 elif WHO == 'orc':        # Orc Saqueador: verde, presas e machado
     ELEV, FRAME, MARGIN = 20, (28, 26), 2.2
     body, tr, head, legs, arms = humanoide('orc', 'couro', h_perna=4.4, larg=6.4, alt_tronco=5.4, braco=4.6, cabeca_r=2.6, grosso=1.25)
@@ -343,6 +360,479 @@ elif WHO == 'mimico':     # Mímico: o baú que morde
         rest(lng, dx=0 if t is None else 0.2*math.sin(t*2 + 1))
     ANIM.append(f)
     andar(legs, 0.6, body, 0.6)
+elif WHO in ('salgueiro', 'salgueiroA'):   # árvores que andam
+    vel = WHO == 'salgueiroA'
+    ELEV, FRAME, MARGIN = 26, (28, 30) if not vel else (32, 34), 2.4
+    folh = 'salg_v' if vel else 'salg'; K = 1.12 if vel else 1.0
+    body = emp('corpo', (0, 0, 0), root); legs = []
+    for i, (x, y, ph) in enumerate(((-2.0, -0.6, 0), (2.0, -0.6, math.pi), (0, 1.8, math.pi/2))):
+        h = emp('raiz%d' % i, (x*K, y*K, 2.6*K), body)
+        seg('raiz%d' % i, (0, 0, 0), (x*0.5*K, y*0.5*K - 0.6, -2.4*K), 1.1*K, 0.5*K, 'tronco', h)
+        legs.append((h, ph))
+    tr = emp('tronco', (0, 0, 2.2*K), body)
+    seg('tronco', (0, 0, 0), (0, 0.3, 9.0*K), 2.6*K, 1.9*K, 'tronco', tr)
+    for k in (-1, 1):
+        box('olho%d' % k, (1.0, 0.5, 0.7), (k*0.95*K, -2.2*K, 3.6*K), 'olho_verm' if vel else 'olho_am', tr, bevel=0.1)
+        seg('galho%d' % k, (k*1.4*K, 0, 5.8*K), (k*4.4*K, -0.6, 7.6*K), 0.7*K, 0.3*K, 'tronco', tr)
+    seg('boca', (-0.8*K, -2.25*K, 2.2*K), (0.8*K, -2.25*K, 2.4*K), 0.3, 0.3, 'olho', tr)
+    cp = emp('copa', (0, 1.0, 11.2*K), tr)
+    sph('copa', 1, (0, 0, 0), folh, cp, s=(6.6*K, 5.6*K, 3.6*K), lumpy=0.9, seed=11 if vel else 5)
+    import random; rnd = random.Random(4)
+    for i in range(16):
+        a = i/16*2*math.pi; r = 5.6*K
+        x, y = math.cos(a)*r, math.sin(a)*r*0.85
+        if math.sin(a) < -0.55: continue
+        seg('fio%d' % i, (x, y, -0.4), (x*1.08, y*1.08, -rnd.uniform(4.0, 6.5)*K), 0.75*K, 0.35*K, folh, cp, n=6)
+    if vel:
+        for i, (x, y, z) in enumerate(((-2.5, -4.6, 0.5), (3.0, -3.8, 1.5), (0.8, -5.0, -1.4))):
+            sph('baga%d' % i, 0.7, (x, y, z), 'vermelho', cp)
+        sph('barba', 1, (0, -2.3*K, 1.0*K), 'musgo', tr, s=(1.5, 0.7, 1.2), lumpy=0.3)
+    andar(legs, 0.35, body, 0.3)
+    ANIM.append(lambda t: rest(cp, dy=0 if t is None else 0.05*math.sin(t)))
+
+elif WHO in ('guaxinim', 'raposa'):   # quadrúpedes pequenos
+    gx = WHO == 'guaxinim'
+    ELEV, FRAME, MARGIN = 30, (24, 22) if gx else (26, 23), 2.5
+    pel, cl = ('guax', 'guax_cl') if gx else ('espirito', 'espirito')
+    body = emp('corpo', (0, 0, 0), root)
+    sph('tronco', 1, (0, 0.6, 4.6), pel, body, s=(2.5, 4.4, 2.5) if gx else (2.1, 4.6, 2.2))
+    if gx: sph('barriga', 1, (0, -0.6, 4.0), cl, body, s=(1.8, 2.6, 1.8))
+    head = emp('cabeca', (0, -3.8, 6.6 if gx else 7.4), body)
+    sph('cranio', 2.4 if gx else 2.2, (0, 0, 0), pel, head, s=(1.05, 1, 0.92))
+    if gx:
+        seg('focinho', (0, -1.6, -0.6), (0, -3.6, -0.9), 1.2, 0.5, cl, head)
+        for k in (-1, 1): sph('masc%d' % k, 1.0, (k*1.05, -1.9, 0.4), 'mascara', head, s=(1.2, 0.5, 0.8))
+        sph('testa', 0.8, (0, -2.0, 1.3), cl, head, s=(0.7, 0.4, 1))
+        olhos(head, -2.3, 0.45, 1.05, 0.4, mat='guax_cl', s=(1, 0.5, 1))
+    else:
+        seg('focinho', (0, -1.4, -0.5), (0, -4.6, -1.0), 1.3, 0.4, pel, head)
+        for k in (-1, 1):
+            box('olho%d' % k, (0.8, 0.5, 0.5), (k*1.0, -1.9, 0.5), 'vermelho', head, bevel=0.1)
+            seg('marca%d' % k, (k*0.8, -0.8, 1.6), (k*0.3, -2.4, 1.0), 0.35, 0.2, 'esp_azul', head, n=6)
+    sph('nariz', 0.45, (0, -3.7 if gx else -4.7, -0.8), 'olho', head)
+    for k in (-1, 1):
+        seg('orelha%d' % k, (k*1.3, 0.3, 1.5), (k*1.9, 0.5, 3.6 if gx else 4.0), 0.9, 0.12, pel, head)
+        if not gx: seg('orelhap%d' % k, (k*1.8, 0.5, 3.2), (k*1.95, 0.5, 4.1), 0.4, 0.05, 'esp_azul', head, n=6)
+    legs = []
+    for nm, x, y, ph in (('fe', -1.3, -2.2, 0), ('fd', 1.3, -2.2, math.pi), ('te', -1.4, 3.0, math.pi), ('td', 1.4, 3.0, 0)):
+        h = emp('perna'+nm, (x, y, 3.8), body)
+        seg('perna'+nm, (0, 0, 0), (0, 0, -3.3), 0.7, 0.5, pel if gx or True else pel, h)
+        sph('pata'+nm, 0.6, (0, -0.4, -3.3), 'mascara' if gx else 'esp_azul', h, s=(1, 1.4, 0.6)); legs.append((h, ph))
+    caudas = []
+    if gx:
+        tl = emp('rabo', (0, 4.6, 5.0), body, rot=(math.radians(-35), 0, 0))
+        for i in range(6): sph('anel%d' % i, 1.5 - i*0.08, (0, 0, 0.6 + i*1.25), 'mascara' if i % 2 else pel, tl)
+        caudas.append((tl, 0))
+    else:
+        for i, yaw in enumerate((-0.45, 0, 0.45)):
+            tb = emp('cauda%d' % i, (0, 4.8, 5.0), body, rot=(0, 0, yaw))
+            tp = emp('caudap%d' % i, (0, 0, 0), tb, rot=(math.radians(-50), 0, 0))
+            for k, r in enumerate((1.2, 1.6, 1.7, 1.4, 0.9)):
+                sph('c%d_%d' % (i, k), r, (0, 0, 0.8 + k*1.5), 'esp_azul' if k >= 3 else pel, tp, lumpy=0.25, seed=i*5+k)
+            caudas.append((tp, i))
+    andar(legs, 0.65, body, 0.6)
+    ANIM.append(lambda t: [rest(tp, dy=0 if t is None else 0.18*math.sin(t*2 + i)) for tp, i in caudas])
+
+elif WHO == 'jiboia':     # Jiboia: cobra verde de manchas amarelas
+    ELEV, FRAME, MARGIN = 32, (28, 26), 5
+    body = emp('corpo', (0, -5.5, 0), root); SEGS = []
+    for i in range(10):
+        r = (1.9, 2.0, 2.0, 1.95, 1.85, 1.7, 1.5, 1.25, 1.0, 0.7)[i]
+        e = emp('anel%d' % i, (0, -2.0 + i*1.6, r), body)
+        sph('seg%d' % i, r, (0, 0, 0), 'jiboia', e, s=(1, 0.95, 0.85))
+        if i % 2 == 0 and i < 9: sph('mancha%d' % i, r*0.55, (0, 0, r*0.72), 'amarelo', e, s=(1.2, 1, 0.45))
+        SEGS.append((e, i))
+    hd = emp('cabeca', (0, -3.6, 6.4), body, rot=(math.radians(10), 0, 0))
+    seg('pescoco', (0, 1.6, -4.4), (0, 0.6, -2.2), 1.9, 1.8, 'jiboia', hd)
+    seg('pescoco2', (0, 0.6, -2.4), (0, 0.2, -0.4), 1.8, 1.7, 'jiboia', hd)
+    sph('cranio', 1, (0, -0.8, 0), 'jiboia', hd, s=(2.0, 2.6, 1.3))
+    sph('queixo', 1, (0, -1.0, -0.6), 'amarelo', hd, s=(1.5, 2.0, 0.6))
+    olhos(hd, -1.9, 0.7, 1.35, 0.45, mat='olho_am', s=(1, 0.8, 1))
+    seg('lingua', (0, -3.2, -0.3), (0, -4.6, -0.6), 0.22, 0.15, 'vermelho', hd, n=6)
+    for k in (-1, 1): seg('forq%d' % k, (0, -4.5, -0.6), (k*0.5, -5.2, -0.7), 0.15, 0.1, 'vermelho', hd, n=6)
+    def f(t):
+        for e, i in SEGS:
+            l = e['l0']; e.location = (l[0] + (0 if t is None else 1.2*math.sin(t - i*0.7)) + 0.7*math.sin(i*0.7), l[1], l[2])
+        rest(hd, dz=0 if t is None else 0.12*math.sin(t))
+    ANIM.append(f)
+
+elif WHO == 'pegrande':   # Pé-Grande: macacão peludo de pés enormes
+    ELEV, FRAME, MARGIN = 22, (28, 28), 2.4
+    body, tr, head, legs, arms = humanoide('pelo_pg', 'pelo_pg', h_perna=4.2, larg=7.0, alt_tronco=5.6, braco=6.0, cabeca_r=2.6, grosso=1.45)
+    for k in (-1, 1):
+        sph('pe%d' % k, 1, (0, -1.0, -3.7), 'pele_pg', arms['pe%d' % k], s=(1.6, 2.6, 0.75))
+        sph('mao%dg' % k, 1.3, (0, -0.2, -6.3), 'pele_pg', arms[k])
+        sph('ombro%d' % k, 1.6, (0, 0, 0), 'pelo_pg', arms[k], lumpy=0.4, seed=k)
+    sph('torso', 1, (0, 0.3, 3.4), 'pelo_pg', tr, s=(3.9, 3.0, 3.6), lumpy=0.5, seed=2)
+    sph('peito', 1, (0, -2.0, 3.6), 'pele_pg', tr, s=(2.4, 1.0, 2.0))
+    sph('cranio', 2.8, (0, 0.3, 0), 'pelo_pg', head, s=(1, 1, 1.05), lumpy=0.35, seed=4)
+    sph('cara', 1, (0, -2.0, -0.5), 'pele_pg', head, s=(2.1, 1.3, 2.0))
+    box('sobrancelha', (3.4, 0.8, 0.6), (0, -2.6, 0.9), 'pelo_pg', head, bevel=0.25)
+    olhos(head, -3.15, 0.2, 0.85, 0.42, s=(1, 0.5, 1.1))
+    sph('nariz', 0.45, (0, -3.3, -0.6), 'pelo_pg', head, s=(1.5, 0.6, 0.8))
+    andar(legs, 0.4, body, 0.4)
+
+elif WHO == 'lanterna':   # Lanterna Errante: lanterna de papel viva que flutua
+    ELEV, FRAME, MARGIN = 26, (20, 28), 2
+    body = emp('corpo', (0, 0, 6.0), root)
+    sph('papel', 1, (0, 0, 4.4), 'papel', body, s=(4.3, 4.3, 5.0))
+    for z in (1.5, 4.4, 7.3):
+        cone('faixa%d' % z, 4.3*math.sqrt(1 - ((z - 4.4)/5.0)**2) + 0.15, 4.3*math.sqrt(1 - ((z - 4.4)/5.0)**2) + 0.15, 0.55, (0, 0, z),
+             'ouro' if z != 4.4 else 'luz', body, seg=20, caps=False)
+    cone('tampa', 2.2, 1.6, 1.0, (0, 0, 9.6), 'madeira', body, seg=14)
+    cone('base', 1.8, 2.3, 0.9, (0, 0, -0.7), 'madeira', body, seg=14)
+    seg('borla', (0, 0, -1.2), (0, 0, -3.4), 0.5, 0.2, 'ouro', body, n=8)
+    seg('chama', (0, 0, 10.1), (0, 0, 12.0), 0.7, 0.05, 'luz', body, n=8)
+    for k in (-1, 1): sph('olho%d' % k, 0.85, (k*1.45, -3.95, 5.6), 'olho', body, s=(1, 0.5, 1.4))
+    sph('boca', 1, (0, -4.05, 3.0), 'luz', body, s=(1.6, 0.5, 0.8))
+    def f(t):
+        lift(body, 0 if t is None else 0.8*math.sin(t))
+        rest(body, dy=0 if t is None else 0.1*math.sin(t*1 + 1))
+    ANIM.append(f)
+
+elif WHO == 'duende':     # Duende do Porrete: gorro vermelho e porrete
+    ELEV, FRAME, MARGIN = 22, (26, 26), 2.2
+    body, tr, head, legs, arms = humanoide('duende', 'couro', h_perna=3.0, larg=4.4, alt_tronco=3.8, braco=3.4, cabeca_r=2.4, grosso=0.95)
+    for k in (-1, 1): sph('bota%d' % k, 1.0, (0, -0.4, -2.5), 'couro_esc', arms['pe%d' % k], s=(1, 1.5, 0.7))
+    box('tunica', (4.6, 3.4, 4.0), (0, 0, 1.6), 'jiboia', tr, bevel=1.0)
+    box('cinto', (4.8, 3.6, 0.6), (0, 0, 0.9), 'couro_esc', tr, bevel=0.2)
+    sph('cranio', 2.5, (0, 0, 0), 'duende', head, s=(1.1, 1, 0.95))
+    seg('nariz', (0, -2.2, -0.2), (0, -3.6, -0.6), 0.75, 0.3, 'duende', head)
+    for k in (-1, 1):
+        seg('orelha%d' % k, (k*2.3, 0, 0.2), (k*4.2, 0.4, 1.2), 0.8, 0.1, 'duende', head)
+        box('olho%d' % k, (0.6, 0.4, 0.6), (k*0.95, -2.25, 0.5), 'olho_am', head, bevel=0.05)
+    sph('barba', 1, (0, -1.6, -1.8), 'guax_cl', head, s=(1.6, 0.9, 1.4), lumpy=0.2)
+    gor = emp('gorro', (0, 0.2, 1.4), head, rot=(math.radians(20), 0, 0))
+    cone('gorro', 2.7, 0.2, 5.0, (0, 0, 2.2), 'gorro', gor, seg=16)
+    cone('aba_g', 2.8, 2.8, 0.7, (0, 0, -0.1), 'gorro', gor, seg=16)
+    cl = emp('porrete', (0, -0.7, -3.6), arms[1], rot=(math.radians(-50), 0, 0))
+    seg('cabo', (0, 0, -0.6), (0, 0, 2.5), 0.45, 0.6, 'madeira', cl)
+    sph('maca', 1, (0, 0, 4.0), 'madeira', cl, s=(1.4, 1.4, 2.0), lumpy=0.3)
+    for i in range(4):
+        a = i*math.pi/2; cone('prego%d' % i, 0.25, 0.02, 0.9, (math.cos(a)*1.5, math.sin(a)*1.5, 4.2), 'aco', cl, rot=(0, math.pi/2, a), seg=5)
+    andar(legs, 0.55, body, 0.4)
+
+elif WHO == 'totem':      # Totem Guardião: poste de rostos entalhados com asas
+    ELEV, FRAME, MARGIN = 22, (26, 32), 2.2
+    body = emp('corpo', (0, 0, 0), root)
+    box('base', (6.0, 6.0, 2.0), (0, 0, 1.0), 'pedra', body, bevel=0.5, lumpy=0.2)
+    for i, (z, cor) in enumerate(((5.0, 'totem_m'), (11.0, 'totem_m'))):
+        box('bloco%d' % i, (4.6, 4.2, 5.6), (0, 0, z), 'totem_m', body, bevel=0.8)
+        for k in (-1, 1):
+            box('olho%d_%d' % (i, k), (1.1, 0.4, 0.8), (k*1.1, -2.15, z + 1.0), 'olho_am', body, bevel=0.1)
+            box('sob%d_%d' % (i, k), (1.6, 0.6, 0.5), (k*1.1, -2.2, z + 1.9), 'vermelho', body, bevel=0.1, rot=(0, k*0.25, 0))
+        box('boca%d' % i, (2.6, 0.4, 1.0), (0, -2.15, z - 1.2), 'vermelho', body, bevel=0.1)
+        box('dentes%d' % i, (2.0, 0.45, 0.35), (0, -2.2, z - 1.0), 'dente', body, bevel=0)
+        box('faixa%d' % i, (4.8, 4.4, 0.5), (0, 0, z - 2.6), 'vermelho', body, bevel=0.1)
+    box('topo', (4.4, 4.0, 3.4), (0, 0, 15.6), 'teal', body, bevel=0.8)
+    cone('bico', 1.0, 0.1, 2.2, (0, -2.6, 15.2), 'amarelo', body, rot=(math.radians(100), 0, 0), seg=8)
+    for k in (-1, 1):
+        box('olhot%d' % k, (0.9, 0.4, 0.9), (k*1.1, -2.05, 16.4), 'amarelo', body, bevel=0.1)
+        asa = emp('asa%d' % k, (k*2.2, 0, 15.2), body, rot=(0, -k*0.35, 0))
+        box('asa%d' % k, (5.0, 1.0, 2.2), (k*2.6, 0, 1.0), 'teal', asa, bevel=0.4)
+        box('pena%d' % k, (2.4, 1.1, 1.4), (k*4.6, 0, 2.6), 'teal', asa, bevel=0.3, rot=(0, k*0.5, 0))
+    ANIM.append(lambda t: None)
+elif WHO == 'morcego':    # Morcego da Caverna: asas batendo
+    ELEV, FRAME, MARGIN = 30, (30, 22), 2
+    body = emp('corpo', (0, 0, 7.0), root)
+    sph('tronco', 1, (0, 0.4, 0), 'morcego', body, s=(2.0, 2.2, 2.4))
+    head = emp('cabeca', (0, -1.4, 2.6), body)
+    sph('cranio', 1.9, (0, 0, 0), 'morcego', head)
+    seg('focinho', (0, -1.4, -0.3), (0, -2.4, -0.6), 0.9, 0.5, 'asa_m', head)
+    for k in (-1, 1):
+        seg('orelha%d' % k, (k*1.0, 0, 1.2), (k*1.7, 0.2, 3.6), 0.8, 0.1, 'morcego', head)
+        sph('olho%d' % k, 0.45, (k*0.75, -1.65, 0.4), 'olho_verm', head)
+        cone('presa%d' % k, 0.2, 0.02, 0.7, (k*0.35, -2.3, -1.1), 'dente', head, rot=(math.radians(180), 0, 0), seg=5)
+    asas = []
+    for k in (-1, 1):
+        w = emp('asa%d' % k, (k*1.6, 0.2, 0.8), body)
+        P = [(0, 0, 0), (k*4.5, 0.4, 2.6), (k*10, 1.0, 1.0), (k*8.5, 1.6, -2.6), (k*5.6, 1.0, -1.8), (k*3.4, 1.2, -3.4), (k*1.2, 0.8, -1.6)]
+        bm = bmesh.new(); vs = [bm.verts.new(q) for q in P]
+        for i in range(1, len(vs)-1): bm.faces.new((vs[0], vs[i], vs[i+1]))
+        ob_bm('memb%d' % k, bm, 'asa_m', w, smooth=False)
+        seg('osso%d' % k, P[0], P[1], 0.45, 0.35, 'morcego', w); seg('osso2%d' % k, P[1], P[2], 0.35, 0.15, 'morcego', w)
+        for q in (P[3], P[5]): seg('dedo%d%d' % (k, q[2]), P[1], q, 0.2, 0.12, 'morcego', w, n=5)
+        asas.append((w, k))
+    for k in (-1, 1): seg('pe%d' % k, (k*0.8, 0.8, -2.0), (k*0.9, 1.0, -3.2), 0.35, 0.25, 'asa_m', body, n=6)
+    def f(t):
+        tt = 0 if t is None else t
+        for w, k in asas: rest(w, dy=-k*(0.55*math.sin(tt*2) if t is not None else 0.15))
+        lift(body, 0 if t is None else 1.0*math.sin(tt*2 + 0.8))
+    ANIM.append(f)
+
+elif WHO in ('zumbi', 'saqueador', 'mumia', 'sentinela', 'sacerdote'):   # gente que anda (morta ou viva)
+    ELEV, FRAME, MARGIN = 20, (26, 28), 2.2
+    if WHO == 'zumbi':
+        body, tr, head, legs, arms = humanoide('zumbi', 'roupa', h_perna=4.0, larg=5.4, alt_tronco=5.0, braco=4.6, cabeca_r=2.6, grosso=1.05)
+        for k in (-1, 1):
+            seg('calca%d' % k, (0, 0, 0.2), (0, 0, -3.0), 1.25, 1.15, 'roupa', arms['pe%d' % k])
+            sph('bota%d' % k, 1.2, (0, -0.4, -3.5), 'couro_esc', arms['pe%d' % k], s=(1, 1.4, 0.7))
+        box('camisa', (5.6, 3.8, 5.0), (0, 0, 2.4), 'roupa', tr, bevel=1.0)
+        box('rasgo', (2.0, 0.4, 1.6), (0.8, -1.95, 1.8), 'zumbi', tr, bevel=0.2)
+        box('suspensor', (0.6, 3.9, 4.6), (-1.4, 0, 2.6), 'couro_esc', tr, bevel=0.1)
+        sph('cranio', 2.6, (0, 0, 0), 'zumbi', head, s=(1, 1, 0.98))
+        for k in (-1, 1): box('olho%d' % k, (0.8, 0.4, 0.6), (k*1.0, -2.45, 0.2), 'olho_am', head, bevel=0.05)
+        box('boca', (1.8, 0.4, 0.5), (0, -2.45, -1.2), 'olho', head, bevel=0.05)
+        cap = emp('capacete', (0, 0, 0.9), head)
+        sph('capacete', 2.95, (0, 0, 0), 'capacete', cap, s=(1, 1.05, 0.8), cut=lambda c: c.z < 0)
+        cone('aba_c', 3.4, 3.4, 0.4, (0, 0, 0.1), 'capacete', cap, seg=20)
+        box('lampada', (1.2, 0.6, 1.0), (0, -2.9, 1.0), 'luz', cap, bevel=0.15)
+        for k in (-1, 1): rest(arms[k], dx=math.radians(-70)); arms[k]['r0'] = list(arms[k].rotation_euler)
+        pk = emp('picareta', (0, -0.3, -4.9), arms[1], rot=(math.radians(10), 0, 0))
+        seg('cabo', (0, 0, -1.0), (0, 0, 5.0), 0.35, 0.35, 'madeira', pk)
+        seg('ferro', (0, -3.0, 4.8), (0, 3.0, 4.8), 0.5, 0.15, 'aco', pk, n=6)
+        andar([(h, ph) for h, ph in legs if 'quadril' in h.name], 0.35, body, 0.3)
+    elif WHO == 'saqueador':
+        body, tr, head, legs, arms = humanoide('veu', 'veu', h_perna=4.4, larg=5.4, alt_tronco=5.2, braco=4.6, cabeca_r=2.5, grosso=1.0)
+        for k in (-1, 1):
+            seg('calca%d' % k, (0, 0, 0.2), (0, 0, -3.4), 1.3, 1.0, 'turbante', arms['pe%d' % k])
+            sph('bota%d' % k, 1.1, (0, -0.4, -3.9), 'couro', arms['pe%d' % k], s=(1, 1.5, 0.7))
+            sph('mao%dp' % k, 0.85, (0, 0, -4.9), 'pele_pg', arms[k])
+        box('tunica', (5.6, 3.8, 5.4), (0, 0, 2.4), 'veu', tr, bevel=1.0)
+        box('faixa', (5.8, 4.0, 1.0), (0, 0, 1.0), 'vermelho', tr, bevel=0.3)
+        seg('bandoleira', (-2.6, -1.95, 4.8), (2.4, -1.95, 1.0), 0.45, 0.45, 'couro', tr, n=6)
+        sph('cranio', 2.5, (0, 0, 0), 'pele_pg', head)
+        sph('turbante', 2.75, (0, 0.3, 1.5), 'turbante', head, s=(1.05, 1.05, 0.7), lumpy=0.25, cut=lambda c: c.z < -0.9)
+        sph('veu', 1, (0, -1.2, -1.1), 'veu', head, s=(2.5, 1.6, 1.3))
+        for k in (-1, 1): box('olho%d' % k, (0.8, 0.4, 0.55), (k*0.95, -2.5, 0.3), 'olho_am', head, bevel=0.05)
+        sw = emp('cimitarra', (0, -0.8, -4.9), arms[1], rot=(math.radians(-60), 0, 0))
+        pts = [(0, 0.25*i*i*0.1, 0.9 + i*1.2) for i in range(6)]
+        for i in range(5): seg('lamina%d' % i, pts[i], pts[i+1], 0.55 - i*0.05, 0.5 - i*0.06, 'aco', sw, n=6)
+        box('guarda', (1.8, 0.5, 0.4), (0, 0, 0.6), 'ouro', sw, bevel=0.1)
+        andar(legs, 0.45, body, 0.35)
+    elif WHO == 'mumia':
+        body, tr, head, legs, arms = humanoide('faixa', 'faixa', h_perna=4.4, larg=5.0, alt_tronco=5.2, braco=4.6, cabeca_r=2.5, grosso=1.1)
+        box('torso', (5.0, 3.4, 5.4), (0, 0, 2.6), 'faixa', tr, bevel=1.2)
+        for i in range(6): seg('ata%d' % i, (-2.6, -1.8, 0.6 + i*0.9), (2.6, -1.8, 1.0 + i*0.9 + (0.4 if i % 2 else -0.3)), 0.25, 0.25, 'tan', tr, n=5)
+        sph('cranio', 2.6, (0, 0, 0), 'faixa', head)
+        for i in range(4): cone('ata_c%d' % i, 2.65 - abs(i-1.5)*0.3, 2.65 - abs(i-1.5)*0.3, 0.3, (0, 0, -1.5 + i*1.0), 'tan', head, rot=(0.1*(i-1.5), 0, 0), seg=18, caps=False)
+        for k in (-1, 1): sph('olho%d' % k, 0.5, (k*0.9, -2.35, 0.3), 'olho_verde', head, s=(1, 0.5, 0.8))
+        seg('solta', (1.6, -1.6, -1.0), (2.4, -2.0, -3.4), 0.3, 0.2, 'faixa', head, n=5)
+        rest(arms[1], dx=math.radians(-75)); arms[1]['r0'] = list(arms[1].rotation_euler)
+        andar([(h, ph) for h, ph in legs if 'quadril' in h.name], 0.3, body, 0.25)
+    elif WHO == 'sentinela':
+        body, tr, head, legs, arms = humanoide('chacal_n', 'chacal_n', h_perna=4.8, larg=5.0, alt_tronco=5.4, braco=4.8, cabeca_r=2.3, grosso=1.0)
+        box('saiote', (5.0, 3.6, 2.4), (0, 0, 0.4), 'abutre_cl', tr, bevel=0.5)
+        box('cinto', (5.2, 3.8, 0.7), (0, 0, 1.6), 'ouro', tr, bevel=0.2)
+        box('torso', (4.8, 3.2, 3.6), (0, 0, 3.4), 'chacal_n', tr, bevel=1.0)
+        sph('colar', 1, (0, 0, 5.0), 'ouro', tr, s=(3.0, 2.2, 0.8))
+        for k in (-1, 1): cone('bracel%d' % k, 1.0, 1.0, 1.0, (0, 0, -3.6), 'ouro', arms[k], seg=12)
+        sph('cranio', 2.3, (0, 0.2, 0), 'chacal_n', head)
+        seg('focinho', (0, -1.2, -0.4), (0, -4.0, -0.9), 1.3, 0.5, 'chacal_n', head)
+        for k in (-1, 1):
+            seg('orelha%d' % k, (k*1.1, 0.4, 1.4), (k*1.4, 0.8, 5.0), 0.9, 0.1, 'chacal_n', head)
+            seg('orelhad%d' % k, (k*1.3, 0.6, 3.6), (k*1.42, 0.7, 4.8), 0.4, 0.1, 'ouro', head, n=5)
+            box('olho%d' % k, (0.7, 0.4, 0.4), (k*0.85, -1.9, 0.5), 'olho_am', head, bevel=0.05)
+        lc = emp('lanca', (0, -0.4, -5.0), arms[1], rot=(math.radians(-10), 0, 0))
+        seg('haste', (0, 0, -4.0), (0, 0, 9.0), 0.3, 0.3, 'madeira', lc, n=6)
+        cone('ponta', 0.7, 0.05, 2.0, (0, 0, 10.0), 'ouro', lc, seg=6)
+        andar(legs, 0.4, body, 0.3)
+    else:  # sacerdote
+        body = emp('corpo', (0, 0, 0), root); legs = []
+        robe = emp('manto', (0, 0, 0), body)
+        cone('saia', 4.2, 2.6, 8.0, (0, 0, 4.0), 'manto_k', robe, seg=20)
+        cone('barra', 4.35, 4.3, 0.6, (0, 0, 0.3), 'ouro', robe, seg=20, caps=False)
+        tr = emp('tronco', (0, 0, 8.0), body)
+        sph('ombros', 1, (0, 0, 0.6), 'manto_k', tr, s=(3.4, 2.4, 1.8))
+        seg('faixa', (0, -2.3, 1.0), (0, -3.2, -7.0), 0.7, 0.9, 'ouro', tr)
+        head = emp('cabeca', (0, 0, 3.4), tr)
+        sph('capuz', 2.7, (0, 0.2, 0.2), 'manto_k', head, s=(1, 1.05, 1.1))
+        sph('rosto', 1, (0, -1.9, -0.2), 'void', head, s=(1.7, 0.8, 1.6))
+        for k in (-1, 1): sph('olho%d' % k, 0.4, (k*0.7, -2.55, 0.1), 'olho_verm', head)
+        cone('coroa', 1.8, 2.0, 1.0, (0, 0.2, 2.6), 'ferro_esc', head, seg=12, caps=False)
+        for i in range(5):
+            a = math.radians(-90 + (i-2)*35); cone('pontac%d' % i, 0.35, 0.05, 1.0, (math.cos(a)*1.9, math.sin(a)*1.9 + 0.2, 3.5), 'ferro_esc', head, seg=5)
+        arms = {}
+        for k in (-1, 1):
+            sh_ = emp('ombro%d' % k, (k*3.0, 0, 0.6), tr, rot=(0, k*0.15, 0))
+            seg('manga%d' % k, (0, 0, 0), (0, -0.3, -4.0), 1.1, 1.5, 'manto_k', sh_)
+            sph('mao%d' % k, 0.7, (0, -0.4, -4.4), 'pele_pg', sh_)
+            legs.append((sh_, math.pi if k < 0 else 0)); arms[k] = sh_
+        st = emp('cajado', (0, -0.5, -4.4), arms[1], rot=(math.radians(-8), 0, 0))
+        seg('vara', (0, 0, -4.0), (0, 0, 7.0), 0.35, 0.3, 'madeira', st, n=6)
+        sph('orbe', 1.2, (0, 0, 8.0), 'orbe', st)
+        for kk in range(3):
+            b = math.radians(kk*120); seg('garra%d' % kk, (0, 0, 6.8), (math.cos(b)*1.1, math.sin(b)*1.1, 8.6), 0.25, 0.1, 'ouro', st, n=5)
+        def f(t):
+            for h, ph in legs: rest(h, dx=0 if t is None else 0.2*math.sin(t + ph))
+            rest(robe, dy=0 if t is None else 0.04*math.sin(t*2)); lift(body, 0 if t is None else 0.4*abs(math.sin(t)))
+        ANIM.append(f)
+
+elif WHO in ('lagarto', 'chacal'):   # quadrúpedes do deserto
+    lz = WHO == 'lagarto'
+    ELEV, FRAME, MARGIN = 30, (28, 20) if lz else (26, 22), 3 if lz else 2.5
+    pel = 'lagarto' if lz else 'chacal'
+    body = emp('corpo', (0, -1.0 if lz else 0, 0), root)
+    if lz:
+        sph('tronco', 1, (0, 0.6, 2.4), pel, body, s=(2.2, 4.2, 1.4))
+        for i in range(5): cone('crista%d' % i, 0.6, 0.05, 1.4, (0, -1.6 + i*1.2, 3.8 - abs(i-2)*0.15), 'crista', body, seg=6)
+        head = emp('cabeca', (0, -4.0, 3.0), body)
+        sph('cranio', 1, (0, -0.4, 0), pel, head, s=(1.6, 2.2, 1.1))
+        sph('queixo', 1, (0, -0.6, -0.4), 'esq_claro', head, s=(1.2, 1.8, 0.6))
+        olhos(head, -0.8, 0.7, 1.15, 0.45, mat='olho_am', s=(1, 1, 1))
+        tl = emp('rabo', (0, 4.6, 2.2), body)
+        for i in range(6): sph('cau%d' % i, 1.2 - i*0.17, (0, 0.2 + i*1.4, -0.3 - i*0.25), pel, tl, s=(1, 1.3, 0.8))
+        leg_z, leg_x = 1.8, 2.4
+    else:
+        sph('tronco', 1, (0, 0.4, 4.8), pel, body, s=(2.0, 4.4, 2.1))
+        sph('barriga', 1, (0, 0.4, 4.0), 'esq_claro', body, s=(1.5, 3.4, 1.4))
+        sph('lombo', 1, (0, 0.6, 5.8), 'roupa', body, s=(1.4, 3.6, 0.9))
+        head = emp('cabeca', (0, -4.2, 7.0), body)
+        sph('cranio', 2.0, (0, 0, 0), pel, head, s=(1, 1.05, 0.95))
+        seg('focinho', (0, -1.2, -0.5), (0, -4.2, -1.0), 1.2, 0.45, pel, head)
+        sph('nariz', 0.4, (0, -4.3, -0.9), 'olho', head)
+        for k in (-1, 1):
+            seg('orelha%d' % k, (k*1.0, 0.3, 1.2), (k*1.5, 0.5, 4.4), 0.95, 0.12, pel, head)
+            box('olho%d' % k, (0.6, 0.4, 0.4), (k*0.9, -1.75, 0.5), 'olho_am', head, bevel=0.05)
+        tl = emp('rabo', (0, 4.6, 5.2), body, rot=(math.radians(-120), 0, 0))
+        seg('rabo', (0, 0, 0), (0, 0, 4.0), 0.9, 0.5, pel, tl); sph('ponta_r', 0.6, (0, 0, 4.2), 'roupa', tl)
+        leg_z, leg_x = 4.0, 1.2
+    legs = []
+    for nm, x, y, ph in (('fe', -leg_x, -2.2, 0), ('fd', leg_x, -2.2, math.pi), ('te', -leg_x, 2.8, math.pi), ('td', leg_x, 2.8, 0)):
+        h = emp('perna'+nm, (x, y, leg_z), body)
+        if lz:
+            seg('perna'+nm, (0, 0, 0), (x*0.5, -0.4, -leg_z + 0.4), 0.6, 0.45, pel, h)
+            sph('pata'+nm, 0.55, (x*0.5, -0.8, -leg_z + 0.4), pel, h, s=(1.2, 1.3, 0.5))
+        else:
+            seg('perna'+nm, (0, 0, 0), (0, 0, -leg_z + 0.5), 0.65, 0.42, pel, h)
+            sph('pata'+nm, 0.5, (0, -0.4, -leg_z + 0.5), 'roupa', h, s=(1, 1.4, 0.6))
+        legs.append((h, ph))
+    andar(legs, 0.7 if lz else 0.65, body, 0.25 if lz else 0.5)
+    ANIM.append(lambda t: rest(tl, dz=0 if t is None else 0.2*math.sin(t)))
+
+elif WHO == 'abutre':     # Abutre Carniceiro: voa em bando
+    ELEV, FRAME, MARGIN = 30, (32, 24), 2
+    body = emp('corpo', (0, 0, 8.0), root)
+    sph('tronco', 1, (0, 0.6, 0), 'abutre', body, s=(2.2, 3.4, 2.0))
+    sph('gola', 1, (0, -1.8, 1.0), 'abutre_cl', body, s=(1.9, 1.3, 1.4), lumpy=0.3)
+    head = emp('cabeca', (0, -2.8, 2.4), body)
+    seg('pescoco', (0, 0.8, -1.0), (0, 0, 0), 0.8, 0.7, 'pele_ab', head)
+    sph('cranio', 1.3, (0, -0.2, 0.2), 'pele_ab', head)
+    cone('bico', 0.6, 0.1, 1.8, (0, -1.8, -0.1), 'capacete', head, rot=(math.radians(100), 0, 0), seg=8)
+    olhos(head, -1.0, 0.6, 0.65, 0.3, s=(1, 0.6, 1))
+    asas = []
+    for k in (-1, 1):
+        w = emp('asa%d' % k, (k*1.6, 0.4, 0.6), body)
+        P = [(0, -1.0, 0), (k*5.5, -0.6, 1.2), (k*11, 0.6, 0.4), (k*10, 2.6, -0.2), (k*5, 3.2, -0.2), (0, 2.0, 0)]
+        bm = bmesh.new(); vs = [bm.verts.new(q) for q in P]
+        for i in range(1, len(vs)-1): bm.faces.new((vs[0], vs[i], vs[i+1]))
+        ob_bm('asa%d' % k, bm, 'abutre', w, smooth=False)
+        for i in range(4): seg('pena%d%d' % (k, i), (k*(7 + i*1.0), 0.6 + i*0.5, 0.3), (k*(8.5 + i*1.0), 3.2 + i*0.4, -0.3), 0.4, 0.2, 'abutre', w, n=5)
+        asas.append((w, k))
+    cone('cauda', 1.4, 0.4, 2.6, (0, 4.6, -0.3), 'abutre', body, rot=(math.radians(-80), 0, 0), seg=8)
+    for k in (-1, 1): seg('garra%d' % k, (k*0.8, 1.0, -1.6), (k*0.9, 1.4, -2.8), 0.3, 0.2, 'capacete', body, n=5)
+    def f(t):
+        tt = 0 if t is None else t
+        for w, k in asas: rest(w, dy=-k*(0.45*math.sin(tt*2) if t is not None else 0.1))
+        lift(body, 0 if t is None else 0.8*math.sin(tt*2 + 0.8))
+    ANIM.append(f)
+
+elif WHO == 'cacto':      # Cacto Andante: braços e flor na cabeça
+    ELEV, FRAME, MARGIN = 24, (26, 28), 2.2
+    body = emp('corpo', (0, 0, 0), root); legs = []
+    for k in (-1, 1):
+        h = emp('pe%d' % k, (k*1.6, 0, 2.0), body)
+        seg('pe%d' % k, (0, 0, 0), (0, -0.2, -1.6), 1.2, 1.0, 'cacto', h); legs.append((h, 0 if k < 0 else math.pi))
+    tr = emp('tronco', (0, 0, 1.8), body)
+    seg('tronco', (0, 0, 0), (0, 0, 10.0), 3.0, 2.8, 'cacto', tr, n=10)
+    sph('topo', 2.8, (0, 0, 10.0), 'cacto', tr, s=(1, 1, 0.8))
+    for k in (-1, 1):
+        a = emp('braco%d' % k, (k*2.6, 0, 5.4 + (k > 0)*1.2), tr, rot=(0, k*0.05, 0))
+        seg('braco%d' % k, (0, 0, 0), (k*2.6, 0, 0), 1.2, 1.2, 'cacto', a, n=10)
+        seg('braco_up%d' % k, (k*2.6, 0, -0.4), (k*2.6, 0, 3.6), 1.15, 1.0, 'cacto', a, n=10)
+        sph('braco_t%d' % k, 1.0, (k*2.6, 0, 3.6), 'cacto', a)
+        legs.append((a, math.pi if k < 0 else 0))
+    import random; rnd = random.Random(9)
+    for i in range(14):
+        an = rnd.uniform(0, 2*math.pi); z = rnd.uniform(1.0, 10.5)
+        cone('esp%d' % i, 0.18, 0.02, 0.9, (math.cos(an)*3.0, math.sin(an)*3.0, z), 'dente', tr, rot=(0, math.pi/2, an), seg=4)
+    for k in (-1, 1): box('olho%d' % k, (0.8, 0.4, 0.9), (k*1.0, -2.85, 7.4), 'olho', tr, bevel=0.1)
+    seg('boca', (-0.9, -2.9, 5.6), (0.9, -2.9, 5.6), 0.3, 0.3, 'olho', tr)
+    for i in range(5):
+        a = i/5*2*math.pi; sph('petala%d' % i, 0.9, (math.cos(a)*1.0, math.sin(a)*1.0, 12.1), 'flor', tr, s=(1, 1, 0.5))
+    sph('miolo', 0.6, (0, 0, 12.4), 'amarelo', tr)
+    andar(legs, 0.3, body, 0.3)
+
+elif WHO == 'escorpiao':  # Escorpião Rubro: cauda erguida com ferrão
+    ELEV, FRAME, MARGIN = 32, (30, 26), 3.5
+    body = emp('corpo', (0, -1.0, 0), root)
+    sph('torax', 1, (0, 0, 2.6), 'escorp', body, s=(2.6, 3.6, 1.4))
+    for i in range(3): cone('placa%d' % i, 2.5 - i*0.2, 2.4 - i*0.2, 0.4, (0, -1.4 + i*1.4, 3.6), 'escorp', body, seg=14)
+    head = emp('cabeca', (0, -3.6, 2.6), body)
+    sph('cabeca', 1, (0, 0, 0), 'escorp', head, s=(2.0, 1.4, 1.0))
+    for k in (-1, 1): sph('olho%d' % k, 0.35, (k*0.6, -0.8, 0.8), 'olho_am', head)
+    pincas = []
+    for k in (-1, 1):
+        pc = emp('pinca%d' % k, (k*1.8, -0.6, 0), head, rot=(0, 0, k*0.3))
+        seg('braco%d' % k, (0, 0, 0), (k*1.4, -2.6, 0.4), 0.6, 0.6, 'escorp', pc)
+        sph('garra%d' % k, 1, (k*1.6, -3.8, 0.4), 'escorp', pc, s=(1.3, 1.6, 0.9))
+        seg('dedo%d' % k, (k*1.0, -4.6, 0.4), (k*0.6, -6.0, 0.4), 0.5, 0.15, 'escorp', pc, n=6)
+        seg('dedo2%d' % k, (k*2.1, -4.6, 0.4), (k*1.6, -5.9, 0.4), 0.45, 0.12, 'escorp', pc, n=6)
+        pincas.append((pc, k))
+    tl = emp('cauda', (0, 3.2, 3.0), body)
+    pts = [(0, 0, 0), (0, 1.4, 1.6), (0, 1.8, 3.6), (0, 1.2, 5.6), (0, -0.2, 7.0), (0, -1.8, 7.4)]
+    for i, q in enumerate(pts): sph('cau%d' % i, 1.2 - i*0.1, q, 'escorp', tl, s=(1, 1, 1))
+    seg('ferrao', pts[-1], (0, -3.2, 6.4), 0.6, 0.05, 'capacete', tl, n=8)
+    legs = []
+    for k in (-1, 1):
+        for j in range(4):
+            h = emp('pata%d_%d' % (k, j), (k*2.0, -1.4 + j*1.1, 2.4), body, rot=(0, 0, -k*math.radians((-30, -10, 10, 30)[j])))
+            seg('coxa%d%d' % (k, j), (0, 0, 0), (k*2.4, 0, 0.8), 0.4, 0.35, 'escorp', h, n=6)
+            seg('canela%d%d' % (k, j), (k*2.4, 0, 0.8), (k*3.6, 0, -2.2), 0.35, 0.15, 'escorp', h, n=6)
+            legs.append((h, (j % 2)*math.pi + (0 if k < 0 else math.pi)))
+    def f(t):
+        for h, ph in legs: rest(h, dz=0 if t is None else 0.25*math.sin(t*2 + ph))
+        for pc, k in pincas: rest(pc, dz=0 if t is None else k*0.1*math.sin(t*2))
+        rest(tl, dx=0 if t is None else 0.08*math.sin(t*2))
+    ANIM.append(f)
+
+elif WHO == 'serpente':   # Serpente das Dunas: naja de capuz aberto
+    ELEV, FRAME, MARGIN = 26, (26, 30), 2.4
+    body = emp('corpo', (0, 0, 0), root); SEGS = []
+    for i in range(9):
+        a = i*0.75; r = 3.6 - i*0.18
+        e = emp('anel%d' % i, (math.cos(a)*r*0.9, math.sin(a)*r*0.9 + 0.6, 1.3 + i*0.12), body)
+        sph('seg%d' % i, 1.5 - i*0.08, (0, 0, 0), 'serp' if i % 2 else 'roupa', e, s=(1, 1, 0.85)); SEGS.append((e, i))
+    nk = emp('pescoco', (0, -2.4, 1.6), body)
+    pts = [(0, 0.4, 0), (0, 0.2, 2.4), (0, -0.1, 4.8), (0, -0.4, 7.0)]
+    for i in range(3): seg('pesc%d' % i, pts[i], pts[i+1], 1.5, 1.4, 'serp', nk)
+    sph('capuz', 1, (0, 0.4, 6.2), 'serp', nk, s=(4.0, 0.8, 3.2))
+    sph('capuz_f', 1, (0, -0.2, 6.0), 'turbante', nk, s=(2.8, 0.5, 2.4))
+    for k in (-1, 1): sph('marca%d' % k, 0.6, (k*1.6, -0.55, 6.6), 'roupa', nk, s=(1, 0.4, 1))
+    hd = emp('cabeca', (0, -1.6, 8.6), nk)
+    sph('cranio', 1, (0, -0.6, 0), 'serp', hd, s=(1.5, 2.0, 1.1))
+    olhos(hd, -1.7, 0.5, 0.95, 0.35, mat='vermelho', s=(1, 0.8, 1))
+    seg('lingua', (0, -2.5, -0.3), (0, -3.6, -0.6), 0.2, 0.15, 'vermelho', hd, n=5)
+    def f(t):
+        rest(nk, dx=0 if t is None else 0.1*math.sin(t), dy=0 if t is None else 0.08*math.sin(t*2))
+        lift(body, 0)
+    ANIM.append(f)
+
+elif WHO in ('escaravelho', 'besouroT'):   # besouros (o enxame são três juntos)
+    enx = WHO == 'besouroT'
+    ELEV, FRAME, MARGIN = 32, (30, 24) if not enx else (28, 22), 3.5 if not enx else 4.5
+    corC = 'besouro' if enx else 'escar'
+    root_b = emp('bando', (0, 0, 0), root)
+    lista = [(0, 0, 1.0)] if not enx else [(-3.6, 1.6, 0.62), (3.4, 1.2, 0.58), (0, -2.6, 0.66)]
+    legs = []; KS = []
+    for n, (ox, oy, Kb) in enumerate(lista):
+        b = emp('besouro%d' % n, (ox, oy, 0), root_b); b.scale = (Kb, Kb, Kb); KS.append(b)
+        sph('casco', 1, (0, 1.4, 2.8), corC, b, s=(3.4, 4.2, 2.3), cut=lambda c: c.z < -0.3)
+        seg('risca', (0, -2.4, 5.0), (0, 5.4, 3.6), 0.2, 0.2, 'olho', b, n=4)
+        sph('pronoto', 1, (0, -3.0, 2.8), corC, b, s=(2.4, 1.6, 1.5))
+        sph('cabeca', 1, (0, -4.6, 2.4), 'olho', b, s=(1.5, 1.2, 1.0))
+        pts = [(0, -5.0, 2.8), (0, -6.4, 3.8), (0, -7.2, 5.4), (0, -7.0, 6.8)]
+        for i in range(3): seg('chifre%d' % i, pts[i], pts[i+1], 0.8 - i*0.22, 0.6 - i*0.22, corC, b, n=8)
+        for k in (-1, 1): sph('olho%d' % k, 0.35, (k*1.0, -5.4, 2.6), 'amarelo', b)
+        for k in (-1, 1):
+            for j in range(3):
+                h = emp('pata%d%d%d' % (n, k, j), (k*2.8, -1.4 + j*2.0, 2.0), b, rot=(0, 0, -k*math.radians((-25, 0, 25)[j])))
+                seg('pata%d%d%d' % (n, k, j), (0, 0, 0), (k*2.2, 0, -2.0), 0.4, 0.25, 'olho', h, n=5)
+                legs.append((h, (j % 2)*math.pi + (0 if k < 0 else math.pi) + n))
+    def f(t):
+        for h, ph in legs: rest(h, dz=0 if t is None else 0.3*math.sin(t*2 + ph))
+        for n, b in enumerate(KS): lift(b, 0 if t is None else 0.3*abs(math.sin(t*2 + n)))
+    ANIM.append(f)
 else:
     raise SystemExit('monstro desconhecido: ' + WHO)
 

@@ -38,8 +38,23 @@ PAL = {
  'verme': ['#9a4a6a', '#d87a9a', '#f0a8c0'], 'verme_esc': ['#6a2a48', '#a85478', '#d07ca0'], 'aranha': ['#2a1238', '#3e2152', '#6a3a8a'],
  'orc': ['#3a5a1e', '#6b9a3e', '#9ac868'], 'dente': ['#c8c0a0', '#f5f0da', '#ffffff'],
  'runa_c': ['#2aa89e', '#54e3d6', '#bfffff'], 'lingua': ['#8a1a24', '#c0303a', '#ff6a6a'],
+ 'salg': ['#3f7a2a', '#7ab04a', '#b8e878'], 'salg_v': ['#2f4a22', '#5a7a3a', '#8aa060'], 'guax': ['#4a4a52', '#8a8a92', '#b8b8c0'],
+ 'guax_cl': ['#b8b4ac', '#e8e4dc', '#ffffff'], 'jiboia': ['#2f5a22', '#5a9a3a', '#8ad060'], 'amarelo': ['#a89020', '#d8c040', '#f8e880'],
+ 'pelo_pg': ['#4a3420', '#7a5a3a', '#a8845a'], 'pele_pg': ['#a07850', '#c8a078', '#e8c8a0'], 'papel': ['#9a2a1a', '#e8503a', '#ff8a6a'],
+ 'luz': ['#ffb040', '#ffd86a', '#fff0a0'], 'duende': ['#3a7a60', '#7ac0a0', '#b0e8c8'], 'gorro': ['#b03a2a', '#e85a4a', '#ff8a7a'],
+ 'totem_m': ['#5a4430', '#9a7a58', '#c8a87a'], 'teal': ['#1a5a5a', '#3a9a9a', '#7ad8d8'], 'vermelho': ['#8a1a20', '#c8323a', '#f06a6a'],
+ 'espirito': ['#c8c4b8', '#f4efe0', '#ffffff'], 'esp_azul': ['#4aa8e0', '#6ad8ff', '#d8f8ff'],
+ 'morcego': ['#3a2a4a', '#4a3a5a', '#7a6a8a'], 'asa_m': ['#2a1e38', '#4a3a5a', '#6a5a7a'], 'capuz': ['#2f4a32', '#4a6a4a', '#6a8a6a'],
+ 'zumbi': ['#4a6a3a', '#7a9a6a', '#a8c898'], 'roupa': ['#3a2a1a', '#5a4a3a', '#8a6a4a'], 'capacete': ['#a07a1a', '#c89a2a', '#f0c850'],
+ 'lagarto': ['#8a6a3a', '#c8a050', '#e0c078'], 'crista': ['#a8401a', '#e0602a', '#ff9a5a'], 'abutre': ['#2e241e', '#4a3a32', '#6a5a50'],
+ 'abutre_cl': ['#c8c0b0', '#f0ece0', '#ffffff'], 'pele_ab': ['#a85a4a', '#d88a7a', '#f0b0a0'], 'cacto': ['#2f5a2a', '#4a8a3a', '#7ab05a'],
+ 'flor': ['#b84a6a', '#e86a8a', '#ffa8c0'], 'chacal': ['#7a4a2a', '#c8904a', '#e8b878'], 'escorp': ['#7a2a1a', '#c8402a', '#e8704a'],
+ 'serp': ['#8a5a2a', '#d8b060', '#f0d890'], 'escar': ['#1e4a42', '#2f8a72', '#8ae0c8'], 'turbante': ['#b8ac90', '#e8dcc0', '#fff8e8'],
+ 'veu': ['#2a2a38', '#3a3a4a', '#5a5a6a'], 'besouro': ['#1a2a4a', '#2a4a7a', '#6a9ad8'], 'faixa': ['#a89a78', '#d8ccb0', '#f4ecd8'],
+ 'olho_verde': ['#5aff8a', '#5aff8a', '#5aff8a'], 'chacal_n': ['#1a1a26', '#2a2a3a', '#4a4a5a'], 'manto_k': ['#2a1636', '#4a2a5a', '#6a4a80'],
+ 'orbe': ['#9030e0', '#c060ff', '#f0c8ff'],
 }
-PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2}
+PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2, 'luz': 2, 'esp_azul': 1.5, 'vermelho': 1.5, 'amarelo': 1.3, 'olho_verde': 5, 'orbe': 2, 'flor': 1.5, 'capacete': 1.3}
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 

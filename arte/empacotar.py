@@ -78,7 +78,12 @@ if '--herois' in sys.argv:
 # monstros comuns de arte/modelos/monstros.py: (sprite, pe = MARGIN do modelo)
 # uma folha por região (folhas muito altas falham em alguns celulares); cada uma vira img/arte/monstros_<região>.js
 COMUNS = {'valdor': [('slime', 2), ('esporinho', 2), ('esporov', 2), ('esquilo', 2.5), ('verme', 5), ('aranha', 3),
-                     ('esqueleto', 2.2), ('orc', 2.2), ('golem', 2.4), ('mimico', 2.4)]}
+                     ('esqueleto', 2.2), ('orc', 2.2), ('golem', 2.4), ('mimico', 2.4)],
+           'pinheiral': [('salgueiro', 2.4), ('salgueiroA', 2.4), ('guaxinim', 2.5), ('raposa', 2.5), ('jiboia', 5),
+                         ('pegrande', 2.4), ('lanterna', 2), ('duende', 2.2), ('totem', 2.2)],
+           'caverna': [('esqArq', 2.2), ('morcego', 2), ('zumbi', 2.2)],
+           'deserto': [('lagarto', 3), ('abutre', 2), ('cacto', 2.2), ('chacal', 2.5), ('escorpiao', 3.5), ('serpente', 2.4),
+                       ('escaravelho', 3.5), ('saqueador', 2.2), ('besouroT', 4.5), ('mumia', 2.2), ('sentinela', 2.2), ('sacerdote', 2.2)]}
 def monstros():
     folha('monstros', [
     ('lobo', quadros_anim(R('lobo.npz')), 3.6, 1, 8, 5),
