@@ -83,7 +83,13 @@ COMUNS = {'valdor': [('slime', 2), ('esporinho', 2), ('esporov', 2), ('esquilo',
                          ('pegrande', 2.4), ('lanterna', 2), ('duende', 2.2), ('totem', 2.2)],
            'caverna': [('esqArq', 2.2), ('morcego', 2), ('zumbi', 2.2)],
            'deserto': [('lagarto', 3), ('abutre', 2), ('cacto', 2.2), ('chacal', 2.5), ('escorpiao', 3.5), ('serpente', 2.4),
-                       ('escaravelho', 3.5), ('saqueador', 2.2), ('besouroT', 4.5), ('mumia', 2.2), ('sentinela', 2.2), ('sacerdote', 2.2)]}
+                       ('escaravelho', 3.5), ('saqueador', 2.2), ('besouroT', 4.5), ('mumia', 2.2), ('sentinela', 2.2), ('sacerdote', 2.2)],
+           'porto': [('caranguejo', 3), ('gaivota', 2), ('aguaviva', 2), ('corsario', 2.2), ('polvo', 3)],
+           'altaforja': [('cabra', 2.5), ('loboN', 2.5), ('ursoB', 2.5), ('gaviao', 2), ('nevasca', 2)],
+           'arquivo': [('grimorio', 2), ('fagulha', 1.5), ('sentinelaR', 2.4), ('aprendiz', 2.2), ('ecoF', 2)],
+           # chefes: (sprite, pe, base = escala do MDEF, render); o clone do Mestre usa o mesmo desenho
+           'chefes': [('mestreMasc', 3, 1.3), ('mascaraClone', 3, 1.3, 'mestreMasc'), ('totemAnciao', 3, 1.25),
+                      ('reiSethkar', 3, 1.5), ('ozren', 3, 1.5)]}
 def monstros():
     folha('monstros', [
     ('lobo', quadros_anim(R('lobo.npz')), 3.6, 1, 8, 5),
@@ -92,7 +98,11 @@ def monstros():
     ('raposaAnc', quadros_anim(R('raposa.npz')), 5*1.25, 1.5, 8, 5),
     ])
     for reg, lista in COMUNS.items():
-        folha('monstros_' + reg, [(n, quadros_anim(R(n + '.npz')), pe, 1, 8, 5) for n, pe in lista if os.path.exists(R(n + '.npz'))])
+        itens = []
+        for e in lista:
+            n, pe = e[0], e[1]; base = e[2] if len(e) > 2 else 1; arq = R((e[3] if len(e) > 3 else n) + '.npz')
+            if os.path.exists(arq): itens.append((n, quadros_anim(arq), pe, base, 8, 5))
+        folha('monstros_' + reg, itens)
 if '--monstros' in sys.argv: monstros(); sys.exit()
 monstros()
 folha('cenario', [('tree1_%d' % k, quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for k in range(4)] +
