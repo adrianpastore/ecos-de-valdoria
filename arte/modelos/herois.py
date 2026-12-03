@@ -102,8 +102,6 @@ HAIR = {'guerreiro': 'cabelo_g', 'mago': 'cabelo_m', 'arqueira': 'cabelo_a'}[CLS
 sph('cabelo', 3.15, (0, 0.25, 0.05), HAIR, head, s=(1.03, 1.03, 1.0), cut=lambda c: c.y < -0.8 and c.z < 1.5, lumpy=0.18, seed=3)
 if CLS == 'arqueira':
     chain('rabo', [(0, 3.0, 0.4), (0, 3.9, -1.4), (0, 4.1, -3.4), (0, 3.7, -5.0)], [1.0, 0.9, 0.7, 0.3], HAIR, head)
-if CLS == 'mago':
-    sph('barba', 1.7, (0, -2.4, -2.2), HAIR, head, s=(1.1, 0.8, 1.2), lumpy=0.15)
 hand = emp('mao_arma', (0.3, -0.9, -3.2), arms[1], rot=(math.radians(-20), math.radians(20), 0))
 hand_b = emp('mao_arco', (-0.2, -0.9, -3.2), arms[-1], rot=(0, 0, 0))
 cape_e = emp('capa_piv', (0, 1.7, 7.0), body)
@@ -240,6 +238,166 @@ box('guarda', (3.4, 1.0, 0.8), (0, 0, 1.1), 'ouro', hand, bevel=0.2)
 seg('cabo', (0, 0, 0.8), (0, 0, -1.4), 0.38, 0.38, 'couro_esc', hand)
 sph('pomo', 0.7, (0, 0, -1.6), 'fogo', hand)
 
+
+# ================= Mago: peças de tecido
+def manto(nome, mat, larg=3.7, hem=None, alto=3.2):
+    cone(nome, 2.75, larg, alto, (0, 0, 4.0 - alto/2 + 0.2), mat, body, seg=24)
+    if hem: cone(nome+'_barra', larg + 0.05, larg + 0.12, 0.45, (0, 0, 4.2 - alto + 0.2), hem, body, seg=24, caps=False)
+def mangas(nome, mat, r2=1.25, borda=None):
+    for s in (-1, 1):
+        seg('%s%d' % (nome, s), (0, 0, 0.3), (0, 0, -2.7), 0.95, r2, mat, arms[s])
+        if borda: cone('%s_b%d' % (nome, s), r2 + 0.05, r2 + 0.05, 0.35, (0, 0, -2.6), borda, arms[s], seg=16, caps=False)
+PECA = 'elmo:cloth:0'  # Faixa de Linho
+cone('faixa', 3.05, 3.05, 0.7, (0, 0.1, 0.9), 'R_a', head, seg=24, caps=False)
+sph('no', 0.55, (0, 3.1, 0.9), 'R_g', head)
+for s in (-1, 1): seg('ponta%d' % s, (s*0.2, 3.2, 0.8), (s*0.8, 3.9, -0.8), 0.35, 0.15, 'R_a', head)
+PECA = 'elmo:cloth:1'  # Chapéu Pontudo
+cone('aba', 4.6, 4.4, 0.35, (0, 0.1, 1.2), 'R_a', head, seg=28)
+chain('copa', [(0, 0.3, 1.3), (0, 0.6, 3.4), (0, 1.3, 5.2), (0, 2.6, 6.0)], [2.9, 1.9, 1.0, 0.25], 'R_a', head)
+PECA = 'elmo:cloth:2'  # Chapéu Arcano
+cone('aba', 4.8, 4.6, 0.35, (0, 0.1, 1.2), 'R_a', head, seg=28)
+chain('copa', [(0, 0.3, 1.3), (0, 0.5, 3.8), (0, 1.2, 6.0), (0, 2.8, 7.2)], [3.0, 2.0, 1.0, 0.25], 'R_a', head)
+cone('fita', 3.0, 2.8, 0.7, (0, 0.33, 1.8), 'R_g', head, seg=24, caps=False)
+sph('gema', 0.6, (0, -2.65, 1.85), 'R_o', head)
+PECA = 'elmo:cloth:3'  # Coroa Astral
+cone('halo', 3.6, 3.6, 0.35, (0, 0.6, 3.4), 'R_g', head, seg=28, caps=False, rot=(math.radians(-15), 0, 0))
+for i in range(5):
+    a = math.radians(-90 + (i-2)*45); sph('gema%d' % i, 0.45, (3.6*math.cos(a), 0.6 + 3.6*math.sin(a)*0.97, 3.4 - 3.6*math.sin(a)*0.25), 'R_o', head)
+for k, (dx, dz) in enumerate(((0, 1.2), (0, -1.2), (1.2, 0), (-1.2, 0))):
+    seg('estrela%d' % k, (0, -0.6, 5.6), (dx, -0.6, 5.6 + dz), 0.45, 0.05, 'estrela', head, sg=6)
+PECA = 'peito:cloth:0'  # Túnica de Linho
+box('tunica', (5.4, 3.6, 3.8), (0, 0, 5.4), 'R_a', body, bevel=0.6)
+cone('saia', 2.8, 3.1, 1.4, (0, 0, 3.5), 'R_a', body, seg=20)
+box('corda', (5.6, 3.8, 0.5), (0, 0, 4.2), 'corda', body, bevel=0.15)
+sph('no', 0.45, (1.2, -1.95, 4.1), 'corda', body)
+for s in (-1, 1): seg('manga%d' % s, (0, 0, 0.3), (0, 0, -1.3), 0.98, 0.98, 'R_a', arms[s])
+PECA = 'peito:cloth:1'  # Manto de Aprendiz
+box('veste', (5.5, 3.7, 3.9), (0, 0, 5.4), 'R_a', body, bevel=0.7)
+manto('saia', 'R_a')
+box('cinto', (5.7, 3.9, 0.5), (0, 0, 4.3), 'corda', body, bevel=0.15)
+mangas('manga', 'R_a')
+PECA = 'peito:cloth:2'  # Veste Arcana
+box('veste', (5.6, 3.8, 3.9), (0, 0, 5.4), 'R_a', body, bevel=0.7)
+manto('saia', 'R_a', hem='R_g')
+box('faixa', (0.8, 0.4, 5.2), (0, -1.95, 4.4), 'R_g', body)
+box('cinto', (5.8, 4.0, 0.55), (0, 0, 4.3), 'R_a', body, bevel=0.15)
+sph('gola', 3.2, (0, 0, 7.0), 'R_a', body, s=(1.0, 0.75, 0.35), cut=lambda c: c.z < -0.2)
+mangas('manga', 'R_a', borda='R_g')
+PECA = 'peito:cloth:3'  # Veste do Arquimago
+box('veste', (5.7, 3.9, 4.0), (0, 0, 5.4), 'R_a', body, bevel=0.7)
+manto('saia', 'R_a', larg=3.9, hem='R_g', alto=3.4)
+box('faixa', (1.0, 0.4, 5.4), (0, -2.0, 4.4), 'R_g', body)
+for z in (5.8, 4.3, 2.6): sph('gema%d' % z, 0.42, (0, -2.25 - (0.9 if z < 3 else 0), z), 'R_o', body)
+cone('gola_alta', 3.0, 3.6, 1.6, (0, 0.5, 8.0), 'R_g', body, seg=24, caps=False)
+sph('mantelete', 3.4, (0, 0, 7.0), 'R_a', body, s=(1.0, 0.78, 0.4), cut=lambda c: c.z < -0.3)
+mangas('manga', 'R_a', r2=1.45, borda='R_g')
+
+# ================= armas do Mago (cajado na mão direita)
+PECA = 'arma:mago:0'  # Varinha de Aprendiz
+seg('vara', (0, 0, -0.8), (0, 0, 4.2), 0.3, 0.22, 'madeira', hand)
+cone('anel', 0.42, 0.42, 0.35, (0, 0, 3.6), 'R_g', hand, seg=12)
+sph('orbe', 0.75, (0, 0, 4.7), 'R_o', hand)
+PECA = 'arma:mago:1'  # Cajado de Carvalho
+chain('vara', [(0, 0, -2.2), (0, 0, 3.0), (0.2, 0, 7.0), (-0.3, 0, 9.4)], [0.45, 0.42, 0.42, 0.5], 'madeira', hand)
+for s in (-1, 1): chain('galho%d' % s, [(-0.3, 0, 9.2), (s*1.2, 0, 10.4), (s*0.6, 0, 11.4)], [0.35, 0.25, 0.1], 'madeira', hand)
+sph('gema', 0.7, (-0.2, 0, 10.4), 'R_o', hand)
+for i, (x, z) in enumerate(((1.4, 10.0), (-1.4, 10.6), (0.8, 11.3))): sph('folha%d' % i, 0.6, (x, 0, z), 'folha', hand, s=(1, 0.5, 0.6), lumpy=0.1, seed=i)
+PECA = 'arma:mago:2'  # Cajado Arcano
+seg('vara', (0, 0, -2.2), (0, 0, 8.8), 0.42, 0.4, 'madeira', hand)
+cone('anel', 0.6, 0.6, 0.5, (0, 0, 2.6), 'R_g', hand, seg=12)
+cone('base', 0.5, 1.0, 0.8, (0, 0, 9.0), 'R_a', hand, seg=12)
+for k in range(4):
+    a = math.radians(45 + 90*k); seg('garra%d' % k, (0.6*math.cos(a), 0.6*math.sin(a), 9.3), (1.3*math.cos(a), 1.3*math.sin(a), 11.4), 0.3, 0.1, 'R_a', hand, sg=8)
+sph('orbe', 1.25, (0, 0, 10.6), 'R_o', hand)
+PECA = 'arma:mago:3'  # Cetro Rúnico
+seg('vara', (0, 0, -2.0), (0, 0, 8.6), 0.4, 0.4, 'R_a', hand)
+for z in (1.5, 4.0, 6.5): cone('runa%d' % z, 0.55, 0.55, 0.5, (0, 0, z), 'R_g', hand, seg=12)
+sph('pomo', 0.6, (0, 0, -2.1), 'R_g', hand)
+for k in range(3):
+    a = math.radians(90 + 120*k); seg('ponta%d' % k, (0, 0, 8.6), (1.3*math.cos(a), 1.3*math.sin(a)*0.6, 10.8), 0.35, 0.05, 'R_a', hand, sg=8)
+sph('gema', 0.95, (0, 0, 9.9), 'R_o', hand, s=(1, 1, 1.3))
+PECA = 'arma:mago:4'  # Cetro do Vazio Eterno
+seg('vara', (0, 0, -2.0), (0, 0, 8.6), 0.42, 0.38, 'vazio', hand)
+for s in (-1, 1): chain('chifre%d' % s, [(0, 0, 8.4), (s*1.6, 0, 9.4), (s*1.8, 0, 11.2), (s*0.8, 0, 12.4)], [0.45, 0.4, 0.3, 0.05], 'roxo', hand)
+sph('orbe', 1.2, (0, 0, 10.4), 'void', hand)
+sph('pomo', 0.6, (0, 0, -2.1), 'roxo', hand)
+PECA = 'arma:mago:5'  # Lágrima da Aurora
+seg('vara', (0, 0, -2.0), (0, 0, 8.4), 0.4, 0.4, 'ouro', hand)
+cone('copa', 0.5, 1.2, 1.0, (0, 0, 8.7), 'ouro', hand, seg=12)
+sph('cristal', 1.0, (0, 0, 10.6), 'cristal', hand, s=(0.9, 0.9, 1.7))
+sph('gema', 0.55, (0, -0.8, 9.6), 'rosa', hand)
+sph('pomo', 0.55, (0, 0, -2.1), 'rosa', hand)
+
+# ================= Arqueira: peças de couro
+def capuz(nome, mat, larg=1.05):
+    sph(nome, 3.35, (0, 0.15, 0.2), mat, head, s=(larg, larg, 1.0), cut=lambda c: c.y < -0.3 and c.z < 1.9 and abs(c.x) < 2.75)
+    cone(nome+'_gola', 3.0, 3.9, 1.4, (0, 0.6, -3.2), mat, head, seg=20)
+    seg(nome+'_ponta', (0, 2.2, 2.0), (0, 4.2, 0.6), 1.3, 0.2, mat, head)
+def aljava(nome):
+    seg(nome, (1.2, 2.3, 4.0), (-1.4, 2.6, 8.4), 0.9, 1.0, 'couro_esc', body)
+    for k in range(3): seg('%s_flecha%d' % (nome, k), (-1.2 + k*0.4, 2.6, 8.0), (-1.7 + k*0.4, 2.8, 9.6), 0.3, 0.3, 'asa_br', body, sg=6)
+PECA = 'elmo:leather:0'  # Faixa de Couro
+cone('faixa', 3.05, 3.05, 0.7, (0, 0.1, 0.9), 'R_a', head, seg=24, caps=False)
+for s in (-1, 1): seg('ponta%d' % s, (s*0.3, 3.1, 0.8), (s*1.0, 4.2, -1.2), 0.35, 0.15, 'R_a', head)
+PECA = 'elmo:leather:1'  # Capuz de Couro
+capuz('capuz', 'R_a')
+PECA = 'elmo:leather:2'  # Capuz do Batedor
+capuz('capuz', 'R_a')
+cone('aro', 2.9, 2.9, 0.4, (0, -1.0, 0.0), 'R_g', head, seg=24, caps=False, rot=(math.radians(90), 0, 0))
+chain('pena', [(2.4, 1.0, 2.6), (3.4, 1.8, 4.4), (3.6, 2.6, 5.4)], [0.5, 0.4, 0.1], 'R_g', head)
+PECA = 'elmo:leather:3'  # Capuz Sombrio
+capuz('capuz', 'R_a', larg=1.1)
+box('mascara', (4.2, 0.6, 1.6), (0, -2.85, -1.6), 'mascara', head, bevel=0.3)
+sph('gema', 0.45, (0, -3.0, 2.2), 'R_o', head)
+PECA = 'peito:leather:0'  # Colete de Couro
+for s in (-1, 1): box('aba%d' % s, (2.0, 3.8, 3.8), (s*1.75, 0, 5.4), 'R_a', body, bevel=0.5)
+box('costas', (5.4, 1.0, 3.8), (0, 1.45, 5.4), 'R_a', body, bevel=0.3)
+box('fivela', (0.8, 0.4, 0.7), (0, -1.95, 5.6), 'R_g', body)
+PECA = 'peito:leather:1'  # Couraça de Couro
+box('couraca', (5.5, 3.7, 3.8), (0, 0, 5.4), 'R_a', body, bevel=0.6)
+box('cinto', (5.7, 3.9, 0.7), (0, 0, 4.2), 'couro_esc', body, bevel=0.2)
+box('fivela', (0.9, 0.4, 0.7), (0, -1.95, 4.2), 'R_g', body)
+sph('ombreira', 1.3, (0, 0, 0.3), 'R_a', arms[-1], s=(1.15, 1.15, 0.8))
+PECA = 'peito:leather:2'  # Jaqueta de Batedor
+box('jaqueta', (5.6, 3.8, 3.9), (0, 0, 5.4), 'R_a', body, bevel=0.6)
+box('barra', (5.8, 4.0, 0.45), (0, 0, 3.6), 'R_g', body, bevel=0.15)
+box('ziper', (0.45, 0.4, 3.6), (0, -1.95, 5.4), 'R_g', body)
+for s in (-1, 1): seg('manga%d' % s, (0, 0, 0.3), (0, 0, -2.4), 0.98, 0.9, 'R_a', arms[s])
+aljava('aljava')
+PECA = 'peito:leather:3'  # Manto do Caçador
+box('jaqueta', (5.6, 3.8, 3.9), (0, 0, 5.4), 'R_a', body, bevel=0.6)
+box('cinto', (5.8, 4.0, 0.7), (0, 0, 4.2), 'couro_esc', body, bevel=0.2)
+sph('gema', 0.5, (0, -2.1, 4.2), 'R_o', body)
+cone('pele', 3.0, 3.7, 1.3, (0, 0.2, 7.5), 'pelo_claro', body, seg=20)
+for s in (-1, 1): seg('manga%d' % s, (0, 0, 0.3), (0, 0, -2.4), 0.98, 0.9, 'R_a', arms[s])
+capa('capa', 'R_a')
+aljava('aljava')
+
+# ================= arcos da Arqueira (mão esquerda; o arco fica de lado, curvo para fora)
+def arco(nome, mat, R=4.0, ang=60, pontas=None, grip=None, corda='corda'):
+    pts = []
+    for k in range(9):
+        a = math.radians(-ang + k*ang/4); pts.append((-R*(1 - math.cos(a)), 0, R*math.sin(a)))
+    pts = [(x - 1.0, y - 0.3, z + 1.6) for (x, y, z) in pts]
+    chain(nome, pts, [0.32, 0.36, 0.4, 0.45, 0.5, 0.45, 0.4, 0.36, 0.3], mat, hand_b)
+    seg(nome+'_corda', pts[0], pts[-1], 0.1, 0.1, corda, hand_b, sg=6)
+    if grip: seg(nome+'_cabo', (pts[4][0], 0, -0.8), (pts[4][0], 0, 0.8), 0.6, 0.6, grip, hand_b)
+    if pontas:
+        for p in (pts[0], pts[-1]): sph(nome+'_ponta%d' % p[2], 0.5, p, pontas, hand_b)
+    return pts
+for k, (cfg) in enumerate([dict(mat='madeira', R=3.6, ang=55), dict(mat='madeira', R=5.0, ang=62, grip='R_g'),
+                           dict(mat='madeira_cl', R=5.0, ang=62, grip='R_g'), dict(mat='madeira_esc', R=4.6, ang=66, pontas='R_a', grip='R_g'),
+                           dict(mat='jade', R=5.0, ang=64, grip='asa_br', corda='asa_br'), dict(mat='prata', R=5.2, ang=72, grip='sol', corda='sol')]):
+    PECA = 'arma:arqueira:%d' % k
+    pts = arco('arco', **cfg)
+    if k == 2:
+        sph('gema', 0.55, (pts[4][0] - 0.5, 0, 0), 'R_o', hand_b)
+        for i, z in enumerate((2.6, -2.6, 4.0)): sph('folha%d' % i, 0.55, (pts[4][0] - 0.3, 0, z), 'folha', hand_b, s=(1, 0.5, 0.6))
+    if k == 4:
+        for p in (pts[0], pts[-1]): chain('pena%d' % p[2], [p, (p[0] - 1.2, 0, p[2]*1.15)], [0.4, 0.1], 'asa_br', hand_b)
+    if k == 5:
+        for p in (pts[0], pts[-1]): sph('lua%d' % p[2], 0.55, p, 'estrela', hand_b)
+
 # ================= peças lendárias (de qualquer classe)
 PECA = 'elmo:L:0'  # Coroa do Rei Caído
 cone('aro', 3.2, 3.35, 1.1, (0, 0.1, 1.9), 'ferro_esc', head, seg=24, caps=False)
@@ -342,7 +500,12 @@ def camada(p):
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']; res = {}
 so = sys.argv[sys.argv.index('--so')+1].split(',') if '--so' in sys.argv else None
-PECAS = ['corpo'] + sorted({o['peca'] for o in meshes if o['peca'] != 'corpo' and (not o['peca'].startswith('arma:') or o['peca'].startswith('arma:'+CLS))})
+STY = {'guerreiro': 'metal', 'mago': 'cloth', 'arqueira': 'leather'}[CLS]
+def minha(p):
+    t = p.split(':')
+    if t[0] == 'arma': return t[1] == CLS
+    return t[1] in ('L', 'any', STY)
+PECAS = ['corpo'] + sorted({o['peca'] for o in meshes if o['peca'] != 'corpo' and minha(o['peca'])})
 if so: PECAS = [p for p in PECAS if any(p.startswith(x) for x in so)]
 for p in PECAS:
     camada(p)
