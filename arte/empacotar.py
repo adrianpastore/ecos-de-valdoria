@@ -42,8 +42,39 @@ def folha(nome, itens):
         fh.write("ARTE.grupo('%s','%s',%s);\n" % (nome, url, json.dumps(defs, separators=(',', ':'))))
     print(nome, atlas.size, '%d KB' % (len(url)//1024), list(defs))
 
+def folha_herois(cls):
+    """corpo e peças da classe, cada um em 8 direções x 5 quadros -> img/arte/herois_<cls>.js (ARTE.camadas)"""
+    npz = R('herois_%s.npz' % cls)
+    if not os.path.exists(npz): return
+    d = np.load(npz); mats = list(d['mats']); pecas = list(d['pecas'])
+    blocos = {}
+    for p in pecas:
+        blocos[p] = [pixelate(d['%s|%s_%d' % (p, dn, f)].astype(np.float32), mats, 4) for dn in DIRS for f in range(5)]
+    h, w = blocos[pecas[0]][0].shape[:2]; PC = 4; cw, ch = w*5, h*8
+    rows = (len(pecas)+PC-1)//PC; atlas = Image.new('RGBA', (cw*PC, ch*rows), (0, 0, 0, 0)); defs = {}
+    def prof(p, dn):  # profundidade mediana do que aparece (para saber se a arma fica atrás do corpo)
+        a = d['%s|%s_0' % (p, dn)].astype(np.float32); m = a[..., 2] > .5
+        return float(np.median(a[..., 4][m])) if m.any() else 0
+    for n, p in enumerate(pecas):
+        ox, oy = (n % PC)*cw, (n//PC)*ch
+        for i, q in enumerate(blocos[p]): atlas.paste(Image.fromarray(q), (ox + (i % 5)*w, oy + (i//5)*h))
+        key = 'corpo:'+cls if p == 'corpo' else p
+        defs[key] = dict(x=ox, y=oy)
+        if p.startswith('arma:'): defs[key]['tr'] = [1 if prof(p, dn) > prof('corpo', dn) + 0.4 else 0 for dn in DIRS]
+    buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
+    url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+    info = dict(w=w, h=h, c=5, pe=3.0)
+    with open(os.path.join(SAIDA, 'herois_%s.js' % cls), 'w') as fh:
+        fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/herois.py. Não edite à mão.\n')
+        fh.write("ARTE.camadas('herois_%s','%s',%s,%s);\n" % (cls, url, json.dumps(info), json.dumps(defs, separators=(',', ':'))))
+    print('herois_'+cls, atlas.size, '%d KB' % (len(url)//1024), len(defs), 'camadas')
+
 R = lambda n: os.path.join(RAIZ, 'render', n)
 # pe = margem (em pixels do mundo) entre os pés e a borda de baixo; base = escala do MDEF em que o desenho foi medido
+import sys
+if '--herois' in sys.argv:
+    for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)
+    sys.exit()
 folha('monstros', [
     ('lobo', quadros_anim(R('lobo.npz')), 3.6, 1, 8, 5),
     ('wyrm', quadros_anim(R('wyrm.npz')), 20*1.15, 1.6, 8, 5),
@@ -52,3 +83,4 @@ folha('monstros', [
 ])
 folha('cenario', [('tree1_%d' % k, quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for k in range(4)] +
                  [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
+for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)

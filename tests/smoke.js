@@ -470,7 +470,11 @@
     if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
    ARTE.on=true;try{switchMapNow('floresta',null);cura();for(let i=0;i<30;i++){update(1/60);render();}
     const prontas=Object.keys(ARTE.img).every(arteOk);if(prontas){for(const k in ARTE.spr)if(!artDraw(k,100,100,1,1))throw k+' não desenhou';if(!artDraw('wyrm',100,100,-1,1.6,true))throw 'wyrm não piscou';}else info('visual novo: folhas ainda abrindo, desenho não conferido');}
-   finally{ARTE.on=ant;}info('visual novo: '+Object.keys(ARTE.spr).length+' desenhos em '+Object.keys(ARTE.img).length+' folhas');});
+   finally{ARTE.on=ant;}
+   for(const cls in CL){if(!ARTE.cam['corpo:'+cls])continue;const st=CSTYLE[cls],falta=[];
+    for(let k=0;k<6;k++){if(!ARTE.cam['arma:'+cls+':'+k])falta.push('arma '+k);for(const sl of['elmo','peito','botas']){const key=sl+':'+(k>=4?'L':sl==='botas'?'any':st)+':'+(k>=4?k-4:k);if(!ARTE.cam[key])falta.push(key);}}
+    if(falta.length)throw 'herói '+cls+' sem camada: '+falta.join(', ');}
+  info('visual novo: '+Object.keys(ARTE.spr).length+' desenhos em '+Object.keys(ARTE.img).length+' folhas');});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

@@ -17,10 +17,18 @@ PAL = {
  'creme': ['#d0a060', '#f4d4a0', '#fff2d8'], 'fogo': ['#b83410', '#f07420', '#ffc040'], 'olho_verm': ['#e02020']*3,
  'capa': ['#6a1420', '#a82030', '#d84a50'], 'couro_esc': ['#3a2410', '#5a3a1a', '#7a5432'],
  'lamina_ep': ['#6a7ea8', '#b8cce8', '#f0f8ff'], 'runa': ['#4ac8ff', '#8ae8ff', '#e0fbff'],
+ 'tunica': ['#8a7c62', '#b8a888', '#dccfb2'], 'cabelo_g': ['#4a2c18', '#6a4226', '#8e5e38'],
+ 'cabelo_m': ['#9a90b0', '#d8d0e8', '#f4f0ff'], 'cabelo_a': ['#8a4a1a', '#c9772e', '#e8a050'],
+ 'R_a': ['#ff000a', '#ff000b', '#ff000c'], 'R_g': ['#ff0014', '#ff0015', '#ff0016'], 'R_o': ['#ff001e', '#ff001f', '#ff0020'],
+ 'asa_br': ['#a8b0c8', '#e8ecf4', '#ffffff'], 'pluma': ['#7a1f18', '#c83a2a', '#ff6a4a'], 'tan': ['#8a7448', '#b8a070', '#d8c898'],
+ 'tan_esc': ['#6a5634', '#8a7448', '#a8925e'], 'ferro_esc': ['#24232c', '#3a3a48', '#6a6a78'], 'rubi': ['#7a0a14', '#e0303a', '#ff9a9a'],
+ 'sol': ['#d08a10', '#ffd24a', '#fff6c0'], 'noite': ['#141c40', '#2a3a7a', '#44589e'], 'estrela': ['#c8d4ec', '#ffffff', '#ffffff'],
+ 'celeste': ['#4a82c0', '#8ac8f0', '#d0f0ff'], 'tempest': ['#1c1c30', '#30304c', '#4a4a6a'], 'raio': ['#e0a010', '#ffe040', '#fffab0'],
+ 'lamina_br': ['#c8c0b0', '#f4ecdc', '#ffffff'],
  'tronco': ['#4a2c18', '#6a4224', '#8a5a32'], 'folha': ['#2a6430', '#4a9a42', '#7fd06a'],
  'pedra': ['#64605a', '#96918a', '#c8c4bc'], 'musgo': ['#3e7a32', '#5e9e44', '#8ac85a'],
 }
-PRIO = {'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3}
+PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3}
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 
