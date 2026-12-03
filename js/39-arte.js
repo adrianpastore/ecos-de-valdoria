@@ -65,3 +65,24 @@ function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)retu
   for(const c of ord)x.drawImage(c,0,sy,out.width,a.h,0,sy,out.width,a.h);}
  for(const ck in ARTE.cache)if(ck.startsWith('heroi|'))delete ARTE.cache[ck];
  ARTE.img.heroi=out;ARTE.spr.hero={g:'heroi',w:a.w,h:a.h,pe:a.pe,base:1,d:8,f:5,x:0,y:0,c:a.c};return true;}
+// ================== CHÃO COM O DOBRO DE DETALHE (etapa 3) ==================
+// O chão continua pintado pelo genWorld (01) no mapC; aqui ele é ampliado 2× com bordas suavizadas (EPX: as diagonais
+// ficam em degrau de meio pixel) e ganha grão fino e tufinhos na grama e pedrinhas na estrada, nas cores do próprio tema.
+// Refeito só quando o mapa muda (MAPGEN); o render (99) desenha o mapC2 no lugar do mapC.
+let mapC2=null,mapGen2=-1;
+function arteChao(){if(mapGen2===MAPGEN&&mapC2)return mapC2;mapGen2=MAPGEN;
+ const s=mapC.getContext('2d').getImageData(0,0,MW,MH).data,W2=MW*2,H2=MH*2;if(!mapC2)mapC2=cnv(W2,H2);
+ const x2=mapC2.getContext('2d'),im=x2.createImageData(W2,H2),o=im.data,px=(x,y)=>{x=x<0?0:x>=MW?MW-1:x;y=y<0?0:y>=MH?MH-1:y;return (y*MW+x)*4;};
+ const eq=(a,b)=>s[a]===s[b]&&s[a+1]===s[b+1]&&s[a+2]===s[b+2];let r=MAPGEN*9301+49297;const rnd=()=>(r=(r*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ const put=(X,Y,a)=>{const q=(Y*W2+X)*4;o[q]=s[a];o[q+1]=s[a+1];o[q+2]=s[a+2];o[q+3]=255;},setc=(X,Y,c)=>{const q=(Y*W2+X)*4;o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];};
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const P0=px(x,y),A=px(x,y-1),B=px(x+1,y),C=px(x-1,y),D=px(x,y+1);
+  put(2*x,2*y,eq(C,A)&&!eq(C,D)&&!eq(A,B)?A:P0);put(2*x+1,2*y,eq(A,B)&&!eq(A,C)&&!eq(B,D)?B:P0);
+  put(2*x,2*y+1,eq(D,C)&&!eq(D,B)&&!eq(C,A)?C:P0);put(2*x+1,2*y+1,eq(B,D)&&!eq(B,A)&&!eq(D,C)?D:P0);}
+ // grão e tufos: só onde o chão é grama ou estrada (tipo do tile), nas cores do tema daquele tile
+ for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){const i=ty*W+tx,g=ground[i];if(g!==G.GRASS&&g!==G.PATH)continue;const z=zoneMap[i],gp=GPr[z],pc=PCr[z];if(!gp)continue;
+  for(let k=0;k<(g===G.GRASS?22:8);k++){const X=tx*32+(rnd()*32|0),Y=ty*32+(rnd()*32|0),q=(Y*W2+X)*4;
+   if(g===G.GRASS){let m=-1;for(let j=0;j<gp.length;j++)if(o[q]===gp[j][0]&&o[q+1]===gp[j][1]&&o[q+2]===gp[j][2])m=j;if(m<0)continue;
+    const t=rnd();if(t<.82){setc(X,Y,gp[t<.25?2:m===0?1:0]);continue;}
+    if(X<1||X>=W2-1||Y<2)continue;const dk=gp[2],lt=gp[3];setc(X,Y,dk);setc(X-1,Y-1,dk);setc(X+1,Y-1,dk);setc(rnd()<.5?X-1:X+1,Y-2,lt);}
+   else{if(!pc)continue;let m=-1;for(let j=0;j<pc.length;j++)if(o[q]===pc[j][0]&&o[q+1]===pc[j][1]&&o[q+2]===pc[j][2])m=j;if(m<0)continue;setc(X,Y,pc[rnd()<.5?0:Math.min(pc.length-1,2)]);}}}
+ x2.putImageData(im,0,0);return mapC2;}

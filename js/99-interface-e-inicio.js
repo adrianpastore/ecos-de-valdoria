@@ -22,7 +22,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  const sa=shakeT>0?shakeA:0;CX=Math.round((cam.x+rf(-sa,sa))*S)/S;CY=Math.round((cam.y+rf(-sa,sa))*S)/S;
  ctx.fillStyle='#0b0907';ctx.fillRect(0,0,VW,VH);ctx.save();ctx.scale(S,S);ctx.translate(-CX,-CY);
  const x0=Math.max(0,Math.floor(CX)),y0=Math.max(0,Math.floor(CY)),x1=Math.min(MW,Math.ceil(CX+vw)+1),y1=Math.min(MH,Math.ceil(CY+vh)+1);
- ctx.drawImage(mapC,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+ if(ARTE.on){const c2=arteChao();ctx.drawImage(c2,x0*2,y0*2,(x1-x0)*2,(y1-y0)*2,x0,y0,x1-x0,y1-y0);}else ctx.drawImage(mapC,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
  if(FALLS.length)fallsFx(tt); // cachoeiras dos morros (01)
  const inView=(x,y,m=40)=>x>CX-m&&x<CX+vw+m&&y>CY-m&&y<CY+vh+m*2;
  // chão: avisos

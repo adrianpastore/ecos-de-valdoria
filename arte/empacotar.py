@@ -104,7 +104,20 @@ def monstros():
             if os.path.exists(arq): itens.append((n, quadros_anim(arq), pe, base, 8, 5))
         folha('monstros_' + reg, itens)
 if '--monstros' in sys.argv: monstros(); sys.exit()
+# construções e enfeites do mapa (arte/modelos/construcoes.py): uma folha por cidade; (sprite, pe = MARGIN do modelo)
+CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5', 1.5), ('house6', 1.5), ('casaElara', 1.5),
+                     ('ferraria', 1.5), ('guilda', 2), ('torre', 1.5), ('muroH', 1.5), ('muroV', 1.5), ('banca', 1.5), ('banca2', 1.5),
+                     ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)]}
+def quadro_um(npz):
+    d = np.load(npz); return [Image.fromarray(pixelate(d['S_0'].astype(np.float32), list(d['mats']), 4))]
+def construcoes():
+    for cid, lista in CONSTR.items():
+        itens = [(n, quadro_um(R('c_%s.npz' % n)), pe, 1, 1, 1) for n, pe in lista if os.path.exists(R('c_%s.npz' % n))]
+        folha('construcoes_' + cid, itens)
+def cenario():
+    folha('cenario', [('tree%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for t in (0, 1) for k in range(4)] +
+                     [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
+if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
 monstros()
-folha('cenario', [('tree1_%d' % k, quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for k in range(4)] +
-                 [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
+construcoes(); cenario()
 for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)

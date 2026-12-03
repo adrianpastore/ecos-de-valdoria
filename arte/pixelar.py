@@ -57,10 +57,20 @@ PAL = {
  'pele_af': ['#4a6a5a', '#7a9a8a', '#a8c8b8'], 'polvo': ['#4a2a6a', '#8a4ab8', '#c080f0'], 'branco_n': ['#b8c0cc', '#eef2f8', '#ffffff'],
  'gelo': ['#5aa8d8', '#a8e0ff', '#e8f8ff'], 'pedra_az': ['#4a5068', '#7a8098', '#a8b0c8'], 'pagina': ['#c8bc98', '#f0e8d0', '#fffaf0'],
  'capa_l': ['#4a1a2a', '#7a2a3a', '#a84a5a'], 'robe_az': ['#2a3448', '#3a4a6a', '#5a6a8a'], 'eco': ['#1e1030', '#3a2460', '#5a3a8a'],
+ 'reboco': ['#c8b088', '#ecdcb4', '#fff4dc'], 'junta': ['#4a4640', '#5a5650', '#6a665e'], 'vidro': ['#2a4a7a', '#6aa0d8', '#c0e8ff'],
+ 'janela_luz': ['#c88a20', '#ffd060', '#fff4b0'], 'agua': ['#2a6aa8', '#5aa8e0', '#c0ecff'], 'roxo_g': ['#3a1e5a', '#5a3a8a', '#7a5aaa'],
+ 'telha_r': ['#8a2a24', '#b8423a', '#d86a5a'], 'telha_r_e': ['#6a1a16', '#8a2a24', '#a8423a'],
+ 'telha_az': ['#244a8a', '#3a6ab8', '#6a98e0'], 'telha_az_e': ['#163468', '#244a8a', '#3a6ab8'],
+ 'telha_v': ['#4a6a24', '#6a8a3a', '#90b058'], 'telha_v_e': ['#344e18', '#4a6a24', '#6a8a3a'],
+ 'telha_ard': ['#26303a', '#3a4a5a', '#5a6a7a'], 'telha_ard_e': ['#1a2028', '#26303a', '#3a4a5a'],
+ 'telha_m': ['#442420', '#6a3a34', '#8a5a50'], 'telha_m_e': ['#301614', '#442420', '#6a3a34'],
+ 'telha_c': ['#6a4226', '#8a5a3a', '#aa7a54'], 'telha_c_e': ['#4e2e18', '#6a4226', '#8a5a3a'],
+ 'telha_c2': ['#3e4a58', '#5a6a7a', '#7a8a9a'], 'telha_c2_e': ['#2a3440', '#3e4a58', '#5a6a7a'],
+ 'telha_roxo': ['#3a1e5a', '#5a3a8a', '#7a5aaa'], 'telha_roxo_e': ['#28123e', '#3a1e5a', '#5a3a8a'],
  'salge': ['#2e5e22', '#5a8e38', '#8cc05a'], 'salg_ve': ['#22361a', '#40582c', '#647a46'], 'manto_e': ['#1a0e24', '#2e1a3c', '#46285a'],
  'eco_br': ['#8a6aff', '#c8a0ff', '#f0e0ff'], 'gaviao': ['#4a3420', '#8a7458', '#b8a080'],
 }
-PRIO = {'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2, 'luz': 2, 'esp_azul': 1.5, 'vermelho': 1.5, 'amarelo': 1.3, 'olho_verde': 5, 'orbe': 2, 'flor': 1.5, 'capacete': 1.3, 'eco_br': 4, 'carang': 1.2}
+PRIO = {'junta': 1.6, 'janela_luz': 1.5, 'vidro': 1.4, 'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2, 'luz': 2, 'esp_azul': 1.5, 'vermelho': 1.5, 'amarelo': 1.3, 'olho_verde': 5, 'orbe': 2, 'flor': 1.5, 'capacete': 1.3, 'eco_br': 4, 'carang': 1.2}
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 
