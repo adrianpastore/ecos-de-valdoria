@@ -1,0 +1,341 @@
+# Ecos de Valdoria - construções e enfeites do mapa no Blender (etapa 3 da troca da arte).
+# Uso (a partir de arte/):  python3 modelos/construcoes.py --who house0
+# 1 unidade = 1 pixel do mundo. Uma direção só (frente para -Y), um quadro, sem animação.
+import bpy, bmesh, math, sys, os, numpy as np
+from mathutils import Vector, Euler, noise
+
+WHO = sys.argv[sys.argv.index('--who')+1]
+OUT = 'render'; os.makedirs(OUT, exist_ok=True)
+UP = 8
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+MATS, GRPS = [], []
+REMAP = {}
+def mid(n):
+    n = REMAP.get(n, n)
+    if n not in MATS: MATS.append(n)
+    return MATS.index(n)
+def gid(n):
+    if n not in GRPS: GRPS.append(n)
+    return GRPS.index(n)
+
+def ob_bm(name, bm, mat, parent=None, loc=(0,0,0), rot=(0,0,0), smooth=True):
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob)
+    ob['mat'] = mid(mat); ob.location = loc; ob.rotation_euler = rot
+    if parent: ob.parent = parent
+    ob['grp'] = gid(parent.name if parent else 'raiz')
+    for p in me.polygons: p.use_smooth = smooth
+    return ob
+
+def sph(name, r, loc, mat, parent=None, s=(1,1,1), lumpy=0, seed=0, cut=None, rot=(0,0,0)):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+    if cut: bmesh.ops.delete(bm, geom=[v for v in bm.verts if cut(v.co)], context='VERTS')
+    for v in bm.verts: v.co = Vector((v.co.x*s[0], v.co.y*s[1], v.co.z*s[2]))
+    if lumpy:
+        bm.normal_update()
+        for v in bm.verts: v.co += v.normal*lumpy*noise.noise(v.co*0.6 + Vector((seed, seed*2, 0)))
+    return ob_bm(name, bm, mat, parent, loc, rot)
+
+def box(name, size, loc, mat, parent=None, bevel=0.3, rot=(0,0,0), lumpy=0, seed=0):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x*size[0], v.co.y*size[1], v.co.z*size[2]))
+    if bevel: bmesh.ops.bevel(bm, geom=bm.verts[:]+bm.edges[:], offset=bevel, segments=2, affect='EDGES')
+    if lumpy:
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True); bm.normal_update()
+        for v in bm.verts: v.co += v.normal*lumpy*noise.noise(v.co*0.5 + Vector((seed, seed*3, 1)))
+    return ob_bm(name, bm, mat, parent, loc, rot, smooth=bevel > 0)
+
+def rugo(ob, amp=0.3, freq=0.9, sul=0, nsul=0, cuts=2, seed=0):
+    """textura no próprio modelo: subdivide e mexe a superfície (ruído fino e, com nsul, sulcos em volta do eixo z, como casca ou dobras de pano)"""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True); bm.normal_update()
+    for v in bm.verts:
+        a = math.atan2(v.co.y, v.co.x); o = Vector((seed, seed*1.7, seed*0.3))
+        d = amp*noise.noise(v.co*freq + o)
+        if nsul: d += sul*math.sin(a*nsul + 2.2*noise.noise(v.co*0.35 + o))
+        v.co += v.normal*d
+    bm.to_mesh(ob.data); bm.free()
+    for f in ob.data.polygons: f.use_smooth = True
+    return ob
+
+def cone(name, r1, r2, h, loc, mat, parent=None, rot=(0,0,0), seg=16, caps=True):
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=caps, segments=seg, radius1=r1, radius2=r2, depth=h)
+    return ob_bm(name, bm, mat, parent, loc, rot)
+
+def seg(name, a, b, r1, r2, mat, parent=None, n=12):
+    a, b = Vector(a), Vector(b); d = b - a
+    rot = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_euler()
+    return cone(name, r1, r2, d.length, (a+b)/2, mat, parent, rot, seg=n)
+
+def emp(name, loc, parent=None, rot=(0,0,0)):
+    e = bpy.data.objects.new(name, None); sc.collection.objects.link(e); e.location = loc; e.rotation_euler = rot
+    if parent: e.parent = parent
+    e['r0'] = list(rot); e['l0'] = list(loc)
+    return e
+
+def rest(e, dx=0, dy=0, dz=0):
+    r = e['r0']; e.rotation_euler = (r[0]+dx, r[1]+dy, r[2]+dz)
+def lift(e, z):
+    l = e['l0']; e.location = (l[0], l[1], l[2]+z)
+
+root = emp('raiz', (0,0,0))
+ANIM = []
+
+def prisma(name, w, d, h, loc, mat, parent=None, cume=0.5):
+    """telhado de quatro águas: base w x d, cumeeira na altura h com comprimento w*cume (frente = -Y)"""
+    bm = bmesh.new(); r = w*cume/2
+    vs = [bm.verts.new(p) for p in ((-w/2, -d/2, 0), (w/2, -d/2, 0), (w/2, d/2, 0), (-w/2, d/2, 0), (-r, 0, h), (r, 0, h))]
+    for f in ((0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)): bm.faces.new([vs[i] for i in f])
+    bm.normal_update()
+    return ob_bm(name, bm, mat, parent, loc, smooth=False)
+
+def fileiras(nome, w, d, h, z0, mat, parent, n=5, y0=0, cume=0.5):
+    """fileiras de telhas: sulcos na água da frente e nas laterais (dão a textura do telhado)"""
+    for i in range(1, n):
+        t = i/n; y = y0 - d/2*(1-t); z = z0 + h*t; ww = w*(1-t) + w*cume*t
+        seg('%s%d' % (nome, i), (-ww/2, y - 0.25, z), (ww/2, y - 0.25, z), 0.32, 0.32, mat, parent, n=6)
+
+def janela(nome, x, z, w, h, parent, mat='vidro', y=-0.2):
+    box(nome, (w, 0.5, h), (x, y, z), mat, parent, bevel=0.05)
+    box(nome+'m', (w+1.0, 0.6, h+1.0), (x, y + 0.15, z), 'madeira_esc', parent, bevel=0.05)
+    box(nome+'c', (0.25, 0.7, h), (x, y - 0.1, z), 'madeira_esc', parent, bevel=0)
+    box(nome+'p', (w+1.4, 1.2, 0.5), (x, y - 0.4, z - h/2 - 0.5), 'madeira', parent, bevel=0.05)
+
+def casa(telha, placa=None, Wd=28, D=16, Hw=16, Hr=12):
+    b = emp('casa', (0, 0, 0), root)
+    rugo(box('base', (Wd + 1, D + 1, 2.4), (0, D/2, 1.2), 'pedra', b, bevel=0.3), 0.25, 1.4, seed=1)
+    for i in range(7): box('pedrab%d' % i, (0.3, 0.7, 2.2), (-Wd/2 + 2 + i*4.1 + (i % 2), -0.3, 1.2), 'junta', b, bevel=0)
+    box('parede', (Wd, D, Hw - 2.2), (0, D/2, 2.2 + (Hw - 2.2)/2), 'reboco', b, bevel=0.15)
+    for x in (-Wd/2 + 0.6, -Wd/6, Wd/6, Wd/2 - 0.6): box('viga%d' % x, (1.0, 0.6, Hw - 2.2), (x, -0.25, 2.2 + (Hw - 2.2)/2), 'madeira_esc', b, bevel=0.05)
+    for z in (2.6, Hw - 0.5): box('travessa%d' % z, (Wd, 0.6, 0.9), (0, -0.25, z), 'madeira_esc', b, bevel=0.05)
+    for k in (-1, 1): seg('diag%d' % k, (k*Wd/2.2, -0.3, 3.0), (k*Wd/5.2, -0.3, Hw - 1.0), 0.35, 0.35, 'madeira_esc', b, n=4)
+    box('porta', (5.0, 0.6, 8.0), (0, -0.3, 2.4 + 4.0), 'madeira', b, bevel=0.1)
+    box('portam', (6.2, 0.5, 8.8), (0, -0.15, 2.4 + 4.4), 'madeira_esc', b, bevel=0.05)
+    for x in (-1.2, 1.2): box('tabua%d' % x, (0.2, 0.7, 7.4), (x, -0.4, 6.2), 'madeira_esc', b, bevel=0)
+    sph('macaneta', 0.4, (1.6, -0.75, 6.2), 'ouro', b)
+    box('degrau', (7.0, 2.0, 0.8), (0, -1.2, 0.4), 'pedra', b, bevel=0.2)
+    for k in (-1, 1): janela('jan%d' % k, k*8.6, 9.2, 5.0, 5.0, b)
+    for k in (-1, 1):
+        box('vaso%d' % k, (5.4, 1.4, 1.2), (k*8.6, -0.9, 5.7), 'madeira', b, bevel=0.1)
+        for j in range(3): sph('flor%d_%d' % (k, j), 0.6, (k*8.6 - 1.6 + j*1.6, -1.0, 6.6), 'vermelho' if j != 1 else 'amarelo', b)
+    rf = emp('telhado', (0, D/2, Hw), b)
+    prisma('telhado', Wd + 4, D + 5, Hr, (0, 0, 0), telha, rf, cume=0.45)
+    fileiras('fil', Wd + 4, D + 5, Hr, 0, telha + '_e', rf, n=6, cume=0.45)
+    rugo(box('chamine', (3.2, 3.2, 8), (Wd/2 - 5, 2.0, Hr - 2), 'pedra', rf, bevel=0.1), 0.15, 1.6)
+    box('chamine_t', (4.0, 4.0, 0.8), (Wd/2 - 5, 2.0, Hr + 2.2), 'pedra', rf, bevel=0.1)
+    if placa:
+        pl = emp('placa', (0, -2.4, Hw - 3.2), b)
+        seg('suporte', (0, 1.8, 2.6), (0, 0, 2.6), 0.25, 0.25, 'ferro_esc', pl, n=4)
+        box('tabua', (7.4, 0.6, 4.6), (0, 0, 0), placa[0], pl, bevel=0.15)
+        box('molde', (8.2, 0.5, 5.4), (0, 0.2, 0), 'madeira_esc', pl, bevel=0.1)
+        if placa[1] == 'estrela':
+            for a in range(5):
+                an = math.radians(90 + a*72); seg('raio%d' % a, (0, -0.45, 0), (math.cos(an)*1.8, -0.45, math.sin(an)*1.8), 0.55, 0.15, 'ouro', pl, n=4)
+            sph('miolo', 0.7, (0, -0.5, 0), 'ouro', pl)
+        else:   # bigorna
+            box('big_t', (4.6, 0.5, 1.0), (0.2, -0.45, 0.8), 'aco', pl, bevel=0.1)
+            cone('big_p', 1.0, 0.1, 1.6, (-2.6, -0.45, 0.8), 'aco', pl, rot=(0, math.pi/2, 0), seg=6)
+            box('big_c', (1.6, 0.5, 1.4), (0.4, -0.45, -0.4), 'aco', pl, bevel=0.05)
+            box('big_b', (3.4, 0.5, 0.7), (0.4, -0.45, -1.4), 'aco', pl, bevel=0.05)
+
+def guilda():
+    b = emp('guilda', (0, 0, 0), root); Wd, D = 52, 24
+    rugo(box('terreo', (Wd, D, 22), (0, D/2, 11), 'pedra', b, bevel=0.3), 0.3, 1.2, seed=2)
+    import random; rnd = random.Random(3)
+    for r in range(5):   # juntas das pedras
+        z = 2.5 + r*4.2; box('junta_h%d' % r, (Wd, 0.5, 0.35), (0, -0.2, z), 'junta', b, bevel=0)
+        for i in range(8):
+            x = -Wd/2 + 3 + i*6.6 + (3.3 if r % 2 else 0)
+            if abs(x) < 6 or x > Wd/2 - 1: continue
+            box('junta_v%d_%d' % (r, i), (0.35, 0.5, 4.2), (x, -0.2, z + 2.1), 'junta', b, bevel=0)
+    box('porta', (8.0, 0.8, 12.0), (0, -0.4, 6.0), 'madeira', b, bevel=0.1)
+    sph('arco', 1, (0, -0.4, 12.0), 'madeira', b, s=(4.0, 0.4, 2.6), cut=lambda c: c.z < 0)
+    for x in (-2, 0, 2): box('tab%d' % x, (0.25, 0.9, 13), (x, -0.5, 7.2), 'madeira_esc', b, bevel=0)
+    rugo(sph('arco_p', 1, (0, -0.2, 12.0), 'pedra', b, s=(5.4, 0.6, 3.8), cut=lambda c: c.z < 0), 0.15, 2.0)
+    for k in (-1, 1):
+        box('pilar%d' % k, (1.6, 1.2, 12.5), (k*4.7, -0.4, 6.2), 'pedra', b, bevel=0.2)
+        sph('argola%d' % k, 0.5, (k*1.6, -0.9, 6.0), 'ouro', b)
+        box('estand%d' % k, (3.4, 0.5, 9), (k*9.0, -0.5, 13.5), 'roxo_g', b, bevel=0.1)
+        cone('estand_p%d' % k, 1.7, 0.1, 2.2, (k*9.0, -0.5, 8.0), 'roxo_g', b, rot=(math.pi, 0, 0), seg=4)
+        box('estand_o%d' % k, (3.8, 0.6, 0.6), (k*9.0, -0.6, 18.0), 'ouro', b, bevel=0.1)
+        janela('jt%d' % k, k*19, 9.5, 5.0, 7.0, b, mat='janela_luz')
+        box('degr%d' % k, (12, 2.5, 0.8), (0, -1.3, 0.4), 'pedra', b, bevel=0.2)
+    pl = emp('placa', (0, -1.3, 17.6), b)
+    box('placa', (10, 0.6, 4.4), (0, 0, 0), 'madeira', pl, bevel=0.15)
+    box('placa_m', (10.8, 0.5, 5.2), (0, 0.2, 0), 'madeira_esc', pl, bevel=0.1)
+    for k in (-1, 1):
+        seg('espada%d' % k, (k*-3.0, -0.4, -1.6), (k*3.0, -0.4, 1.8), 0.4, 0.25, 'aco', pl, n=4)
+        seg('guarda%d' % k, (k*-2.4 - 1.0*k, -0.45, -0.4 + 0.2), (k*-2.4 + 1.0*k, -0.45, -1.6 - 0.4), 0.25, 0.25, 'ouro', pl, n=4)
+    up = emp('andar', (0, 0, 22), b); D2 = D - 2  # térreo 22, andar 18
+    box('beiral', (Wd + 2, D + 1, 1.2), (0, D/2, 0.4), 'madeira_esc', up, bevel=0.1)
+    box('parede2', (Wd, D2, 18), (0, D/2, 9.6), 'reboco', up, bevel=0.15)
+    for x in (-Wd/2 + 0.6, -Wd/2 + 13, -6.5, 6.5, Wd/2 - 13, Wd/2 - 0.6):
+        box('viga%d' % x, (1.1, 0.6, 18), (x, D/2 - D2/2 - 0.2, 9.6), 'madeira_esc', up, bevel=0.05)
+    for z in (1.2, 17.8): box('trav%d' % z, (Wd, 0.6, 1.0), (0, D/2 - D2/2 - 0.2, z), 'madeira_esc', up, bevel=0.05)
+    for i, x in enumerate((-19.5, -10, 10, 19.5)):
+        janela('j2_%d' % i, x, 8.6, 4.6, 6.0, up, mat='janela_luz', y=D/2 - D2/2 - 0.3)
+        box('vaso2_%d' % i, (6, 1.4, 1.2), (x, D/2 - D2/2 - 1.0, 4.6), 'madeira', up, bevel=0.1)
+        for j in range(3): sph('fl%d_%d' % (i, j), 0.6, (x - 1.8 + j*1.8, D/2 - D2/2 - 1.1, 5.5), 'vermelho' if (i + j) % 2 else 'amarelo', up)
+    box('relogio', (5.4, 0.6, 5.4), (0, D/2 - D2/2 - 0.3, 9.0), 'madeira_esc', up, bevel=0.2)
+    box('relogio_m', (4.4, 0.7, 4.4), (0, D/2 - D2/2 - 0.4, 9.0), 'janela_luz', up, bevel=0.2)
+    rf = emp('telhado', (0, D/2, 40), b)
+    prisma('telhado', Wd + 8, D + 8, 28, (0, 0, 0), 'telha_roxo', rf, cume=0.42)
+    fileiras('fil', Wd + 8, D + 8, 28, 0, 'telha_roxo_e', rf, n=9, cume=0.42)
+    for k in (-1, 1):   # águas-furtadas
+        dm = emp('mansarda%d' % k, (k*15, -9.5, 5.0), rf)
+        box('mans', (6, 5, 6), (0, 1.5, 0), 'reboco', dm, bevel=0.1)
+        janela('mj%d' % k, 0, 0.2, 3.0, 3.6, dm, mat='janela_luz', y=-1.1)
+        prisma('mans_t', 7.6, 6.6, 3.4, (0, 1.6, 3.0), 'telha_roxo', dm, cume=0.0)
+    tw = emp('torre', (0, 1.0, 23.0), rf)
+    rugo(box('torre', (9, 9, 14), (0, 0, 7), 'pedra', tw, bevel=0.2), 0.2, 1.5)
+    box('vao', (4.4, 0.6, 5.6), (0, -4.6, 8.4), 'void', tw, bevel=0.1)
+    sph('sino', 1.6, (0, -3.4, 8.4), 'ouro', tw, s=(1, 1, 1.2), cut=lambda c: c.z < -1.0)
+    prisma('torre_t', 11, 11, 9, (0, 0, 14), 'telha_roxo', tw, cume=0.0)
+    seg('mastro', (0, 0, 22), (0, 0, 29), 0.25, 0.25, 'ferro_esc', tw, n=4)
+    box('bandeira', (5.0, 0.4, 3.0), (2.6, 0, 27.4), 'roxo_g', tw, bevel=0.05)
+    sph('band_e', 0.6, (2.4, -0.3, 27.4), 'ouro', tw)
+    rugo(box('chamine', (3.6, 3.6, 10), (Wd/2 - 4, 6.0, 12), 'pedra', rf, bevel=0.1), 0.15, 1.5)
+
+def torre():
+    b = emp('torre', (0, 0, 0), root)
+    rugo(box('corpo', (16, 14, 32), (0, 7, 16), 'pedra', b, bevel=0.3), 0.3, 1.2, seed=4)
+    for r in range(7):
+        z = 3 + r*4.4; box('jh%d' % r, (16.2, 0.4, 0.35), (0, -0.1, z), 'junta', b, bevel=0)
+        for x in ((-4, 4) if r % 2 else (-6, 0, 6)): box('jv%d_%d' % (r, x), (0.35, 0.4, 4.4), (x, -0.1, z + 2.2), 'junta', b, bevel=0)
+    box('fresta', (1.6, 0.6, 4.8), (0, -0.1, 20), 'void', b, bevel=0.1)
+    rugo(box('topo', (20, 17, 5), (0, 7, 33.5), 'pedra', b, bevel=0.3), 0.2, 1.4)
+    for x in (-7.5, 0, 7.5):
+        rugo(box('ameia%d' % x, (4.6, 3.6, 4), (x, -0.4, 38), 'pedra', b, bevel=0.2), 0.15, 1.5)
+        box('ameiat%d' % x, (4.6, 3.6, 4), (x, 14.0, 38), 'pedra', b, bevel=0.2)
+    seg('mastro', (3, 8, 36), (3, 8, 49), 0.3, 0.3, 'madeira_esc', b, n=4)
+    box('bandeira', (7, 0.4, 4.4), (6.8, 8, 46.6), 'vermelho', b, bevel=0.05)
+    sph('band_e', 0.9, (6.6, 7.6, 46.6), 'ouro', b)
+
+def muro(vert=False):
+    b = emp('muro', (0, 0, 0), root)
+    L = 18 if vert else 26
+    sz = (10, L, 13) if vert else (L, 9, 13)
+    rugo(box('muro', sz, (0, sz[1]/2 - (2 if vert else 0), 6.5), 'pedra', b, bevel=0.15), 0.25, 1.3, seed=5)
+    if not vert:
+        for r in range(3):
+            z = 2.2 + r*4.2; box('jh%d' % r, (L, 0.4, 0.35), (0, -0.1, z), 'junta', b, bevel=0)
+            for x in ((-8, 0, 8) if r % 2 else (-12, -4, 4, 12)): box('jv%d_%d' % (r, x), (0.35, 0.4, 4.2), (x, -0.1, z + 2.1), 'junta', b, bevel=0)
+        for x in (-12, -4, 4, 12): rugo(box('ameia%d' % x, (4.2, 3.0, 3.6), (x, 0.8, 14.6), 'pedra', b, bevel=0.15), 0.12, 1.6)
+    else:
+        for r in range(3): box('jh%d' % r, (10.2, 0.4, 0.35), (0, -2.2, 2.2 + r*4.2), 'junta', b, bevel=0)
+        rugo(box('ameia', (4.0, 4.4, 3.6), (0, 3.0, 14.6), 'pedra', b, bevel=0.15), 0.12, 1.6)
+        for k in (-1, 1): box('beira%d' % k, (1.0, L, 1.2), (k*4.6, L/2 - 2, 13.4), 'pedra', b, bevel=0.1)
+
+def banca(cor):
+    b = emp('banca', (0, 0, 0), root)
+    box('balcao', (26, 9, 7), (0, 5, 3.5), 'madeira', b, bevel=0.2)
+    for x in (-8, 0, 8): box('tab%d' % x, (0.3, 0.6, 6.4), (x, 0.4, 3.4), 'madeira_esc', b, bevel=0)
+    box('tampo', (27, 10, 0.8), (0, 5, 7.2), 'madeira_cl', b, bevel=0.1)
+    cores = ('vermelho', 'amarelo', 'folha', 'fogo', 'vermelho', 'amarelo')
+    for i, c in enumerate(cores):
+        for j in range(3): sph('fruta%d_%d' % (i, j), 1.1, (-10.5 + i*4.2 + (j - 1)*1.0, 3.0 + j*1.6, 8.4 + (j == 1)*0.6), c, b)
+    for x in (-12.5, 12.5):
+        for y in (1, 9.5): seg('poste%d_%d' % (x, y), (x, y, 0), (x, y, 15 if y > 5 else 13), 0.45, 0.45, 'madeira_esc', b, n=6)
+    tl = emp('toldo', (0, 5, 14.2), b, rot=(math.radians(-14), 0, 0))
+    for i in range(8):
+        box('faixa%d' % i, (3.6, 12, 0.6), (-12.6 + i*3.6, 0, 0), cor if i % 2 == 0 else 'branco', tl, bevel=0.05)
+    for i in range(8): cone('franja%d' % i, 1.8, 0.1, 1.6, (-12.6 + i*3.6, -6.0, -0.7), cor if i % 2 == 0 else 'branco', tl, rot=(math.pi, 0, 0), seg=3)
+
+def lampiao():
+    b = emp('lamp', (0, 0, 0), root)
+    cone('base', 1.6, 1.2, 1.0, (0, 0, 0.5), 'ferro_esc', b, seg=8)
+    seg('poste', (0, 0, 1), (0, 0, 11), 0.45, 0.4, 'ferro_esc', b, n=6)
+    box('lanterna', (3.2, 3.2, 3.8), (0, 0, 12.6), 'luz', b, bevel=0.2)
+    for x in (-1.3, 1.3): box('grade%d' % x, (0.3, 3.4, 3.8), (x, 0, 12.6), 'ferro_esc', b, bevel=0)
+    cone('chapeu', 2.6, 0.3, 1.8, (0, 0, 15.4), 'ferro_esc', b, seg=4, rot=(0, 0, math.pi/4))
+
+def fonte():
+    b = emp('fonte', (0, 0, 0), root)
+    rugo(cone('bacia', 7.6, 7.2, 3.4, (0, 3.5, 1.7), 'pedra', b, seg=24), 0.15, 1.6)
+    cone('agua', 6.6, 6.6, 0.4, (0, 3.5, 3.2), 'agua', b, seg=24)
+    cone('borda', 7.7, 7.7, 0.6, (0, 3.5, 3.5), 'pedra', b, seg=24, caps=False)
+    seg('coluna', (0, 3.5, 3), (0, 3.5, 7), 1.0, 0.8, 'pedra', b, n=8)
+    cone('pratinho', 2.6, 2.0, 0.8, (0, 3.5, 7.2), 'pedra', b, seg=12)
+    sph('jato', 1.0, (0, 3.5, 8.4), 'agua', b, s=(1, 1, 1.4))
+
+def poco():
+    b = emp('poco', (0, 0, 0), root)
+    rugo(cone('borda', 5.6, 5.6, 6, (0, 4, 3), 'pedra', b, seg=20), 0.3, 1.3, seed=6)
+    cone('agua', 4.4, 4.4, 0.3, (0, 4, 5.6), 'void', b, seg=20)
+    for k in (-1, 1): seg('poste%d' % k, (k*4.6, 4, 5), (k*4.6, 4, 15), 0.5, 0.5, 'madeira', b, n=6)
+    seg('eixo', (-4.6, 4, 12.5), (4.6, 4, 12.5), 0.4, 0.4, 'madeira_esc', b, n=6)
+    seg('corda', (0.6, 4, 12.4), (0.6, 4, 8.6), 0.15, 0.15, 'corda', b, n=4)
+    cone('balde', 1.2, 1.0, 1.6, (0.6, 4, 7.8), 'madeira', b, seg=8)
+    prisma('telhadinho', 13, 9, 4.0, (0, 4, 15), 'telha_r', b, cume=0.7)
+
+ELEV, MARGIN = 25, 1.5
+if WHO.startswith('house') or WHO in ('casaElara', 'ferraria'):
+    FRAME = (34, 42)
+    T = {'house0': 'telha_r', 'house1': 'telha_az', 'house2': 'telha_v', 'house3': 'telha_ard', 'house4': 'telha_m', 'house5': 'telha_c',
+         'house6': 'telha_c2', 'casaElara': 'telha_v', 'ferraria': 'telha_az'}[WHO]
+    casa(T, placa={'casaElara': ('roxo_g', 'estrela'), 'ferraria': ('madeira', 'bigorna')}.get(WHO))
+elif WHO == 'guilda': FRAME, MARGIN = (70, 114), 2; guilda()
+elif WHO == 'torre': FRAME = (26, 52); torre()
+elif WHO == 'muroH': FRAME = (16, 22); muro()
+elif WHO == 'muroV': FRAME = (16, 24); muro(True)
+elif WHO in ('banca', 'banca2'): FRAME = (34, 30); banca('vermelho' if WHO == 'banca' else 'telha_az')
+elif WHO == 'lampiao': FRAME = (12, 20); lampiao()
+elif WHO == 'fountain': FRAME = (18, 16); fonte()
+elif WHO == 'poco': FRAME = (16, 26); poco()
+else: raise SystemExit('desconhecido: ' + WHO)
+
+# ----- passes de ID (material + grupo + profundidade) e de luz
+def mk_emit(i, g):
+    m = bpy.data.materials.new('id%d_%d' % (i, g)); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    e = nt.nodes.new('ShaderNodeEmission')
+    cc = nt.nodes.new('ShaderNodeCombineColor'); cc.inputs[0].default_value = (i+1)/32.0; cc.inputs[1].default_value = (g+1)/64.0
+    cd = nt.nodes.new('ShaderNodeCameraData'); mt = nt.nodes.new('ShaderNodeMath'); mt.operation = 'MULTIPLY'; mt.inputs[1].default_value = 0.01
+    nt.links.new(cd.outputs['View Z Depth'], mt.inputs[0]); nt.links.new(mt.outputs[0], cc.inputs[2])
+    nt.links.new(cc.outputs[0], e.inputs['Color'])
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0]); return m
+DF = bpy.data.materials.new('luz'); DF.use_nodes = True; nt = DF.node_tree
+for n in list(nt.nodes): nt.nodes.remove(n)
+d = nt.nodes.new('ShaderNodeBsdfDiffuse'); o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(d.outputs[0], o.inputs[0])
+EM = {}; meshes = [o for o in sc.objects if o.type == 'MESH']
+assert len(MATS) < 32 and len(GRPS) < 64
+
+W, H = FRAME; E = math.radians(ELEV)
+cam_d = bpy.data.cameras.new('cam'); cam_d.type = 'ORTHO'; cam_d.ortho_scale = W; cam_d.sensor_fit = 'HORIZONTAL'; cam_d.clip_end = 1000
+cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
+look = Vector((0, 0, (H/2 - MARGIN)/math.cos(E)))
+cam.location = look + Vector((0, -math.cos(E), math.sin(E)))*150; cam.rotation_euler = (math.pi/2 - E, 0, 0)
+sun_d = bpy.data.lights.new('sol', 'SUN'); sun_d.energy = 2.6; sun_d.angle = 0
+sun = bpy.data.objects.new('sol', sun_d); sc.collection.objects.link(sun)
+sun.rotation_euler = Euler((math.radians(40), math.radians(-35), math.radians(-20)))
+sc.world = bpy.data.worlds.new('mundo'); sc.world.use_nodes = True
+bg = sc.world.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.32, 0.32, 0.34, 1)
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 8; sc.cycles.use_denoising = False
+sc.cycles.max_bounces = 1; sc.cycles.filter_width = 0.01; sc.render.film_transparent = True
+sc.render.resolution_x = W*UP; sc.render.resolution_y = H*UP
+sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'
+sc.view_settings.view_transform = 'Standard'
+
+def setp(p):
+    for o in meshes:
+        k = (o['mat'], o['grp'])
+        if k not in EM: EM[k] = mk_emit(*k)
+        m = EM[k] if p == 'id' else DF
+        if len(o.data.materials): o.data.materials[0] = m
+        else: o.data.materials.append(m)
+    bg.inputs['Strength'].default_value = 0 if p == 'id' else 1; sun.hide_render = p == 'id'
+def rr(path):
+    sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(path); a = np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)[::-1]
+    bpy.data.images.remove(img); os.remove(path); return a
+
+
+res = {}
+setp('id'); a = rr('/tmp/_c_%s_id.exr' % WHO); setp('luz'); b = rr('/tmp/_c_%s_luz.exr' % WHO)
+idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*64-1), -1)
+res['S_0'] = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100], -1).astype(np.float32)
+m = res['S_0'][..., 2] > .5
+if m[0].any(): print('AVISO borda de cima', WHO)
+np.savez_compressed(os.path.join(OUT, 'c_' + WHO + '.npz'), mats=np.array(MATS), **res)
+print('OK', WHO, MATS, len(GRPS))

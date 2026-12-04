@@ -12,7 +12,7 @@ function copaFade(o){if(o.spr.slice(0,4)!=='tree')return 1;const s=SPR[o.spr],w=
  const atras=q=>q.y<o.py&&q.y>o.py-h+4&&Math.abs(q.x-o.px)<w+3;let alvo=P&&atras(P)?.42:1;
  if(alvo===1)for(const m of mons)if(!m.dead&&atras(m)){alvo=.42;break;}
  o.fa=o.fa===undefined?1:o.fa+(alvo-o.fa)*.2;return o.fa;}
-function drawS(name,x,y,face=1,sc=1,white=false,sy=1){const s=SPR[name];if(!s)return;const img=white?(face<0?s.wf:s.w):(face<0?s.f:s.n);const w=img.width*sc,h=img.height*sc*sy;ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));}
+function drawS(name,x,y,face=1,sc=1,white=false,sy=1){if(ARTE.on&&artDraw(name,x,y,face,sc,white,sy))return;const s=SPR[name];if(!s)return;const img=white?(face<0?s.wf:s.w):(face<0?s.f:s.n);const w=img.width*sc,h=img.height*sc*sy;ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));}
 function shadow(x,y,r){ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y,r,r*.4,0,0,6.29);ctx.fill();}
 function conColor(l){const d=l-(P?P.lvl:1);return d>=5?'#ff3b3b':d>=3?'#ff8a2a':d>=-2?'#ffd84a':d>=-5?'#5fd35a':'#a0a0a0';}
 function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;
@@ -22,7 +22,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  const sa=shakeT>0?shakeA:0;CX=Math.round((cam.x+rf(-sa,sa))*S)/S;CY=Math.round((cam.y+rf(-sa,sa))*S)/S;
  ctx.fillStyle='#0b0907';ctx.fillRect(0,0,VW,VH);ctx.save();ctx.scale(S,S);ctx.translate(-CX,-CY);
  const x0=Math.max(0,Math.floor(CX)),y0=Math.max(0,Math.floor(CY)),x1=Math.min(MW,Math.ceil(CX+vw)+1),y1=Math.min(MH,Math.ceil(CY+vh)+1);
- ctx.drawImage(mapC,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+ if(ARTE.on){const c2=arteChao();ctx.drawImage(c2,x0*2,y0*2,(x1-x0)*2,(y1-y0)*2,x0,y0,x1-x0,y1-y0);}else ctx.drawImage(mapC,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
  if(FALLS.length)fallsFx(tt); // cachoeiras dos morros (01)
  const inView=(x,y,m=40)=>x>CX-m&&x<CX+vw+m&&y>CY-m&&y<CY+vh+m*2;
  // chão: avisos
@@ -37,7 +37,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  for(const m of mons)if(inView(m.x,m.y))L.push({y:m.y,t:1,o:m});for(const c of chests)if(inView(c.x,c.y))L.push({y:c.y,t:2,o:c});
  for(const l of loots)if(inView(l.x,l.y))L.push({y:l.y,t:3,o:l});L.push({y:NPC.y,t:4,o:NPC});L.push({y:MENTOR.y,t:7,o:MENTOR});for(const a of allies)if(inView(a.x,a.y))L.push({y:a.y,t:6,o:a});for(const n of nascs)if(inView(n.x,n.y))L.push({y:n.y-4,t:8,o:n});for(const c of COL)if(inView(c.x,c.y))L.push({y:c.y,t:9,o:c});if(P)L.push({y:P.y,t:5,o:P});
  L.sort((a,b)=>a.y-b.y);
- for(const e of L){const o=e.o;
+ for(const e of L){const o=e.o;ART_E=o;
   if(e.t===0){const f=copaFade(o);if(f<.99){ctx.globalAlpha=f;drawS(o.spr,o.px,o.py);ctx.globalAlpha=1;}else drawS(o.spr,o.px,o.py);}
   else if(e.t===1){const m=o,bob=m.type==='slime'?1:1,sy=m.type==='slime'?1+Math.sin(m.animT*6)*.08:1;shadow(m.x,m.y,m.r*1.1);
    if(m.elite||m.boss||m.d.clone){ctx.fillStyle=`rgba(255,${m.boss||m.d.clone?80:200},40,${.25+Math.sin(tt*5)*.1})`;ctx.beginPath();ctx.ellipse(m.x,m.y,m.r*1.6,m.r*.7,0,0,6.29);ctx.fill();}

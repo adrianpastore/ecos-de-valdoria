@@ -128,7 +128,7 @@ const PC={5:['#a08a68','#907a5a','#b09a78'],6:['#a08a68','#907a5a','#b09a78'],0:
 const WC={5:['#3a78a8','#4a88b8','#a0d0f0'],6:['#3a78a8','#4a88b8','#a0d0f0'],0:['#2f6fb0','#3b82c4','#9cd0f2'],1:['#2f6fb0','#3b82c4','#9cd0f2'],2:['#2c4a45','#35574f','#6f9a7e'],3:['#3a5f80','#44708f','#9ab8cc'],4:['#2a1a1a','#3a2222','#6a3a2a']};
 const toRGB=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.map(hexRGB)]));
 const GPr=toRGB(GP),PCr=toRGB(PC),WCr=toRGB(WC),PLZ=['#8d8778','#6d685c','#a09a8a'].map(hexRGB),PLZT={}; // PLZT[tema]: cores próprias da praça (ex.: o arenito de Sahrem, 25)
-const mapC=cnv(MW,MH),miniBase=cnv(W,H);
+const mapC=cnv(MW,MH),miniBase=cnv(W,H);let MAPGEN=0;
 const MINIC={obj:['#2f6e34','#2a6430','#384826','#7a3a1c','#2a1c16','#244a2c','#285030']};
 // EARTH: barranco dos morros (platôs): terra, terra escura, terra mais escura, contorno, pedrinha
 const EARTH=['#9a6e46','#7e5636','#5e3e26','#3a2616','#c09868'].map(hexRGB);
@@ -360,7 +360,7 @@ function genWorld(id){const M=MAPS[id],z=M.theme||0,rng=mulberry32(M.seed);const
     if(ec){const wo=!upT(tx-1,ty-1),eo=!upT(tx+1,ty-1);col=(wo&&px===0)||(eo&&px===15)?EARTH[3]:ec;}
     else if((fa&&py<10)||(px<2&&upT(tx-1,ty)&&ground[i-1]!==G.RAMP))col=col.map(v=>v*.62|0);}
    put(X,Y,col);}}
- mx.putImageData(img,0,0);
+ mx.putImageData(img,0,0);MAPGEN++; // MAPGEN: o chão do visual novo (39) é refeito quando muda
  // decoração
  for(let ty=1;ty<H-1;ty++)for(let tx=1;tx<W-1;tx++){const i=ty*W+tx;if(solid[i])continue;const g=ground[i],z=zoneMap[i],X=tx*16,Y=ty*16,r=rng();
   if(g===G.GRASS&&(z<=1)){if(r<.05){const fc=pick(['#ffd84a','#ff6b8a','#ffffff','#b98cff']);const ox=X+ri(3,11),oy=Y+ri(3,11);mx.fillStyle=fc;mx.fillRect(ox-1,oy,3,1);mx.fillRect(ox,oy-1,1,3);mx.fillStyle='#ffe98a';mx.fillRect(ox,oy,1,1);}
