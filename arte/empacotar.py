@@ -108,6 +108,7 @@ if '--monstros' in sys.argv: monstros(); sys.exit()
 CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5', 1.5), ('house6', 1.5), ('casaElara', 1.5),
                      ('ferraria', 1.5), ('guilda', 2), ('torre', 1.5), ('muroH', 1.5), ('muroV', 1.5), ('banca', 1.5), ('banca2', 1.5),
                      ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)],
+          'pinheiral': [(n, 1.5) for n in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya', 'torreM', 'paliH', 'paliV', 'alvo', 'lenha', 'varalPeles')] + [('guilda2', 2)],
           'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
                                             'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
 def quadro_um(npz):
