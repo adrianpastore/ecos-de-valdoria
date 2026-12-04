@@ -197,35 +197,97 @@ def guilda():
     sph('band_e', 0.6, (2.4, -0.3, 27.4), 'ouro', tw)
     rugo(box('chamine', (3.6, 3.6, 10), (Wd/2 - 4, 6.0, 12), 'pedra', rf, bevel=0.1), 0.15, 1.5)
 
+PEDRAS = ('pedA', 'pedB', 'pedC', 'pedA', 'pedD')
+def _h(*k):
+    """sorteio fixo por posição (o mesmo bloco sai igual em toda peça, para o muro emendar de um tile ao outro)"""
+    v = 0
+    for i in k: v = (v*131 + int(round(i*2)) + 7) % 1000003
+    return (v*2654435761 % 4294967296)/4294967296
+
+def alvenaria(nome, x0, x1, z0, z1, y, bw, bh, parent, per=16, off=None, tons=PEDRAS, fundo=True, esp=1.2, gap=0.55):
+    """face de pedra bloco por bloco: fiadas desencontradas, juntas escuras entre os blocos, cada bloco com o seu tom e um
+    pouco mais ou menos saliente (y = plano da face; os blocos saem para -Y)"""
+    if fundo: box(nome + '_j', (x1 - x0, 2.0, z1 - z0), ((x0 + x1)/2, y + 1.0, (z0 + z1)/2), 'junta', parent, bevel=0)
+    n = int(round((z1 - z0)/bh)); hh = (z1 - z0)/n
+    for r in range(n):
+        za = z0 + r*hh; o = (bw/2 if r % 2 else 0) if off is None else off[r % len(off)]
+        x = x0 - ((x0 - o) % bw)
+        while x < x1:
+            a, b = max(x, x0) + gap/2, min(x + bw, x1) - gap/2
+            if b - a > gap:
+                k = _h((x % per) if per else x, r, z0)
+                box('%s%d_%d' % (nome, r, int(x*2)), (b - a, esp, hh - gap), ((a + b)/2, y - esp/2 + 0.2, za + hh/2),
+                    tons[int(k*len(tons)) % len(tons)], parent, bevel=0.22)
+            x += bw
+
+def lajes(nome, x0, x1, y0, y1, z, bw, bd, parent, per=16, tons=('pedT',), gap=0.55, eixo='x'):
+    """lajes vistas de cima (passarela do muro, alto da torre), também desencontradas"""
+    box(nome + '_j', (x1 - x0, y1 - y0, 1.0), ((x0 + x1)/2, (y0 + y1)/2, z - 0.5), 'junta', parent, bevel=0)
+    if eixo == 'x':
+        n = max(1, int(round((y1 - y0)/bd))); dd = (y1 - y0)/n
+        for r in range(n):
+            ya = y0 + r*dd; x = x0 - ((x0 - (bw/2 if r % 2 else 0)) % bw)
+            while x < x1:
+                a, b = max(x, x0) + gap/2, min(x + bw, x1) - gap/2
+                if b - a > gap: box('%s%d_%d' % (nome, r, int(x*2)), (b - a, dd - gap, 0.8), ((a + b)/2, ya + dd/2, z + 0.1),
+                                    tons[int(_h((x % per) if per else x, r, 9)*len(tons)) % len(tons)], parent, bevel=0.18)
+                x += bw
+    else:
+        n = max(1, int(round((x1 - x0)/bw))); ww = (x1 - x0)/n
+        for c in range(n):
+            xa = x0 + ww*c; y = y0 - ((y0 - (bd/2 if c % 2 else 0)) % bd)
+            while y < y1:
+                a, b = max(y, y0) + gap/2, min(y + bd, y1) - gap/2
+                if b - a > gap: box('%s%d_%d' % (nome, c, int(y*2)), (ww - gap, b - a, 0.8), (xa + ww/2, (a + b)/2, z + 0.1),
+                                    tons[int(_h(c, (y % per) if per else y, 9)*len(tons)) % len(tons)], parent, bevel=0.18)
+                y += bd
+
+def ameia(nome, x, y, w, d, z, h, parent, blocos=False):
+    """ameia: pedra com a tampa mais clara por cima (com blocos, a frente é de dois blocos com junta no meio)"""
+    box(nome, (w, d, h), (x, y, z + h/2), 'pedB' if blocos else 'pedT', parent, bevel=0.25)
+    if blocos: alvenaria(nome + 'f', x - w/2, x + w/2, z, z + h, y - d/2, w/2 if w > 6 else w, h/2, parent, per=0,
+                         off=(x - w/2, x - w/4), fundo=False, esp=0.6, tons=('pedA', 'pedC'))
+    box(nome + 't', (w + 0.5, d + 0.5, 0.9), (x, y, z + h + 0.2), 'pedL', parent, bevel=0.2)
+
 def torre():
     b = emp('torre', (0, 0, 0), root)
-    rugo(box('corpo', (16, 14, 32), (0, 7, 16), 'pedra', b, bevel=0.3), 0.3, 1.2, seed=4)
-    for r in range(7):
-        z = 3 + r*4.4; box('jh%d' % r, (16.2, 0.4, 0.35), (0, -0.1, z), 'junta', b, bevel=0)
-        for x in ((-4, 4) if r % 2 else (-6, 0, 6)): box('jv%d_%d' % (r, x), (0.35, 0.4, 4.4), (x, -0.1, z + 2.2), 'junta', b, bevel=0)
-    box('fresta', (1.6, 0.6, 4.8), (0, -0.1, 20), 'void', b, bevel=0.1)
-    rugo(box('topo', (20, 17, 5), (0, 7, 33.5), 'pedra', b, bevel=0.3), 0.2, 1.4)
-    for x in (-7.5, 0, 7.5):
-        rugo(box('ameia%d' % x, (4.6, 3.6, 4), (x, -0.4, 38), 'pedra', b, bevel=0.2), 0.15, 1.5)
-        box('ameiat%d' % x, (4.6, 3.6, 4), (x, 14.0, 38), 'pedra', b, bevel=0.2)
+    box('miolo', (15, 13, 31), (0, 7, 15.5), 'pedD', b, bevel=0)
+    box('base', (17.4, 1.6, 2.4), (0, -0.4, 1.2), 'pedE', b, bevel=0.25)
+    alvenaria('fc', -8, 8, 2.4, 29.6, 0, 5.33, 3.4, b, per=0)
+    box('fresta_m', (3.4, 1.4, 6.4), (0, -1.0, 18.5), 'pedL', b, bevel=0.25)
+    box('fresta', (1.4, 1.0, 4.6), (0, -1.6, 18.5), 'void', b, bevel=0.05)
+    box('fresta_a', (4.4, 1.6, 1.2), (0, -1.1, 22.3), 'pedL', b, bevel=0.2)
+    for i, x in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
+        box('misula%d' % i, (1.8, 2.2, 2.2), (x, -0.9, 30.6), 'pedD', b, bevel=0.2)
+    box('coroa', (20, 16.5, 3.4), (0, 6.8, 33.4), 'pedE', b, bevel=0)
+    alvenaria('cr', -10, 10, 31.7, 35.1, -1.6, 4.0, 3.4, b, per=0, fundo=False, esp=0.9,
+              tons=('pedA', 'pedC'))
+    box('alto', (19, 15.6, 0.6), (0, 6.6, 35.0), 'pedD', b, bevel=0)
+    for x in (-7.6, 0, 7.6):
+        ameia('ameia%d' % x, x, 0.2, 4.6, 3.2, 35.1, 3.6, emp('am%d' % x, (0, 0, 0), b))
+        ameia('ameiat%d' % x, x, 13.2, 4.6, 3.2, 35.1, 3.6, b)
     seg('mastro', (3, 8, 36), (3, 8, 49), 0.3, 0.3, 'madeira_esc', b, n=4)
     box('bandeira', (7, 0.4, 4.4), (6.8, 8, 46.6), 'vermelho', b, bevel=0.05)
     sph('band_e', 0.9, (6.6, 7.6, 46.6), 'ouro', b)
 
 def muro(vert=False):
     b = emp('muro', (0, 0, 0), root)
-    L = 18 if vert else 26
-    sz = (10, L, 13) if vert else (L, 9, 13)
-    rugo(box('muro', sz, (0, sz[1]/2 - (2 if vert else 0), 6.5), 'pedra', b, bevel=0.15), 0.25, 1.3, seed=5)
     if not vert:
-        for r in range(3):
-            z = 2.2 + r*4.2; box('jh%d' % r, (L, 0.4, 0.35), (0, -0.1, z), 'junta', b, bevel=0)
-            for x in ((-8, 0, 8) if r % 2 else (-12, -4, 4, 12)): box('jv%d_%d' % (r, x), (0.35, 0.4, 4.2), (x, -0.1, z + 2.1), 'junta', b, bevel=0)
-        for x in (-12, -4, 4, 12): rugo(box('ameia%d' % x, (4.2, 3.0, 3.6), (x, 0.8, 14.6), 'pedra', b, bevel=0.15), 0.12, 1.6)
+        L = 26
+        box('miolo', (L, 8, 14.0), (0, 4.6, 7.0), 'pedD', b, bevel=0)
+        box('base', (L, 1.4, 1.6), (0, -0.3, 0.8), 'pedE', b, bevel=0)
+        alvenaria('fc', -L/2, L/2, 1.6, 14.4, 0, 8, 3.2, b, off=(0, 4, 2, 6))
+        box('cimalha', (L, 1.6, 1.0), (0, -0.2, 14.8), 'pedL', b, bevel=0.2)
+        lajes('passa', -L/2, L/2, 0.4, 9.0, 14.8, 8, 4.3, b, tons=('pedD',))
+        for x in (-16, 0, 16): ameia('ameia%d' % x, x, 1.0, 10.0, 2.8, 15.2, 4.6, emp('am%d' % x, (0, 0, 0), b), blocos=True)
     else:
-        for r in range(3): box('jh%d' % r, (10.2, 0.4, 0.35), (0, -2.2, 2.2 + r*4.2), 'junta', b, bevel=0)
-        rugo(box('ameia', (4.0, 4.4, 3.6), (0, 3.0, 14.6), 'pedra', b, bevel=0.15), 0.12, 1.6)
-        for k in (-1, 1): box('beira%d' % k, (1.0, L, 1.2), (k*4.6, L/2 - 2, 13.4), 'pedra', b, bevel=0.1)
+        L = 40.5; y0 = -2   # 40 de fundo = 17 px na tela: a passarela cobre o tile inteiro e esconde a face do tile de cima
+        box('miolo', (9.4, L, 12.4), (0, y0 + L/2, 6.2), 'pedD', b, bevel=0)
+        alvenaria('fc', -5, 5, 1.6, 12.6, y0, 5, 2.75, b, per=0, off=(0, 2.5))
+        box('base', (10.4, 1.4, 1.6), (0, y0 - 0.3, 0.8), 'pedE', b, bevel=0)
+        lajes('passa', -3.4, 3.4, y0 + 0.4, y0 + L, 13.0, 3.4, 9.5, b, eixo='y')
+        for k in (-1, 1):
+            box('beira%d' % k, (1.6, L, 1.6), (k*4.2, y0 + L/2, 13.8), 'pedT', b, bevel=0.2)
 
 def banca(cor):
     b = emp('banca', (0, 0, 0), root)
@@ -445,7 +507,7 @@ if WHO.startswith('house') or WHO in ('casaElara', 'ferraria'):
 elif WHO == 'guilda': FRAME, MARGIN = (70, 114), 2; guilda()
 elif WHO == 'torre': FRAME = (26, 52); torre()
 elif WHO == 'muroH': FRAME = (16, 22); muro()
-elif WHO == 'muroV': FRAME = (16, 24); muro(True)
+elif WHO == 'muroV': FRAME = (16, 32); muro(True)
 elif WHO in ('banca', 'banca2'): FRAME = (34, 30); banca('vermelho' if WHO == 'banca' else 'telha_az')
 elif WHO == 'lampiao': FRAME = (12, 20); lampiao()
 elif WHO == 'fountain': FRAME = (18, 16); fonte()
