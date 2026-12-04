@@ -107,7 +107,9 @@ if '--monstros' in sys.argv: monstros(); sys.exit()
 # construções e enfeites do mapa (arte/modelos/construcoes.py): uma folha por cidade; (sprite, pe = MARGIN do modelo)
 CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5', 1.5), ('house6', 1.5), ('casaElara', 1.5),
                      ('ferraria', 1.5), ('guilda', 2), ('torre', 1.5), ('muroH', 1.5), ('muroV', 1.5), ('banca', 1.5), ('banca2', 1.5),
-                     ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)]}
+                     ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)],
+          'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
+                                            'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
 def quadro_um(npz):
     d = np.load(npz); return [Image.fromarray(pixelate(d['S_0'].astype(np.float32), list(d['mats']), 4))]
 def construcoes():
@@ -117,7 +119,22 @@ def construcoes():
 def cenario():
     folha('cenario', [('tree%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for t in (0, 1) for k in range(4)] +
                      [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
+# gente das cidades (arte/modelos/gente.py): todos numa folha em grade (folha alta demais falha em alguns celulares)
+def gente():
+    nomes = sorted(f[2:-4] for f in os.listdir(os.path.join(RAIZ, 'render')) if f.startswith('g_') and f.endswith('.npz'))
+    if not nomes: return
+    ims = [quadro_um(R('g_%s.npz' % n))[0] for n in nomes]; w, h = ims[0].size; C = 10
+    atlas = Image.new('RGBA', (w*C, h*((len(ims)+C-1)//C)), (0, 0, 0, 0)); defs = {}
+    for i, (n, im) in enumerate(zip(nomes, ims)):
+        x, y = (i % C)*w, (i//C)*h; atlas.paste(im, (x, y)); defs[n] = dict(w=w, h=h, pe=3.0, base=1, d=1, f=1, x=x, y=y, c=1)
+    buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
+    url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+    with open(os.path.join(SAIDA, 'gente.js'), 'w') as fh:
+        fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/gente.py. Não edite à mão.\n')
+        fh.write("ARTE.grupo('gente','%s',%s);\n" % (url, json.dumps(defs, separators=(',', ':'))))
+    print('gente', atlas.size, '%d KB' % (len(url)//1024), len(defs))
+if '--gente' in sys.argv: gente(); sys.exit()
 if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
 monstros()
-construcoes(); cenario()
+construcoes(); cenario(); gente()
 for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)

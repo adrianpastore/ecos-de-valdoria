@@ -68,9 +68,24 @@ PAL = {
  'telha_c2': ['#3e4a58', '#5a6a7a', '#7a8a9a'], 'telha_c2_e': ['#2a3440', '#3e4a58', '#5a6a7a'],
  'telha_roxo': ['#3a1e5a', '#5a3a8a', '#7a5aaa'], 'telha_roxo_e': ['#28123e', '#3a1e5a', '#5a3a8a'],
  'salge': ['#2e5e22', '#5a8e38', '#8cc05a'], 'salg_ve': ['#22361a', '#40582c', '#647a46'], 'manto_e': ['#1a0e24', '#2e1a3c', '#46285a'],
- 'eco_br': ['#8a6aff', '#c8a0ff', '#f0e0ff'], 'gaviao': ['#4a3420', '#8a7458', '#b8a080'],
+ 'brasa': ['#7a1a0a', '#c83a10', '#ff7a20'], 'eco_br': ['#8a6aff', '#c8a0ff', '#f0e0ff'], 'gaviao': ['#4a3420', '#8a7458', '#b8a080'],
 }
 PRIO = {'junta': 1.6, 'janela_luz': 1.5, 'vidro': 1.4, 'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2, 'luz': 2, 'esp_azul': 1.5, 'vermelho': 1.5, 'amarelo': 1.3, 'olho_verde': 5, 'orbe': 2, 'flor': 1.5, 'capacete': 1.3, 'eco_br': 4, 'carang': 1.2}
+# cores livres (gente das cidades): material '#rrggbb' gera os 3 tons sozinho; '#rrggbb*' ganha prioridade (detalhes pequenos)
+def _tons(h):
+    r, g, b = (int(h[i:i+2], 16) for i in (1, 3, 5))
+    esc = (r*.62 + 10, g*.58 + 6, b*.64 + 16); cl = (r + (255-r)*.38, g + (255-g)*.36, b + (255-b)*.30)
+    f = lambda c: '#%02x%02x%02x' % tuple(int(max(0, min(255, v))) for v in c)
+    return [f(esc), h[:7], f(cl)]
+class _Pal(dict):
+    def __missing__(self, k):
+        if k.startswith('#'): v = self[k] = _tons(k); return v
+        raise KeyError(k)
+class _Prio(dict):
+    def get(self, k, d=None):
+        if k in self: return self[k]
+        return 3 if k.startswith('#') and k.endswith('*') else d
+PAL = _Pal(PAL); PRIO = _Prio(PRIO)
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 

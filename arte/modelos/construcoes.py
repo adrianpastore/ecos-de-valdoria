@@ -269,6 +269,173 @@ def poco():
     cone('balde', 1.2, 1.0, 1.6, (0.6, 4, 7.8), 'madeira', b, seg=8)
     prisma('telhadinho', 13, 9, 4.0, (0, 4, 15), 'telha_r', b, cume=0.7)
 
+# ================= móveis dos interiores (etapa 3, parte 2)
+def tabuas(nome, w, d, h, loc, mat, parent, n, eixo='x', esc='madeira_esc'):
+    """um bloco de madeira com frestas entre as tábuas"""
+    rugo(box(nome, (w, d, h), loc, mat, parent, bevel=0.15), 0.08, 1.3, seed=len(nome))
+    for i in range(1, n):
+        if eixo == 'x': box('%s_f%d' % (nome, i), (0.25, d + 0.1, h - 0.2), (loc[0] - w/2 + w*i/n, loc[1], loc[2]), esc, parent, bevel=0)
+        else: box('%s_f%d' % (nome, i), (w - 0.2, d + 0.1, 0.25), (loc[0], loc[1], loc[2] - h/2 + h*i/n), esc, parent, bevel=0)
+def barril():
+    b = emp('barril', (0, 0, 0), root)
+    rugo(cone('aduelas', 5.6, 5.6, 12, (0, 5, 6), 'madeira', b, seg=16), 0.12, 1.2, sul=0.25, nsul=14, seed=3)
+    sph('bojo', 6.1, (0, 5, 6), 'madeira', b, s=(1, 1, 1.05), cut=lambda c: abs(c.z) > 4.6)
+    for z in (1.6, 10.4): cone('aro%d' % z, 5.95, 5.95, 0.9, (0, 5, z), 'ferro_esc', b, seg=16, caps=False)
+    for z in (4.2, 7.8): cone('aro%d' % z, 6.3, 6.3, 0.9, (0, 5, z), 'ferro_esc', b, seg=16, caps=False)
+    cone('tampa', 5.3, 5.3, 0.4, (0, 5, 12.0), 'madeira_cl', b, seg=16)
+    box('torneira', (1.0, 1.6, 0.8), (0, -1.2, 3.2), 'ouro', b, bevel=0.1)
+def mesa(enfeite=True):
+    b = emp('mesa', (0, 0, 0), root)
+    tabuas('tampo', 15, 9, 1.4, (0, 4.5, 8.4), 'madeira', b, 4)
+    for x in (-6, 6):
+        for y in (1.2, 7.8): box('perna%d_%d' % (x, y), (1.3, 1.3, 7.8), (x, y, 3.9), 'madeira_esc', b, bevel=0.1)
+    box('travessa', (12, 0.8, 0.8), (0, 1.2, 2.2), 'madeira_esc', b, bevel=0.05)
+    if enfeite:
+        o = emp('sobre_mesa', (0, 0, 0), b)
+        cone('caneca', 1.2, 1.2, 2.2, (-3, 3.5, 10.2), 'madeira_cl', o, seg=10); cone('espuma', 1.25, 1.25, 0.5, (-3, 3.5, 11.4), 'branco', o, seg=10)
+        cone('vela', 0.7, 0.7, 2.6, (3.5, 5, 10.4), 'creme', o, seg=8); sph('chama', 0.6, (3.5, 5, 12.2), 'luz', o, s=(1, 1, 1.5))
+        cone('pires', 1.4, 1.4, 0.3, (3.5, 5, 9.2), 'ouro', o, seg=10)
+def mural():
+    b = emp('mural', (0, 0, 0), root)
+    for x in (-13, 13): box('poste%d' % x, (1.6, 1.6, 24), (x, 3, 12), 'madeira_esc', b, bevel=0.15)
+    tabuas('quadro', 26, 1.4, 17, (0, 2.6, 14.5), 'madeira_cl', b, 5)
+    box('moldura', (28, 1.2, 18.6), (0, 3.2, 14.5), 'madeira_esc', b, bevel=0.2)
+    box('telhadinho', (30, 4, 1.2), (0, 2.6, 24.2), 'madeira_esc', b, bevel=0.3, rot=(0.15, 0, 0))
+    pp = emp('papeis', (0, 0, 0), b)
+    for i, (x, z, w, h, r, pin) in enumerate(((-9, 18, 6, 7, 0.06, 'vermelho'), (-1.5, 19, 5, 6, -0.05, 'agua'), (6.5, 18.5, 6, 6.5, 0.04, 'folha'),
+                                              (-6, 10.5, 7, 5.5, -0.04, 'amarelo'), (3.5, 10, 5.5, 6, 0.07, 'vermelho'), (10, 9.5, 3.5, 4.5, -0.1, 'agua'))):
+        box('papel%d' % i, (w, 0.4, h), (x, 1.7, z), 'pagina', pp, bevel=0.05, rot=(0, r, 0))
+        for k in range(3): box('linha%d_%d' % (i, k), (w*0.65, 0.45, 0.35), (x, 1.6, z + h*0.25 - k*1.3), 'tronco', pp, bevel=0, rot=(0, r, 0))
+        sph('pino%d' % i, 0.55, (x, 1.3, z + h/2 - 0.6), pin, pp)
+def prateleira(cores=('vermelho', 'agua', 'folha', 'amarelo', 'roxo', 'fogo')):
+    b = emp('prat', (0, 0, 0), root)
+    tabuas('fundo', 28, 1.2, 22, (0, 5.4, 11), 'madeira_esc', b, 6)
+    for x in (-14, 14): box('lado%d' % x, (1.2, 5.6, 23), (x, 3.4, 11.5), 'madeira', b, bevel=0.15)
+    gs = emp('garrafas', (0, 0, 0), b)
+    for k, z in enumerate((1.0, 8.0, 15.0)):
+        box('tabua%d' % k, (28, 5.4, 1.0), (0, 3.4, z), 'madeira', b, bevel=0.1)
+        for i in range(7):
+            c = cores[(i + k*2) % len(cores)]; x = -11.5 + i*3.8; alt = 3.6 + (i*7 + k*3) % 3*0.7
+            cone('garrafa%d_%d' % (k, i), 1.1, 1.1, alt, (x, 2.6, z + 0.5 + alt/2), c, gs, seg=10)
+            seg('gargalo%d_%d' % (k, i), (x, 2.6, z + 0.5 + alt), (x, 2.6, z + 1.7 + alt), 0.45, 0.4, c, gs, n=6)
+            sph('rolha%d_%d' % (k, i), 0.45, (x, 2.6, z + 1.9 + alt), 'madeira_cl', gs)
+    box('topo', (30, 6, 1.2), (0, 3.2, 22.6), 'madeira', b, bevel=0.2)
+def balcao():
+    b = emp('balcao', (0, 0, 0), root)
+    tabuas('frente', 30, 8, 9, (0, 4.6, 4.5), 'madeira', b, 6)
+    box('rodape', (30.4, 8.4, 1.0), (0, 4.6, 0.5), 'madeira_esc', b, bevel=0.1)
+    tabuas('tampo', 32, 10, 1.4, (0, 4.6, 9.6), 'madeira_cl', b, 5)
+    o = emp('sobre_balcao', (0, 0, 0), b)
+    for i, x in enumerate((-9, -4.5, 6)):
+        cone('caneca%d' % i, 1.3, 1.3, 2.6, (x, 4, 11.6), 'ouro' if i < 2 else 'madeira_cl', o, seg=10)
+        cone('espuma%d' % i, 1.35, 1.35, 0.6, (x, 4, 13.0), 'branco', o, seg=10)
+    cone('garrafa', 1.1, 1.1, 3.6, (10.5, 5.5, 12.1), 'folha', o, seg=10); seg('gargalo', (10.5, 5.5, 13.9), (10.5, 5.5, 15.4), 0.45, 0.4, 'folha', o, n=6)
+def estante(seed=0):
+    b = emp('estante', (0, 0, 0), root)
+    box('caixa', (14, 6, 25), (0, 3.6, 12.5), 'madeira', b, bevel=0.2)
+    box('miolo', (12, 5, 23), (0, 2.6, 12.5), 'madeira_esc', b, bevel=0.05)
+    cores = ('vermelho', 'folha', 'agua', 'amarelo', 'roxo', 'tronco', 'telha_az', 'creme')
+    lv = emp('livros', (0, 0, 0), b)
+    for k, z in enumerate((1.4, 9.4, 17.4)):
+        box('prat%d' % k, (12.6, 5.6, 0.9), (0, 3.0, z - 0.45), 'madeira', b, bevel=0.05); x = -5.6
+        for i in range(6):
+            w = 1.4 + ((i*5 + k*3 + seed) % 3)*0.35; h = 5.0 + ((i*3 + k + seed) % 4)*0.55; c = cores[(i*3 + k*5 + seed) % len(cores)]
+            box('livro%d_%d' % (k, i), (w, 4.0, h), (x + w/2, 1.8, z + h/2), c, lv, bevel=0.1); x += w + 0.25
+    box('topo', (15, 6.6, 1.0), (0, 3.4, 25.2), 'madeira', b, bevel=0.2)
+def mesaCristal():
+    b = emp('mesaC', (0, 0, 0), root)
+    for x in (-11, 11):
+        for y in (1.5, 8): box('perna%d_%d' % (x, y), (1.4, 1.4, 9), (x, y, 4.5), 'madeira_esc', b, bevel=0.1)
+    box('tampo', (27, 10, 1.2), (0, 4.8, 9.4), 'madeira', b, bevel=0.15)
+    rugo(box('toalha', (27.6, 10.6, 3.0), (0, 4.8, 8.6), 'roxo_g', b, bevel=0.3), 0.08, 1.2, sul=0.15, nsul=12)
+    box('barra', (28, 11, 0.7), (0, 4.8, 7.3), 'ouro', b, bevel=0.1)
+    o = emp('sobre_mesaC', (0, 0, 0), b)
+    cone('suporte', 2.2, 1.6, 1.2, (0, 4.5, 10.6), 'ouro', o, seg=12)
+    sph('bola', 3.0, (0, 4.5, 13.8), 'cristal', o)
+    for x in (-10, 10):
+        cone('vela%d' % x, 0.75, 0.75, 3.2, (x, 4, 11.6), 'creme', o, seg=8); sph('chama%d' % x, 0.65, (x, 4, 13.8), 'luz', o, s=(1, 1, 1.5))
+    for i, x in enumerate((-5.5, 5.5)): box('livro%d' % i, (3.4, 2.4, 0.8), (x, 5.5, 10.4), 'vermelho' if i else 'telha_az', o, bevel=0.1, rot=(0, 0, 0.3*(i*2 - 1)))
+def bigorna():
+    b = emp('bigorna', (0, 0, 0), root)
+    rugo(cone('toco', 4.4, 4.8, 5, (0, 4, 2.5), 'madeira', b, seg=14), 0.15, 1.1, sul=0.15, nsul=10)
+    cone('topo_toco', 4.3, 4.3, 0.3, (0, 4, 5.1), 'madeira_cl', b, seg=14)
+    a = emp('ferro', (0, 0, 0), b)
+    box('base_b', (6, 4.4, 1.6), (0, 4, 6.0), 'aco_esc', a, bevel=0.2)
+    box('cintura', (3.2, 3.0, 2.2), (0, 4, 7.6), 'aco_esc', a, bevel=0.2)
+    box('mesa_b', (9.6, 4.0, 2.2), (0.8, 4, 9.6), 'aco', a, bevel=0.25)
+    cone('chifre', 2.0, 0.2, 4.4, (-5.8, 4, 9.6), 'aco', a, rot=(0, -math.pi/2, 0), seg=10)
+    m = emp('martelo_b', (0, 0, 0), b)
+    seg('cabo_m', (2.2, 2.6, 11.0), (6.0, 1.4, 11.4), 0.4, 0.4, 'madeira', m, n=6)
+    box('cabeca_m', (1.8, 1.8, 2.6), (2.0, 2.7, 11.6), 'aco_esc', m, bevel=0.2)
+def forja():
+    b = emp('forja', (0, 0, 0), root)
+    rugo(box('fornalha', (26, 12, 13), (0, 6.5, 6.5), 'pedra', b, bevel=0.6), 0.35, 1.2, seed=2)
+    for i in range(8): box('junta%d' % i, (0.35, 0.6, 12), (-11 + i*3.2 + (i % 2)*0.6, 0.35, 6.5), 'junta', b, bevel=0)
+    box('boca', (11, 1.2, 6.6), (0, 0.2, 5.0), 'void', b, bevel=0.6)
+    f = emp('fogo_f', (0, 0, 0), b)
+    for i, (x, z, r) in enumerate(((-3, 3.4, 1.9), (0, 4.2, 2.4), (3, 3.4, 1.9), (-1.4, 6.0, 1.3), (1.6, 6.1, 1.2))):
+        sph('chama%d' % i, r, (x, -0.3, z), 'fogo', f, s=(1, 0.6, 1.3), lumpy=0.2, seed=i)
+    sph('brasa', 4.6, (0, -0.2, 2.2), 'brasa', f, s=(1.2, 0.5, 0.35))
+    box('arco', (13.4, 1.4, 1.6), (0, -0.2, 8.9), 'pedra_az', b, bevel=0.3)
+    cp = emp('coifa', (0, 6, 13), b)
+    cone('coifa', 11, 4.5, 5, (0, 0, 2.5), 'pedra', cp, seg=4, rot=(0, 0, math.pi/4))
+    rugo(box('chamine', (5.5, 5.5, 8), (0, 1, 8.5), 'pedra', cp, bevel=0.3), 0.25, 1.4, seed=5)
+    box('fole', (5, 3, 2.4), (11, -1.4, 3.2), 'couro', b, bevel=0.6)
+    seg('bico', (8.4, -1.4, 3.4), (6.2, -1.4, 3.8), 0.5, 0.3, 'ferro_esc', b, n=6)
+    tg = emp('tenaz', (0, 0, 0), b)
+    for k in (-1, 1): seg('tenaz%d' % k, (-11, -0.6, 13.6), (-9.6 + k*0.6, -0.6, 7.4), 0.3, 0.3, 'ferro_esc', tg, n=4)
+def cristalP():
+    b = emp('cristalP', (0, 0, 0), root)
+    rugo(cone('pedestal', 4.6, 3.4, 4, (0, 4, 2), 'pedra_az', b, seg=12), 0.15, 1.3)
+    cone('aro', 3.6, 3.6, 0.6, (0, 4, 4.2), 'prata', b, seg=12, caps=False)
+    for k in range(4):
+        an = math.radians(45 + k*90); seg('runa%d' % k, (math.cos(an)*4.0, 4 + math.sin(an)*4.0, 1.2), (math.cos(an)*3.6, 4 + math.sin(an)*3.6, 3.2), 0.35, 0.3, 'runa', b, n=4)
+    c = emp('cristal_f', (0, 4, 12), b)
+    cone('cima', 3.2, 0.0, 7.5, (0, 0, 3.75), 'cristal', c, seg=6)
+    cone('baixo', 3.2, 0.0, 5.0, (0, 0, -2.5), 'cristal', c, seg=6, rot=(math.pi, 0, 0))
+    for k, (x, z) in enumerate(((-4.6, 2), (4.4, -1.5), (-3.6, -4.6), (3.8, 4.4))): sph('faisca%d' % k, 0.45, (x, -0.5, z), 'esp_azul', c)
+def armeiro():
+    b = emp('armeiro', (0, 0, 0), root)
+    for x in (-6, 6): box('lado%d' % x, (1.4, 4, 24), (x, 3, 12), 'madeira', b, bevel=0.15)
+    for z in (6, 17, 23): box('trav%d' % z, (13.4, 2.2, 1.2), (0, 4, z), 'madeira_esc', b, bevel=0.1)
+    a = emp('arcos', (0, 0, 0), b)
+    for i, x in enumerate((-3.4, 0, 3.4)):
+        pts = [(x - 1.2*math.cos(math.radians(t)) + 1.2, 2.4, 14.5 + 8.4*math.sin(math.radians(t))*0.5) for t in range(-70, 71, 35)]
+        for j in range(len(pts) - 1): seg('arco%d_%d' % (i, j), pts[j], pts[j+1], 0.5, 0.5, 'madeira_cl' if i != 1 else 'tronco', a, n=6)
+        seg('corda%d' % i, pts[0], pts[-1], 0.12, 0.12, 'creme', a, n=4)
+    f = emp('aljavas', (0, 0, 0), b)
+    for i, x in enumerate((-3, 3)):
+        cone('aljava%d' % i, 1.6, 1.4, 5.5, (x, 2.0, 3.0), 'couro', f, seg=10)
+        for k in range(3): seg('flecha%d_%d' % (i, k), (x - 0.6 + k*0.6, 2.0, 5.0), (x - 0.8 + k*0.8, 2.0, 7.6), 0.18, 0.18, 'madeira_cl', f, n=4)
+        for k in range(3): sph('pena%d_%d' % (i, k), 0.55, (x - 0.8 + k*0.8, 2.0, 7.9), 'vermelho', f, s=(0.6, 0.4, 1.2))
+def lareira():
+    b = emp('lareira', (0, 0, 0), root)
+    rugo(box('pedras', (28, 8, 16), (0, 5, 8), 'pedra', b, bevel=0.8), 0.45, 1.0, seed=4)
+    box('boca', (14, 1.0, 9), (0, 0.8, 5.0), 'void', b, bevel=0.8)
+    box('consolo', (30, 4, 1.6), (0, 2.6, 16.6), 'madeira_esc', b, bevel=0.3)
+    rugo(box('chamine', (11, 6, 8), (0, 5.8, 21), 'pedra', b, bevel=0.5), 0.35, 1.2, seed=6)
+    f = emp('fogo_l', (0, 0, 0), b)
+    for i, x in enumerate((-2.6, 0, 2.6)): seg('lenha%d' % i, (x - 2.2, -0.2, 1.2 + (i == 1)*1.0), (x + 2.2, 0.8, 1.2 + (i != 1)*0.6), 0.75, 0.75, 'madeira', f, n=8)
+    for i, (x, z, r) in enumerate(((-2.4, 4.0, 1.6), (0.3, 4.9, 2.1), (2.6, 3.9, 1.5), (-0.6, 7.0, 1.1))):
+        sph('chama%d' % i, r, (x, 0.2, z), 'fogo', f, s=(1, 0.6, 1.4), lumpy=0.2, seed=i)
+    o = emp('sobre_lareira', (0, 0, 0), b)
+    for i, x in enumerate((-9, 9)): cone('pote%d' % i, 1.4, 1.1, 2.4, (x, 2.2, 18.6), 'telha_r' if i else 'creme', o, seg=8)
+    sph('cranio', 1.8, (0, 2.6, 18.8), 'osso', o, s=(1.2, 1, 0.9))
+    for k in (-1, 1): seg('galhada%d' % k, (k*0.8, 2.6, 19.8), (k*4.4, 2.6, 23.4), 0.4, 0.2, 'osso', o, n=4)
+def mesaFlechas():
+    b = emp('mesaF', (0, 0, 0), root)
+    tabuas('tampo', 28, 9, 1.4, (0, 4.5, 8.6), 'madeira', b, 6)
+    for x in (-12, 12):
+        for y in (1.2, 7.8): box('perna%d_%d' % (x, y), (1.4, 1.4, 8), (x, y, 4), 'madeira_esc', b, bevel=0.1)
+    o = emp('flechas', (0, 0, 0), b)
+    for i in range(7):
+        y = 2.2 + i*0.75; seg('haste%d' % i, (-11, y, 9.6), (2, y + 0.3, 9.6), 0.34, 0.34, 'madeira_cl', o, n=4)
+        cone('ponta%d' % i, 0.45, 0, 1.2, (2.6, y + 0.3, 9.6), 'aco', o, rot=(0, math.pi/2, 0), seg=4)
+        sph('pena%d' % i, 0.85, (-10.6, y, 10.0), 'vermelho' if i % 2 else 'branco', o, s=(1.6, 0.4, 0.6))
+    box('faca_f', (4, 0.8, 0.4), (7, 3, 9.5), 'aco', o, bevel=0.05); box('cabo_ff', (2, 1, 0.8), (9.6, 3, 9.6), 'madeira_esc', o, bevel=0.1)
+    cone('pote_f', 1.6, 1.4, 2.4, (10, 6.4, 10.6), 'creme', o, seg=10)
+    for k in range(3): sph('peninha%d' % k, 0.5, (9.4 + k*0.6, 6.4, 12.2 + k*0.3), 'vermelho', o, s=(0.5, 0.5, 1.5))
+
 ELEV, MARGIN = 25, 1.5
 if WHO.startswith('house') or WHO in ('casaElara', 'ferraria'):
     FRAME = (34, 42)
@@ -283,6 +450,19 @@ elif WHO in ('banca', 'banca2'): FRAME = (34, 30); banca('vermelho' if WHO == 'b
 elif WHO == 'lampiao': FRAME = (12, 20); lampiao()
 elif WHO == 'fountain': FRAME = (18, 16); fonte()
 elif WHO == 'poco': FRAME = (16, 26); poco()
+elif WHO == 'barril': FRAME = (18, 20); barril()
+elif WHO == 'mesa': FRAME = (20, 20); mesa()
+elif WHO == 'mural': FRAME = (34, 32); mural()
+elif WHO == 'prateleira': FRAME = (34, 30); prateleira()
+elif WHO == 'balcao': FRAME = (36, 24); balcao()
+elif WHO == 'estante': FRAME = (18, 30); estante()
+elif WHO == 'mesaCristal': FRAME = (34, 26); mesaCristal()
+elif WHO == 'bigorna': FRAME = (20, 18); bigorna()
+elif WHO == 'forja': FRAME = (34, 34); forja()
+elif WHO == 'cristal': FRAME = (18, 34); cristalP()
+elif WHO == 'armeiro': FRAME = (18, 30); armeiro()
+elif WHO == 'lareira': FRAME = (34, 34); lareira()
+elif WHO == 'mesaFlechas': FRAME = (34, 24); mesaFlechas()
 else: raise SystemExit('desconhecido: ' + WHO)
 
 # ----- passes de ID (material + grupo + profundidade) e de luz
