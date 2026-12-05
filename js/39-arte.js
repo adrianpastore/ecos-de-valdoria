@@ -71,7 +71,8 @@ function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)retu
 // Refeito só quando o mapa muda (MAPGEN); o render (99) desenha o mapC2 no lugar do mapC.
 let mapC2=null,mapGen2=-1;
 function arteChao(){if(mapGen2===MAPGEN&&mapC2)return mapC2;mapGen2=MAPGEN;
- const s=mapC.getContext('2d').getImageData(0,0,MW,MH).data,W2=MW*2,H2=MH*2;if(!mapC2)mapC2=cnv(W2,H2);
+ const RF=typeof RUNAFX!=='undefined'&&RUNAFX&&RUNAFX.gen===MAPGEN?RUNAFX:null; // runas do chão (21): parte do chão sem elas, redesenhadas depois
+ const s=(RF?RF.bak:mapC.getContext('2d').getImageData(0,0,MW,MH)).data,W2=MW*2,H2=MH*2;if(!mapC2)mapC2=cnv(W2,H2);
  const x2=mapC2.getContext('2d'),im=x2.createImageData(W2,H2),o=im.data,px=(x,y)=>{x=x<0?0:x>=MW?MW-1:x;y=y<0?0:y>=MH?MH-1:y;return (y*MW+x)*4;};
  const eq=(a,b)=>s[a]===s[b]&&s[a+1]===s[b+1]&&s[a+2]===s[b+2];let r=MAPGEN*9301+49297;const rnd=()=>(r=(r*1103515245+12345)&0x7fffffff)/0x7fffffff;
  const put=(X,Y,a)=>{const q=(Y*W2+X)*4;o[q]=s[a];o[q+1]=s[a+1];o[q+2]=s[a+2];o[q+3]=255;},setc=(X,Y,c)=>{const q=(Y*W2+X)*4;o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];};
@@ -85,4 +86,20 @@ function arteChao(){if(mapGen2===MAPGEN&&mapC2)return mapC2;mapGen2=MAPGEN;
     const t=rnd();if(t<.82){setc(X,Y,gp[t<.25?2:m===0?1:0]);continue;}
     if(X<1||X>=W2-1||Y<2)continue;const dk=gp[2],lt=gp[3];setc(X,Y,dk);setc(X-1,Y-1,dk);setc(X+1,Y-1,dk);setc(rnd()<.5?X-1:X+1,Y-2,lt);}
    else{if(!pc)continue;let m=-1;for(let j=0;j<pc.length;j++)if(o[q]===pc[j][0]&&o[q+1]===pc[j][1]&&o[q+2]===pc[j][2])m=j;if(m<0)continue;setc(X,Y,pc[rnd()<.5?0:Math.min(pc.length-1,2)]);}}}
- x2.putImageData(im,0,0);return mapC2;}
+ x2.putImageData(im,0,0);if(RF)runas2x(x2,RF.ops);return mapC2;}
+// runas e círculos mágicos no chão 2×: traço fino de 1 pixel (o dobro de detalhe), brilho em volta das acesas e um sulco escuro nas apagadas
+function runas2x(x,ops){const d=(c,a,X,Y)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(X,Y,1,1);};
+ for(const o of ops){if(o[0]==='c'){const[,px,py,R]=o,PX=px*2,PY=py*2;
+   for(const[r,c,a]of[[R*2+3,'#1e4a70',.55],[R*2+2,'#2a6a98',1],[R*2,'#4aa8d8',1],[R*2-1,'#9fe8ff',.45],[(R-9)*2+1,'#9fe8ff',.45],[(R-9)*2,'#4aa8d8',1],[(R-9)*2-1,'#2a6a98',.8]]){
+    const n=Math.ceil(r*7);for(let k=0;k<n;k++){const t=k/n*6.2832;d(c,a,Math.round(PX+Math.cos(t)*r),Math.round(PY+Math.sin(t)*r*.8));}}
+   const m=Math.max(6,Math.round(R/5))*2;for(let k=0;k<m;k+=2){const t=(k+1)/m*6.2832,r=(R-4.5)*2;const X=Math.round(PX+Math.cos(t)*r),Y=Math.round(PY+Math.sin(t)*r*.8); // losangos entre as runas
+    d('#d8f8ff',1,X,Y);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])d('#6ad8ff',.8,X+a,Y+b);}
+   continue;}
+  const[,g,X0,Y0,c]=o,X=X0*2,Y=Y0*2,on=(i,j)=>g[j]&&g[j][i]==='#',acesa=c!=='#7a9ab8',L=[];
+  for(let j=0;j<g.length;j++)for(let i=0;i<g[j].length;i++){if(!on(i,j))continue;L.push([2*i,2*j]);if(on(i+1,j))L.push([2*i+1,2*j]);if(on(i,j+1))L.push([2*i,2*j+1]);
+   if(on(i+1,j+1)&&!on(i+1,j)&&!on(i,j+1))L.push([2*i+1,2*j+1]);if(on(i-1,j+1)&&!on(i-1,j)&&!on(i,j+1))L.push([2*i-1,2*j+1]);}
+  const k=new Set(L.map(([a,b])=>a+','+b));
+  if(acesa){for(const[a,b]of L)for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]])if(!k.has((a+e)+','+(b+f)))d('#6ad8ff',.28,X+a+e,Y+b+f);}
+  else for(const[a,b]of L)if(!k.has((a+1)+','+(b+1)))d('#4a4538',.45,X+a+1,Y+b+1);
+  for(const[a,b]of L)d(acesa?(c==='#9fe8ff'?'#d8f8ff':'#8ae4ff'):'#8aa8c4',1,X+a,Y+b);}
+ x.globalAlpha=1;}

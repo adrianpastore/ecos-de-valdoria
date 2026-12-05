@@ -466,7 +466,8 @@
    if(!MUNDO_TH.orla)throw 'não guardou a miniatura do lugar atual';if(!$('mundoInfo').textContent.includes('você está aqui'))throw 'faltou "você está aqui"';
    const pin=$('mundoPin').style;if(!pin.left||!pin.top)throw 'sem a marca do herói';closeAll();info('mapa do mundo: '+L.ids.length+' quadros, '+L.cols+'×'+L.rows);});
   t('visual novo (Blender): todo desenho novo substitui um existente e desenha sem erro',()=>{const ant=ARTE.on;
-   for(const k in ARTE.spr){if(!SPR[k])throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
+   for(const k in ARTE.spr){const ar=/^arco([HV])_(\w+)_(\d)$/.exec(k);if(ar&&!SPR[k])reg(k,ar[1]==='H'?genArchH(+ar[3],ar[2]):genArchV(+ar[3],ar[2]==='madeira',ar[2])); // arcos dos portões: gerados com o mapa (14)
+    if(!SPR[k])throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
     if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
    ARTE.on=true;try{switchMapNow('floresta',null);cura();for(let i=0;i<30;i++){update(1/60);render();}
     const prontas=Object.keys(ARTE.img).every(arteOk);if(prontas){for(const k in ARTE.spr)if(!artDraw(k,100,100,1,1))throw k+' não desenhou';if(!artDraw('wyrm',100,100,-1,1.6,true))throw 'wyrm não piscou';}else info('visual novo: folhas ainda abrindo, desenho não conferido');}

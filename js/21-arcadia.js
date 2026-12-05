@@ -105,8 +105,15 @@ function buildMoat(M,road){const cx=TC.x+.5,cy=TC.y+.5,axis=(x,y)=>Math.abs(x-TC
   else if(d>=MOAT_OUT+2.5&&ground[i]===G.GRASS&&!road[i]&&!axis(x,y)&&((x*73856093^y*19349663)>>>0)%100<9){solid[i]=1;addObj(x,y,`tree0_${(x+y)%4}`);}} // bosque em volta
  // torres: dos dois lados de cada portão e uma em cada diagonal; o resto é muro (de lado só onde a muralha é quase vertical; nas diagonais, de frente em degraus, para não parecer pilares soltos)
  const diag=[1,2,3,4].map(q=>wallT.filter(([x,y])=>(x>=TC.x)===(q%2===1)&&(y>=TC.y)===(q>2)).reduce((b,t)=>{const s=Math.abs(Math.abs(t[0]-TC.x)-Math.abs(t[1]-TC.y));return!b||s<b[2]?[t[0],t[1],s]:b;},null));
- for(const[x,y]of wallT){const dx=x-TC.x,dy=y-TC.y,torre=Math.abs(dx)===2&&Math.abs(dy)>5||Math.abs(dy)===2&&Math.abs(dx)>5||diag.some(t=>t&&t[0]===x&&t[1]===y);
-  addObj(x,y,torre?'torreA':Math.abs(dx)>Math.abs(dy)*2.2?'muroV':(x+y)%3?'muroH':'muroHA');}
+ // muro de lado (muroV) onde a muralha desce reta: tem muro embaixo e nenhum ao lado (ou é quase vertical); senão, de frente em degraus.
+ // Assim uma coluna de muro não vira uma pilha de muros de frente (as faces se repetiam uma sobre a outra)
+ const WS=new Set(wallT.map(([x,y])=>y*W+x));
+ const isT=(x,y)=>{const dx=x-TC.x,dy=y-TC.y;return Math.abs(dx)===2&&Math.abs(dy)>5||Math.abs(dy)===2&&Math.abs(dx)>5||diag.some(t=>t&&t[0]===x&&t[1]===y);};
+ for(const[x,y]of wallT){const dx=x-TC.x,dy=y-TC.y,emb=WS.has((y+1)*W+x),lado=WS.has(y*W+x-1)||WS.has(y*W+x+1),torre=isT(x,y),ix=x-Math.sign(dx);
+  const v=Math.abs(dx)>Math.abs(dy)*2.2||emb&&!lado;
+  // muralha com 2 tiles de largura num trecho reto de lado: só o muro de dentro aparece (dois muros de lado colados pareciam dois muros)
+  if(!torre&&v&&Math.abs(dx)>Math.abs(dy)*2.2&&WS.has(y*W+ix)&&!isT(ix,y))continue;
+  addObj(x,y,torre?'torreA':v?'muroV':(x+y)%3?'muroH':'muroHA');}
  // arcos sobre os 4 portões (14): de frente nos portões norte e sul, passarela por cima nos portões leste e oeste. Ficam na fileira da
  // muralha mais perto da cidade, de torre a torre
  const ring=(x,y)=>{const d=hyp(x+.5-cx,y+.5-cy);return d>=WALL_IN&&d<MOAT_IN;},rs=[];for(let k=1;k<20;k++)rs.push(k);
@@ -121,14 +128,17 @@ function buildMoat(M,road){const cx=TC.x+.5,cy=TC.y+.5,axis=(x,y)=>Math.abs(x-TC
 function torreFx(){if(R()>.3)return;const[tx,ty]=MAPS[CUR].torre,top=(ty+1)*TILE-TORRE_H;
  parts.push({x:(tx+.5)*TILE+rf(-8,8),y:top+rf(0,13),vx:rf(-5,5),vy:rf(-14,-4),g:0,life:.8,max:.8,color:pick(['#aef0ff','#6ad8ff','#ffffff']),s:1});}
 // Pintura por cima do chão (01, depois da decoração): pontes de pedra, círculos de runas (praças e em volta da Torre) e runas soltas pelo chão
+let RUNAFX=null;
 function paintMoat(M,mx){const f=(c,a,b,w,h)=>{mx.fillStyle=c;mx.fillRect(a,b,w,h);};
  if(M.moat)for(const i of BRIDGES){const x=i%W,y=(i/W)|0,X=x*TILE,Y=y*TILE,wa=j=>ground[j]===G.WATER,wl=wa(i-1),wr=wa(i+1),wu=wa(i-W),wd=wa(i+W),vert=Math.abs(x-TC.x)<=1||(wl||wr)&&!(wu||wd);
   f('#b8b2a4',X,Y,16,16);for(let k=0;k<16;k+=4){if(vert){f('#8a8478',X,Y+k,16,1);f('#d4cec0',X,Y+k+1,16,1);}else{f('#8a8478',X+k,Y,1,16);f('#d4cec0',X+k+1,Y,1,16);}}
   if(vert){if(wl){f('#6a655c',X,Y,3,16);f('#dcd6c8',X,Y,3,1);}if(wr){f('#6a655c',X+13,Y,3,16);f('#dcd6c8',X+13,Y,3,1);}}
   else{if(wu){f('#6a655c',X,Y,16,3);f('#dcd6c8',X,Y,16,1);}if(wd){f('#6a655c',X,Y+13,16,3);f('#dcd6c8',X,Y+13,16,1);}}}
- const glyph=(g,X,Y,c)=>g.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='#')f(c,X+i,Y+j,1,1);}));
+ // RUNAFX: o chão sem as runas (bak) e a lista delas, para o visual novo (39) redesenhá-las finas e com brilho no chão 2×
+ RUNAFX={gen:MAPGEN,bak:mx.getImageData(0,0,MW,MH),ops:[]};
+ const glyph=(g,X,Y,c)=>{RUNAFX.ops.push(['g',g,X,Y,c]);g.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='#')f(c,X+i,Y+j,1,1);}));};
  // círculo de runas: dois anéis com runas entre eles
- const circle=(px,py,R)=>{for(const[r,c]of[[R,'#4aa8d8'],[R-9,'#4aa8d8'],[R+1,'#2a6a98']]){const n=Math.ceil(r*6.3);for(let k=0;k<n;k++){const a=k/n*6.2832;f(c,Math.round(px+Math.cos(a)*r),Math.round(py+Math.sin(a)*r*.8),1,1);}}
+ const circle=(px,py,R)=>{RUNAFX.ops.push(['c',px,py,R]);for(const[r,c]of[[R,'#4aa8d8'],[R-9,'#4aa8d8'],[R+1,'#2a6a98']]){const n=Math.ceil(r*6.3);for(let k=0;k<n;k++){const a=k/n*6.2832;f(c,Math.round(px+Math.cos(a)*r),Math.round(py+Math.sin(a)*r*.8),1,1);}}
   const n=Math.max(6,Math.round(R/5));for(let k=0;k<n;k++){const a=k/n*6.2832,rr=R-4.5;glyph(RUNAS[k%RUNAS.length],Math.round(px+Math.cos(a)*rr)-2,Math.round(py+Math.sin(a)*rr*.8)-2,k%2?'#6ad8ff':'#9fe8ff');}};
  if(M.circulo)circle((TC.x+.5)*TILE,(TC.y+.5)*TILE,M.circulo);                          // círculo mágico no meio do salão da Torre
  if(!M.runas)return;

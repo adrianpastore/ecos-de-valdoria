@@ -246,7 +246,7 @@ def _h(*k):
     for i in k: v = (v*131 + int(round(i*2)) + 7) % 1000003
     return (v*2654435761 % 4294967296)/4294967296
 
-def alvenaria(nome, x0, x1, z0, z1, y, bw, bh, parent, per=16, off=None, tons=PEDRAS, fundo=True, esp=1.2, gap=0.55):
+def alvenaria(nome, x0, x1, z0, z1, y, bw, bh, parent, per=16, off=None, tons=PEDRAS, fundo=True, esp=1.2, gap=0.55, corta=None):
     """face de pedra bloco por bloco: fiadas desencontradas, juntas escuras entre os blocos, cada bloco com o seu tom e um
     pouco mais ou menos saliente (y = plano da face; os blocos saem para -Y)"""
     if fundo: box(nome + '_j', (x1 - x0, 2.0, z1 - z0), ((x0 + x1)/2, y + 1.0, (z0 + z1)/2), 'junta', parent, bevel=0)
@@ -256,7 +256,7 @@ def alvenaria(nome, x0, x1, z0, z1, y, bw, bh, parent, per=16, off=None, tons=PE
         x = x0 - ((x0 - o) % bw)
         while x < x1:
             a, b = max(x, x0) + gap/2, min(x + bw, x1) - gap/2
-            if b - a > gap:
+            if b - a > gap and not (corta and corta((a + b)/2, za + hh/2)):
                 k = _h((x % per) if per else x, r, z0)
                 box('%s%d_%d' % (nome, r, int(x*2)), (b - a, esp, hh - gap), ((a + b)/2, y - esp/2 + 0.2, za + hh/2),
                     tons[int(k*len(tons)) % len(tons)], parent, bevel=0.22)
@@ -499,14 +499,39 @@ def arcCasa(placa=None, v=0, Wd=26, D=15, Hw=15, Hr=11):
     if placa: placa_de(placa, b, -2.9, Hw - 3.5)
 
 def paredeRuna():
+    """parede de runas das praças de Arcádia: degraus, três lousas fundas com runas acesas em moldura de prata, pilastras com
+    pináculo e cristal, frontão em arco com a estrela de Astrael, e velas de chama azul no degrau"""
     b = emp('parede', (0, 0, 0), root)
-    box('miolo', (28, 5, 14), (0, 3.0, 7), 'arcD', b, bevel=0)
-    alvenaria('fc', -14, 14, 0, 14, 0.5, 4.67, 2.8, b, per=0, tons=ARC)
-    box('topo', (29.4, 6.4, 1.6), (0, 2.8, 14.6), 'arcC', b, bevel=0.25)
-    box('pe', (29.4, 6.4, 1.2), (0, 2.6, 0.6), 'arcD', b, bevel=0.2)
-    for i, x in enumerate((-8.5, 0, 8.5)):
-        box('lousa%d' % i, (6.2, 1.0, 8.4), (x, -0.4, 7.4), 'arcD', b, bevel=0.25)
-        glifo('g%d' % i, x, -1.1, 7.4, 2.6, i + 1, b)
+    box('degrau1', (32, 8.6, 1.4), (0, 3.4, 0.7), 'arcD', b, bevel=0.2)
+    lajes('dg', -16, 16, -0.9, 7.7, 1.4, 5.33, 4.3, b, per=0, tons=('arcC', 'arcB'))
+    box('degrau2', (29, 6.6, 1.4), (0, 3.6, 2.1), 'arcC', b, bevel=0.2)
+    box('miolo', (26, 5, 13), (0, 4.0, 9.3), 'arcD', b, bevel=0)
+    alvenaria('fc', -13, 13, 2.8, 15.8, 1.5, 4.33, 2.6, b, per=0, tons=ARC)
+    box('cimalha', (27.4, 6.2, 1.2), (0, 3.8, 16.3), 'arcC', b, bevel=0.2)
+    ft = emp('frontao', (0, 0, 0), b)
+    for i in range(14):
+        t = math.pi*(i + 0.5)/14; x = math.cos(t)*7.2; z = 16.8 + math.sin(t)*5.6
+        box('fr%d' % i, (1.9, 4.4, 2.0), (x, 3.6, z), 'arcA' if i % 2 else 'arcB', ft, bevel=0.15, rot=(0, math.pi/2 - t, 0))
+    box('fr_m', (12, 3.6, 4.6), (0, 4.0, 18.6), 'arcD', ft, bevel=0)
+    sph('selo', 1, (0, 1.4, 19.2), 'arcA', ft, s=(3.2, 0.8, 3.2))
+    estrela('astrael', (0, 0.4, 19.2), 2.0, ft, 'prata')
+    for i, x in enumerate((-8.2, 0, 8.2)):
+        lz = emp('lz%d' % i, (0, 0, 0), b)
+        box('moldura%d' % i, (6.4, 1.0, 9.0), (x, 0.9, 9.4), 'prata', lz, bevel=0.2)
+        box('lousa%d' % i, (5.6, 1.0, 8.2), (x, 0.6, 9.4), 'telha_noite', lz, bevel=0.1)
+        glifo('g%d' % i, x, 0.0, 9.6, 2.9, i + 1, lz)
+        sph('gema%d' % i, 0.5, (x, 0.2, 14.4), 'runa', lz)
+    for k in (-1, 1):
+        pl = emp('pilastra%d' % k, (0, 0, 0), b)
+        box('pil%d' % k, (4.2, 5.4, 16.6), (k*14.6, 3.8, 9.9), 'arcA', pl, bevel=0.25)
+        alvenaria('pf%d' % k, k*14.6 - 2.1, k*14.6 + 2.1, 2.8, 17.6, 1.0, 4.2, 3.0, pl, per=0, tons=('arcA', 'arcB'), fundo=False, esp=0.6)
+        box('capitel%d' % k, (5.2, 6.2, 1.2), (k*14.6, 3.8, 18.6), 'arcC', pl, bevel=0.2)
+        cone('pinaculo%d' % k, 2.4, 0.3, 4.6, (k*14.6, 3.8, 21.5), 'telha_noite', pl, seg=4, rot=(0, 0, math.pi/4))
+        sph('cristal%d' % k, 1, (k*14.6, 3.0, 25.4), 'cristal', b, s=(0.9, 0.9, 1.5))
+        for j, dx in enumerate((-1.6, 1.2)):
+            v = emp('vela%d_%d' % (k, j), (k*(11.4 + dx*0.5) + dx, -0.6, 2.8), b)
+            seg('cera', (0, 0, 0), (0, 0, 1.8 + j*0.8), 0.55, 0.55, 'creme', v, n=6)
+            sph('chama', 0.45, (0, 0, 2.4 + j*0.8), 'runa', v, s=(1, 1, 1.6))
 
 def pedraRuna():
     b = emp('pedra', (0, 0, 0), root)
@@ -811,9 +836,94 @@ def muro(vert=False, arc=False):
         box('miolo', (9.4, L, 12.4), (0, y0 + L/2, 6.2), 'pedD', b, bevel=0)
         alvenaria('fc', -5, 5, 1.6, 12.6, y0, 5, 2.75, b, per=0, off=(0, 2.5))
         box('base', (10.4, 1.4, 1.6), (0, y0 - 0.3, 0.8), 'pedE', b, bevel=0)
-        lajes('passa', -3.4, 3.4, y0 + 0.4, y0 + L, 13.0, 3.4, 9.5, b, eixo='y')
+        passarelaV(b, y0, L)
+
+def passarelaV(b, y0, L, ameias=True):
+    """alto do muro visto de lado: lajes no meio e ameias dos dois lados, num passo que divide o tile (40,5) para emendar sem costura"""
+    lajes('passa', -3.2, 3.2, y0 + 0.4, y0 + L, 13.0, 3.2, 40.5/4, b, eixo='y', per=0)
+    for k in (-1, 1):
+        box('beira%d' % k, (1.8, L, 1.0), (k*4.1, y0 + L/2, 13.3), 'pedT', b, bevel=0)
+        if not ameias: continue
+        j = 0; yy = y0 + 3.4
+        while yy < y0 + L - 2:
+            ameia('am%d_%d' % (k, j), k*4.1, yy, 2.0, 5.6, 13.6, 3.0, emp('amg%d_%d' % (k, j), (0, 0, 0), b))
+            yy += 40.5/3; j += 1
+
+def arcoV(n, sty):
+    """passarela por cima de um portão do muro do lado: o alto do muro seguindo por cima da estrada (pedra, arenito ou tábuas)"""
+    b = emp('arcoV', (0, 0, 0), root); y0 = -2; L = (n*16 + 10 - 16)/math.sin(math.radians(25))
+    if sty == 'madeira':
+        box('vigas', (10, L, 3.0), (0, y0 + L/2, 10.5), 'madeira_esc', b, bevel=0)
+        for i in range(int(L/3.0)):
+            box('tabua%d' % i, (9.4, 2.6, 0.8), (0, y0 + 1.6 + i*3.0, 12.3), 'madeira' if i % 3 else 'madeira_cl', b, bevel=0.15)
         for k in (-1, 1):
-            box('beira%d' % k, (1.6, L, 1.6), (k*4.2, y0 + L/2, 13.8), 'pedT', b, bevel=0.2)
+            seg('corrimao%d' % k, (k*4.6, y0, 15.4), (k*4.6, y0 + L, 15.4), 0.8, 0.8, 'tora2', b, n=8)
+            yy = y0 + 2; j = 0
+            while yy < y0 + L:
+                seg('poste%d_%d' % (k, j), (k*4.6, yy, 12), (k*4.6, yy, 16.6), 0.75, 0.75, 'tora1', b, n=6); yy += 40.5/3; j += 1
+        box('frente', (10.4, 1.2, 4.0), (0, y0 - 0.2, 10.5), 'tora2', b, bevel=0.1)
+        for k in (-1, 1): seg('pilar%d' % k, (k*3.6, y0 + 0.4, 0), (k*3.6, y0 + 0.4, 9), 1.3, 1.3, 'tora1', b, n=8)
+        return
+    box('miolo', (9.4, L, 12.4), (0, y0 + L/2, 6.2), 'pedD', b, bevel=0)
+    alvenaria('fc', -5, 5, 1.6, 12.6, y0, 5, 2.75, b, per=0, off=(0, 2.5))
+    box('base', (10.4, 1.4, 1.6), (0, y0 - 0.3, 0.8), 'pedE', b, bevel=0)
+    passarelaV(b, y0, L)
+
+def arcoH(n, sty):
+    """arco de frente sobre um portão, de torre a torre: pilares, aduelas em volta do vão, pedra de fecho com o símbolo da cidade,
+    ameias em cima (pedra, runa de Arcádia, arenito com a moeda de Fenna) ou pórtico de toras com a placa de pinheiro (madeira)"""
+    b = emp('arcoH', (0, 0, 0), root); Wd = n*16 + 8; hw = Wd/2
+    if sty == 'madeira':
+        for k in (-1, 1):
+            seg('poste%d' % k, (k*(hw - 3), 1.5, 0), (k*(hw - 3), 1.5, 34), 2.2, 2.0, 'tora2', emp('pg%d' % k, (0, 0, 0), b), n=8)
+            seg('mao%d' % k, (k*(hw - 4), 0.2, 24), (k*(hw - 11), 0.2, 30.5), 0.7, 0.7, 'madeira_esc', b, n=6)
+        for z, r, m in ((31.5, 1.9, 'tora1'), (36, 2.1, 'tora2')):
+            seg('lintel%d' % z, (-hw - 1, 1.0, z), (hw + 1, 1.0, z), r, r, m, emp('lg%d' % z, (0, 0, 0), b), n=8)
+            for k in (-1, 1): cone('ponta%d_%d' % (z, k), r*0.8, r*0.8, 0.3, (k*(hw + 1.1), 1.0, z), 'tora_c', b, rot=(0, math.pi/2, 0), seg=8)
+        pl = emp('placa', (0, -1.2, 22.5), b)
+        for k in (-1, 1): seg('corda%d' % k, (k*4, 0, 3.4), (k*4, 0, 8.4), 0.2, 0.2, 'ferro_esc', pl, n=4)
+        box('tabua', (12.4, 0.8, 7.2), (0, 0, 0), 'madeira_cl', pl, bevel=0.2); box('molde', (13.4, 0.6, 8.2), (0, 0.4, 0), 'madeira_esc', pl, bevel=0.1)
+        for i, (r, z) in enumerate(((2.6, -1.2), (2.0, 0.6), (1.3, 2.2))):
+            cone('pinho%d' % i, r, 0.2, 2.6, (0, -0.6, z), 'folha', pl, rot=(0, 0, 0), seg=3)
+        box('tronco', (0.8, 0.4, 1.4), (0, -0.6, -2.4), 'madeira_esc', pl, bevel=0)
+        return
+    D = 8.0; zs = 11.0; span = Wd - 12; ra = span/2; rise = min(16.0, ra*0.72); zw = 36.0
+    zt = lambda x: zs + rise*math.sqrt(max(0.0, 1 - (x/ra)**2))
+    dentro = lambda x, z: abs(x) < ra - 0.2 and z < zt(x) + 0.4
+    for k in (-1, 1):
+        box('pilar%d' % k, (6, D, zw), (k*(hw - 3), D/2, zw/2), 'pedD', b, bevel=0)
+        box('soco%d' % k, (7, 1.4, 2.0), (k*(hw - 3), -0.3, 1.0), 'pedE', b, bevel=0.2)
+    x = -ra
+    while x < ra:
+        z0 = zt(x + 0.5); box('timpano%d' % int((x + ra)*2), (1.02, D, zw - z0), (x + 0.5, D/2, (zw + z0)/2), 'pedD', b, bevel=0); x += 1
+    for k in (-1, 1): alvenaria('fp%d' % k, min(k*hw, k*ra), max(k*hw, k*ra), 0, zw, 0, 3.0, 3.6, b, per=0, fundo=False, off=(0, 1.5))
+    alvenaria('fc', -ra, ra, zs, zw, 0, 6, 3.6, b, per=0, fundo=False, corta=dentro, off=(0, 3, 1.5, 4.5))
+    m = 11 if n == 3 else 13
+    pts = [(math.cos(math.pi*i/m)*ra, zs + math.sin(math.pi*i/m)*rise) for i in range(m + 1)]
+    for i in range(m):
+        (xa, za), (xb, zb) = pts[i], pts[i + 1]; tl = math.hypot(xb - xa, zb - za); th = math.atan2(zb - za, xb - xa)
+        nx, nz = -(zb - za)/tl, (xb - xa)/tl      # normal para fora do vão (lado de cima)
+        if nz < 0: nx, nz = -nx, -nz
+        if (xa + xb)/2*nx < 0 and abs(nx) > 0.2: nx, nz = -nx, -nz
+        box('aduela%d' % i, (tl - 0.5, 1.8, 3.4), ((xa + xb)/2 + nx*1.7, -0.6, (za + zb)/2 + nz*1.7), 'pedL' if i % 2 else 'pedT',
+            emp('ad%d' % i, (0, 0, 0), b), bevel=0.2, rot=(0, -th, 0))
+    fe = emp('fecho', (0, -1.4, zs + rise + 2.0), b)
+    box('fecho', (4.6, 2.0, 5.4), (0, 0, 0), 'pedL', fe, bevel=0.25)
+    if sty == 'arcana':
+        box('lousa', (3.4, 0.6, 4.0), (0, -1.0, 0), 'arcD', fe, bevel=0.1); glifo('rf', 0, -1.4, 0, 1.4, 3, fe)
+        estrela('est', (0, -1.6, 8.5), 1.4, fe, 'prata')
+    elif sty == 'arenito':
+        cone('moeda', 1.9, 1.9, 0.6, (0, -1.2, 0.2), 'ouro', fe, rot=(math.pi/2, 0, 0), seg=14); sph('moeda_c', 0.6, (0, -1.6, 0.2), 'amarelo', fe)
+    else:
+        bz = emp('brasao', (0, -1.2, 0), fe)
+        box('escudo', (2.8, 0.6, 2.4), (0, 0, 0.5), 'vermelho', bz, bevel=0.15); cone('escudo_p', 1.4, 0.2, 1.6, (0, 0, -1.2), 'vermelho', bz, rot=(math.pi, 0, 0), seg=4)
+        sph('sol', 0.75, (0, -0.4, 0.4), 'ouro', bz)
+    box('cimalha', (Wd, 1.8, 1.2), (0, -0.3, zw + 0.3), 'pedL', b, bevel=0.2)
+    lajes('passa', -hw, hw, 0.6, D, zw + 0.6, 6, 3.7, b, tons=('pedD',))
+    xs = [-hw + 3 + i*(Wd - 6)/max(1, round((Wd - 6)/8)) for i in range(int(round((Wd - 6)/8)) + 1)]
+    for i, xx in enumerate(xs): ameia('ameia%d' % i, xx, 1.2, 4.6, 2.8, zw + 0.9, 4.0, emp('am%d' % i, (0, 0, 0), b), blocos=True)
+    if sty == 'arcana':
+        for k in (-1, 1): box('lr%d' % k, (3.6, 0.8, 5.0), (k*(hw - 3), -0.4, 22), 'arcD', b, bevel=0.15); glifo('rl%d' % k, k*(hw - 3), -0.9, 22, 1.6, 1 + k, b)
 
 def banca(cor):
     b = emp('banca', (0, 0, 0), root)
@@ -1060,7 +1170,15 @@ elif WHO == 'guilda4': FRAME, MARGIN = (70, 120), 2; guildaDeserto()
 elif WHO == 'torreA': FRAME = (26, 52); torre(True)
 elif WHO == 'muroHA': FRAME = (16, 22); muro(arc=True)
 elif WHO in ('arcCasa1', 'arcCasa2', 'ferrariaA'): FRAME = (34, 50); arcCasa(('madeira', 'bigorna') if WHO == 'ferrariaA' else None, v={'arcCasa1': 0, 'arcCasa2': 1, 'ferrariaA': 2}[WHO])
-elif WHO == 'paredeRuna': FRAME = (34, 32); paredeRuna()
+elif WHO == 'paredeRuna': FRAME = (34, 38); paredeRuna()
+elif WHO.startswith('arcoH_'):
+    _, sty, n = WHO.split('_'); n = int(n); FRAME = (n*16 + 8, 46)
+    if sty == 'arenito': REMAP.update(DESERTO)
+    arcoH(n, sty)
+elif WHO.startswith('arcoV_'):
+    _, sty, n = WHO.split('_'); n = int(n); FRAME = (16, n*16 + 10)
+    if sty == 'arenito': REMAP.update(DESERTO)
+    arcoV(n, sty)
 elif WHO == 'runa': FRAME = (18, 26); pedraRuna()
 elif WHO == 'torreMagos': FRAME, MARGIN = (84, 190), 2; torreMagos()
 elif WHO == 'muroH': FRAME = (16, 22); muro()
