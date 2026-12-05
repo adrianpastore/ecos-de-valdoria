@@ -427,6 +427,31 @@ def varal():
         for j in (-1, 1): sph('prende%d_%d' % (i, j), 0.35, (x + j*w*0.35, 0.4, 15.0), 'madeira_cl', b)
 
 
+def camada(name, r, h, loc, mat, parent, seg=12, ponta=0.9, rot=0):
+    """um andar de galhos do pinheiro: cone com a barra de baixo recortada em pontas (os galhos caídos)"""
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=seg*2, radius1=r, radius2=0.05, depth=h)
+    zb = min(v.co.z for v in bm.verts)
+    for v in bm.verts:
+        if abs(v.co.z - zb) < 1e-4 and v.co.xy.length > 0.1:
+            a = math.atan2(v.co.y, v.co.x) + rot; i = int(round(a/(math.pi/seg)))
+            if i % 2 == 0: v.co.z -= ponta; v.co.x *= 1.08; v.co.y *= 1.08
+            else: v.co.x *= 0.86; v.co.y *= 0.86
+    return ob_bm(name, bm, mat, parent, loc, smooth=True)
+
+PINHO = {5: ('#1f4a30', '#2f6e44', '#5aa068'), 6: ('#224e34', '#347a4a', '#62a870'), 13: ('#244a36', '#3a7050', '#6aa070')}
+def pinheiro(v, tema):
+    """pinheiro de 3 ou 4 andares de galhos; cada andar é um grupo (ganha contorno por dentro, como no desenho antigo)"""
+    b = emp('pinheiro', (0, 0, 0), root); cor = '#' + PINHO[tema][1][1:] + '*' if False else PINHO[tema][1]
+    alt = (23, 25, 21, 24)[v]; n = (3, 4, 3, 4)[v]; rb = (8.4, 8.0, 8.8, 7.6)[v]; tr = (5.0, 4.6, 4.4, 5.2)[v]
+    seg('tronco', (0, 0, 0), (0, 0, tr + 3), 1.4, 1.1, 'tronco', emp('tr', (0, 0, 0), b), n=8)
+    z0 = tr + 1.4; H = alt - z0
+    for i in range(n):
+        t = i/n; r = rb*(1 - t*0.72); h = H/n*1.45
+        z = z0 + H*t*0.95 + h/2
+        camada('cam%d' % i, r, h, (0, 0, z), cor, emp('c%d' % i, (0, 0, 0), b), seg=6 + (n - i), ponta=1.6 - t*0.6, rot=i*0.7 + v)
+    cone('topo', 0.7, 0.05, 2.0, (0, 0, alt + 0.6), cor, emp('tp', (0, 0, 0), b), seg=6)
+
+
 def torre():
     b = emp('torre', (0, 0, 0), root)
     box('miolo', (15, 13, 31), (0, 7, 15.5), 'pedD', b, bevel=0)
@@ -690,6 +715,8 @@ elif WHO in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya'):
 elif WHO == 'paliH': FRAME = (16, 24); paliH()
 elif WHO == 'paliV': FRAME = (16, 32); paliV()
 elif WHO == 'torreM': FRAME = (26, 52); torreM()
+elif WHO.startswith('tree') and WHO[4:].split('_')[0] in ('5', '6', '13'):
+    ELEV = 25; FRAME = (20, 32); t, v = WHO[4:].split('_'); pinheiro(int(v), int(t))
 elif WHO == 'alvo': FRAME = (18, 22); alvo()
 elif WHO == 'lenha': FRAME = (18, 14); lenha()
 elif WHO == 'varalPeles': FRAME = (18, 24); varal()
