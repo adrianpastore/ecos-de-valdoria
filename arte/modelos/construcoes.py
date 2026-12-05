@@ -181,7 +181,7 @@ def casa(telha, placa=None, Wd=28, D=16, Hw=16, Hr=12):
 def guilda(est=0):
     """est 0: Valdor (pedra, enxaimel, telhado roxo); est 1: Pinheiral (toras, tábuas, telhado verde-pinho)"""
     b = emp('guilda', (0, 0, 0), root); Wd, D = 52, 24
-    TL = ('telha_roxo', 'telha_pinho', 'telha_noite', 'telha_az')[est]; RUS = est == 1; PD = ARC if est == 2 else ('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD')
+    TL = ('telha_roxo', 'telha_pinho', 'telha_noite', 'telha_az', 'telha_ard')[est]; RUS = est == 1; PD = ARC if est == 2 else ('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD')
     box('terreo', (Wd - 0.4, D - 1, 22), (0, D/2 + 0.5, 11), PD[4], b, bevel=0)
     if RUS: toras('terreo_f', -Wd/2, Wd/2, 0, 22, 1.7, b, r=1.4, d=D - 3)
     else: alvenaria('terreo_f', -Wd/2, Wd/2, 0, 22, 1.0, 6.5, 3.15, b, per=0, tons=PD)
@@ -438,7 +438,7 @@ def camada(name, r, h, loc, mat, parent, seg=12, ponta=0.9, rot=0):
             else: v.co.x *= 0.86; v.co.y *= 0.86
     return ob_bm(name, bm, mat, parent, loc, smooth=True)
 
-PINHO = {5: ('#1f4a30', '#2f6e44', '#5aa068'), 6: ('#224e34', '#347a4a', '#62a870'), 13: ('#244a36', '#3a7050', '#6aa070')}
+PINHO = {14: ('#1e4434', '#2e6448', '#5a9070'), 5: ('#1f4a30', '#2f6e44', '#5aa068'), 6: ('#224e34', '#347a4a', '#62a870'), 13: ('#244a36', '#3a7050', '#6aa070')}
 def pinheiro(v, tema):
     """pinheiro de 3 ou 4 andares de galhos; cada andar é um grupo (ganha contorno por dentro, como no desenho antigo)"""
     b = emp('pinheiro', (0, 0, 0), root); cor = '#' + PINHO[tema][1][1:] + '*' if False else PINHO[tema][1]
@@ -448,8 +448,10 @@ def pinheiro(v, tema):
     for i in range(n):
         t = i/n; r = rb*(1 - t*0.72); h = H/n*1.45
         z = z0 + H*t*0.95 + h/2
-        camada('cam%d' % i, r, h, (0, 0, z), cor, emp('c%d' % i, (0, 0, 0), b), seg=6 + (n - i), ponta=1.6 - t*0.6, rot=i*0.7 + v)
-    cone('topo', 0.7, 0.05, 2.0, (0, 0, alt + 0.6), cor, emp('tp', (0, 0, 0), b), seg=6)
+        cg = emp('c%d' % i, (0, 0, 0), b)
+        camada('cam%d' % i, r, h, (0, 0, z), cor, cg, seg=6 + (n - i), ponta=1.6 - t*0.6, rot=i*0.7 + v)
+        if tema == 14: camada('neve%d' % i, r*0.72, h*0.5, (0, 0, z + h*0.27), 'neve', cg, seg=6 + (n - i), ponta=0.9 - t*0.4, rot=i*0.7 + v + 0.3)
+    cone('topo', 0.7, 0.05, 2.0, (0, 0, alt + 0.6), 'neve' if tema == 14 else cor, emp('tp', (0, 0, 0), b), seg=6)
 
 
 GLIFOS = [[((-1, -1), (-1, 1)), ((-1, 1), (1, 0)), ((1, 0), (-1, -1))],
@@ -615,6 +617,7 @@ def torreMagos():
 
 
 AREN = ('arenA', 'arenB', 'arenC', 'arenA', 'arenB')
+GRANITO = {'pedA': 'pedGA', 'pedB': 'pedGB', 'pedC': 'pedGC', 'pedD': 'pedGD', 'pedE': 'pedGD', 'pedT': 'neve', 'pedL': 'neve'}
 DESERTO = {'pedA': 'arenA', 'pedB': 'arenB', 'pedC': 'arenC', 'pedD': 'arenD', 'pedE': 'arenE', 'pedT': 'arenT', 'pedL': 'arenL'}
 
 def casaBarro(v=0, placa=None, Wd=26, D=16, Hw=17):
@@ -912,6 +915,9 @@ def arcoH(n, sty):
     if sty == 'arcana':
         box('lousa', (3.4, 0.6, 4.0), (0, -1.0, 0), 'arcD', fe, bevel=0.1); glifo('rf', 0, -1.4, 0, 1.4, 3, fe)
         estrela('est', (0, -1.6, 8.5), 1.4, fe, 'prata')
+    elif sty == 'granito':
+        box('big_t', (3.4, 0.6, 0.8), (0.2, -1.1, 0.6), 'aco', fe, bevel=0.1); box('big_c', (1.2, 0.6, 1.0), (0.3, -1.1, -0.3), 'aco', fe, bevel=0.05)
+        box('big_b', (2.4, 0.6, 0.6), (0.3, -1.1, -1.1), 'aco', fe, bevel=0.05); sph('brasa', 0.5, (0, -1.5, 1.9), 'fogo', fe)
     elif sty == 'arenito':
         cone('moeda', 1.9, 1.9, 0.6, (0, -1.2, 0.2), 'ouro', fe, rot=(math.pi/2, 0, 0), seg=14); sph('moeda_c', 0.6, (0, -1.6, 0.2), 'amarelo', fe)
     else:
@@ -1113,6 +1119,105 @@ def bancaPeixe():
     for i in range(8):
         box('lista%d' % i, (28/8, 12, 0.6), (-14 + 28/16 + i*28/8, 0, 0), 'listra' if i % 2 else 'branco', t, bevel=0.05, rot=(-0.28, 0, 0))
     for i in range(8): cone('franja%d' % i, 1.6, 0.1, 1.4, (-14 + 28/16 + i*28/8, -5.9, -1.5), 'listra' if i % 2 else 'branco', t, rot=(math.pi, 0, 0), seg=3)
+
+def neve_em(nome, w, d, h, loc, parent, cume=0.45):
+    """capa de neve no alto de um telhado de quatro águas (a parte de cima do prisma, um pouco acima das telhas)"""
+    lx, ly, lz = loc; f = 0.62
+    prisma(nome, w*(1 - f*(1 - cume)) + 0.6, d*(1 - f) + 0.6, h*(1 - f) + 0.5, (lx, ly, lz + h*f), 'neve', emp(nome + 'g', (0, 0, 0), parent), cume=cume/(1 - f*(1 - cume)))
+
+def casaForja(telha, placa=None, Wd=26, D=15, Hw=13, Hr=11):
+    """casa de Altaforja: paredes de granito bloco a bloco, janelas acesas, telhado de ardósia com neve, chaminé com brasa"""
+    b = emp('casa', (0, 0, 0), root); G = ('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD')
+    box('parede', (Wd, D, Hw), (0, D/2 + 0.6, Hw/2), 'pedGD', b, bevel=0)
+    alvenaria('pf', -Wd/2, Wd/2, 0, Hw, 0.6, 4.4, 2.6, b, per=0, tons=G)
+    for k in (-1, 1): alvenaria('cunhal%d' % k, k*Wd/2 - 1.2, k*Wd/2 + 1.2, 0, Hw, -0.1, 2.4, 2.6, b, per=0, off=(k*Wd/2 - 1.2, k*Wd/2 - 1.2), tons=('pedGC', 'pedGA'), fundo=False, esp=0.8)
+    box('porta', (4.6, 0.6, 7.6), (0, -0.3, 3.8), 'madeira', b, bevel=0.1)
+    box('portam', (6.0, 0.5, 8.4), (0, -0.15, 4.2), 'pedGC', b, bevel=0.1)
+    for x in (-1.1, 1.1): box('tab%d' % x, (0.2, 0.7, 7.0), (x, -0.4, 3.8), 'madeira_esc', b, bevel=0)
+    for y in (2.0, 5.6): box('ferragem%d' % y, (4.0, 0.8, 0.5), (0, -0.5, y), 'ferro_esc', b, bevel=0)
+    box('degrau', (7.0, 2.0, 0.8), (0, -1.2, 0.4), 'pedGC', b, bevel=0.2)
+    box('neve_d', (7.2, 2.0, 0.4), (0, -1.2, 0.9), 'neve', b, bevel=0.2)
+    for k in (-1, 1):
+        janela('jan%d' % k, k*8.0, 7.6, 4.0, 4.4, b, mat='janela_luz')
+        box('neve_j%d' % k, (5.4, 1.6, 0.6), (k*8.0, -0.9, 5.0), 'neve', b, bevel=0.2)
+    rf = emp('telhado', (0, D/2 + 0.6, Hw), b)
+    prisma('telhado', Wd + 4, D + 5, Hr, (0, 0, 0), telha + '_e', rf, cume=0.45)
+    telhas('fil', Wd + 4, D + 5, Hr, telha, rf, n=5, cume=0.45)
+    neve_em('neve_t', Wd + 4, D + 5, Hr, (0, 0, 0.35), rf)
+    for k in (-1, 1): box('beiral_n%d' % k, (Wd + 3, 1.2, 0.5), (0, -(D + 5)/2 + 0.6, 0.2), 'neve', rf, bevel=0.2) if k < 0 else None
+    ch = emp('chamine', (Wd/2 - 5, 2.0, Hr - 6), rf)
+    box('ch', (3.6, 3.6, 9), (0, 0, 4.5), 'pedGD', ch, bevel=0)
+    alvenaria('chf', -1.8, 1.8, 0, 9, -1.8, 1.8, 1.5, ch, per=0, esp=0.6, tons=G)
+    box('ch_t', (4.4, 4.4, 0.9), (0, 0, 9.3), 'neve', ch, bevel=0.15)
+    box('brasa', (2.4, 2.4, 0.6), (0, 0, 9.6), 'fogo', ch, bevel=0.1)
+    if placa: placa_de(placa, b, -2.4, Hw - 2.0)
+
+def grandeForja():
+    """a Grande Forja de Brannar: salão largo de granito, duas chaminés altas com brasa e neve, a boca da forja acesa no meio,
+    bigorna de ferro no frontão, janelas acesas"""
+    b = emp('forja', (0, 0, 0), root); G = ('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD'); Wd, D, Hw = 80, 26, 26
+    box('base', (Wd + 8, D + 6, 2.0), (0, D/2, 1.0), 'pedGD', b, bevel=0.2)
+    lajes('base_t', -Wd/2 - 4, Wd/2 + 4, -3, 0, 2.0, 6, 3, b, per=0, tons=('pedGC', 'pedGA'))
+    box('parede', (Wd, D, Hw), (0, D/2 + 0.6, 2 + Hw/2), 'pedGD', b, bevel=0)
+    alvenaria('pf', -Wd/2, Wd/2, 2, 2 + Hw, 0.6, 7, 3.2, b, per=0, tons=G, corta=lambda x, z: abs(x) < 12 and z < 2 + 17 + 9*math.sqrt(max(0, 1 - (x/12)**2)))
+    bo = emp('boca', (0, 0, 0), b)
+    box('fogo_f', (23, 0.4, 17), (0, 0.25, 2 + 8.5), 'fogo', bo, bevel=0)
+    sph('fogo_a', 1, (0, 0.3, 19), 'fogo', bo, s=(11.5, 0.2, 8.5), cut=lambda c: c.z < 0)
+    box('brilho', (14, 0.3, 6), (0, -0.1, 7.0), 'janela_luz', bo, bevel=0.1)
+    box('bigorna_d', (6, 0.4, 2.0), (0, -0.4, 4.0), 'ferro_esc', bo, bevel=0.1)
+    box('soleira', (26, 2.4, 1.0), (0, -0.6, 2.5), 'ferro_esc', b, bevel=0.1)
+    for i in range(13):
+        t = math.pi*(i + 0.5)/13; x = math.cos(t)*13.4; z = 19 + math.sin(t)*10.2
+        box('ad%d' % i, (3.4, 1.6, 2.8), (x, -0.4, z), 'pedGC' if i % 2 else 'pedGA', emp('adg%d' % i, (0, 0, 0), b), bevel=0.2, rot=(0, math.pi/2 - t, 0))
+    for k in (-1, 1):
+        for j, x in enumerate((26, 34)):
+            janela('jan%d_%d' % (k, j), k*x, 15, 4.4, 6.0, b, mat='janela_luz')
+            box('nv%d_%d' % (k, j), (5.8, 1.6, 0.6), (k*x, -0.9, 11.6), 'neve', b, bevel=0.2)
+    rf = emp('telhado', (0, D/2 + 0.6, 2 + Hw), b)
+    prisma('telhado', Wd + 6, D + 6, 16, (0, 0, 0), 'telha_ard_e', rf, cume=0.6)
+    telhas('fil', Wd + 6, D + 6, 16, 'telha_ard', rf, n=6, cume=0.6, passo=4.0)
+    neve_em('neve_t', Wd + 6, D + 6, 16, (0, 0, 0.35), rf, cume=0.6)
+    bg = emp('emblema', (0, -(D + 6)/2 + 5.5, 6.0), rf)
+    box('placa', (14, 1.0, 6.4), (0, 0, 0), 'pedGD', bg, bevel=0.3, rot=(-0.6, 0, 0))
+    box('big_t', (9, 1.2, 1.8), (0.4, -0.8, 1.2), 'aco', bg, bevel=0.15, rot=(-0.6, 0, 0))
+    box('big_c', (3, 1.2, 2.2), (0.8, -0.4, -0.6), 'aco', bg, bevel=0.1, rot=(-0.6, 0, 0))
+    for k in (-1, 1):
+        ch = emp('chamine%d' % k, (k*30, D/2 + 4, 2 + Hw - 4), b)
+        box('ch', (8, 8, 38), (0, 0, 19), 'pedGD', ch, bevel=0)
+        alvenaria('chf', -4, 4, 0, 38, -4, 4, 2.4, ch, per=0, esp=0.7, tons=G)
+        box('ch_t', (9.6, 9.6, 1.6), (0, 0, 38.6), 'neve', ch, bevel=0.2)
+        box('brasa', (5.4, 5.4, 0.8), (0, 0, 39.4), 'fogo', ch, bevel=0.1)
+        box('brasa2', (3, 3, 0.6), (0, 0, 39.8), 'janela_luz', ch, bevel=0.1)
+
+def minaSelada():
+    """a mina antiga selada: boca de madeira escorada num morro de pedra com neve, tábuas pregadas e o selo vermelho"""
+    b = emp('mina', (0, 0, 0), root)
+    for i, (x, y, z, s) in enumerate(((0, 14, 0, (24, 12, 18)), (-14, 12, 0, (12, 10, 12)), (15, 12, 0, (11, 10, 11)), (0, 18, 10, (16, 9, 12)))):
+        pd = emp('pedra%d' % i, (0, 0, 0), b)
+        rugo(sph('p%d' % i, 1, (x, y, z), 'pedGB' if i % 2 else 'pedGA', pd, s=s), 0.9, 0.35, seed=i)
+        sph('n%d' % i, 1, (x, y - 1, z + s[2]*0.72), 'neve', pd, s=(s[0]*0.7, s[1]*0.7, s[2]*0.32))
+    bo = emp('boca', (0, 0, 0), b)
+    box('escuro', (12, 2, 14), (0, 2.5, 7), 'void', bo, bevel=0)
+    for k in (-1, 1): seg('esteio%d' % k, (k*7, 0.5, 0), (k*6.6, 0.5, 15), 1.2, 1.1, 'tora2', bo, n=8)
+    seg('viga', (-8.6, 0.3, 15.4), (8.6, 0.3, 15.4), 1.3, 1.3, 'tora1', bo, n=8)
+    for i, z in enumerate((3.0, 6.6, 10.2)):
+        box('tabua%d' % i, (13.4, 0.9, 2.6), (0, -0.4, z), 'madeira' if i % 2 else 'madeira_cl', bo, bevel=0.15, rot=(0, (0.08, -0.06, 0.05)[i], 0))
+        for k in (-1, 1): sph('prego%d_%d' % (i, k), 0.35, (k*5.6, -0.9, z), 'ferro_esc', bo)
+    sph('selo', 1, (0, -1.1, 8.2), 'vermelho', bo, s=(1.8, 0.5, 1.8)); sph('selo_c', 0.7, (0, -1.5, 8.2), 'ouro', bo)
+    box('placa', (6, 0.6, 2.6), (0, -0.6, 17.8), 'madeira_cl', bo, bevel=0.15)
+    seg('trilho', (-3, -6, 0.3), (-3, 2, 0.3), 0.3, 0.3, 'ferro_esc', b, n=4); seg('trilho2', (3, -6, 0.3), (3, 2, 0.3), 0.3, 0.3, 'ferro_esc', b, n=4)
+    for i in range(4): box('dorm%d' % i, (8, 1.2, 0.5), (0, -5.5 + i*2.2, 0.2), 'madeira_esc', b, bevel=0.1)
+
+def braseiro():
+    b = emp('braseiro', (0, 0, 0), root)
+    for a in range(3):
+        t = a/3*2*math.pi + 0.5; seg('perna%d' % a, (math.cos(t)*3.4, 3 + math.sin(t)*3.4, 0), (math.cos(t)*1.6, 3 + math.sin(t)*1.6, 8), 0.4, 0.4, 'ferro_esc', b, n=4)
+    cone('bacia', 2.6, 4.0, 3.4, (0, 3, 9.6), 'ferro_esc', emp('bc', (0, 0, 0), b), seg=12)
+    cone('aro', 4.2, 4.2, 0.6, (0, 3, 11.4), 'aco', b, seg=12)
+    fg = emp('fogo', (0, 0, 0), b)
+    for i, (x, y, h) in enumerate(((0, 3, 6.5), (-1.6, 3.4, 4.4), (1.7, 2.6, 4.8))):
+        cone('ch%d' % i, 1.6 if i == 0 else 1.1, 0.1, h, (x, y, 11.6 + h/2), 'fogo', fg, seg=8)
+    cone('miolo', 1.0, 0.1, 3.4, (0, 2.6, 13.2), 'janela_luz', fg, seg=8)
 
 def banca(cor):
     b = emp('banca', (0, 0, 0), root)
@@ -1337,7 +1442,7 @@ elif WHO in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya'):
 elif WHO == 'paliH': FRAME = (16, 24); paliH()
 elif WHO == 'paliV': FRAME = (16, 32); paliV()
 elif WHO == 'torreM': FRAME = (26, 52); torreM()
-elif WHO.startswith('tree') and WHO[4:].split('_')[0] in ('5', '6', '13'):
+elif WHO.startswith('tree') and WHO[4:].split('_')[0] in ('5', '6', '13', '14'):
     ELEV = 25; FRAME = (20, 32); t, v = WHO[4:].split('_'); pinheiro(int(v), int(t))
 elif WHO == 'alvo': FRAME = (18, 22); alvo()
 elif WHO == 'lenha': FRAME = (18, 14); lenha()
@@ -1372,14 +1477,28 @@ elif WHO == 'ancora': FRAME = (16, 20); ancora()
 elif WHO == 'caixotes': FRAME = (18, 20); caixotes()
 elif WHO == 'redes': FRAME = (34, 24); redes()
 elif WHO == 'bancaPeixe': FRAME = (34, 30); bancaPeixe()
+elif WHO in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM'):
+    FRAME = (34, 42); casaForja({'forjaCasa1': 'telha_ard', 'forjaCasa2': 'telha_c2', 'forjaCasa3': 'telha_m', 'ferrariaM': 'telha_noite'}[WHO],
+                                ('madeira', 'bigorna') if WHO == 'ferrariaM' else None)
+elif WHO == 'guilda6': FRAME, MARGIN = (70, 114), 2; guilda(4)
+elif WHO == 'grandeForja': FRAME, MARGIN = (100, 88), 2; grandeForja()
+elif WHO == 'minaSelada': FRAME = (50, 44); minaSelada()
+elif WHO == 'braseiro': FRAME = (16, 22); braseiro()
+elif WHO == 'bigornaG': FRAME = (24, 20); bigorna()
+elif WHO in ('muroHG', 'muroVG', 'torreG'):
+    REMAP.update(GRANITO)
+    if WHO == 'torreG': FRAME = (26, 52); torre(band='brasa')
+    else: FRAME = (16, 22) if WHO == 'muroHG' else (16, 32); muro(WHO == 'muroVG')
 elif WHO == 'paredeRuna': FRAME = (34, 38); paredeRuna()
 elif WHO.startswith('arcoH_'):
     _, sty, n = WHO.split('_'); n = int(n); FRAME = (n*16 + 8, 46)
     if sty == 'arenito': REMAP.update(DESERTO)
+    if sty == 'granito': REMAP.update(GRANITO)
     arcoH(n, sty)
 elif WHO.startswith('arcoV_'):
     _, sty, n = WHO.split('_'); n = int(n); FRAME = (16, n*16 + 10)
     if sty == 'arenito': REMAP.update(DESERTO)
+    if sty == 'granito': REMAP.update(GRANITO)
     arcoV(n, sty)
 elif WHO == 'runa': FRAME = (18, 26); pedraRuna()
 elif WHO == 'torreMagos': FRAME, MARGIN = (84, 190), 2; torreMagos()

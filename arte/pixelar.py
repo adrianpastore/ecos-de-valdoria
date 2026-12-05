@@ -70,6 +70,7 @@ PAL = {
     'telha_mar': ['#1a5a5e', '#2a8486', '#56b4ae'], 'telha_mar_e': ['#103e42', '#1a5a5e', '#2a8486'],
     'caiado': ['#a8b2bc', '#e4eaee', '#ffffff'], 'vela': ['#bcb29c', '#ece4d0', '#fffcf0'], 'peixe': ['#4e6e8c', '#94b4cc', '#e0eef8'],
     'casco': ['#4a2a16', '#6e4224', '#8e5a34'], 'listra': ['#24407a', '#3a62a8', '#5a86c8'], 'rede': ['#6a5a3a', '#9a8a5a', '#c8b882'],
+    'neve': ['#9cb0c4', '#dce8f2', '#ffffff'],
     'barro': ['#9a7046', '#c8986a', '#e2b88a'], 'cal': ['#b8ac94', '#e8e0cc', '#fffaee'], 'turq': ['#1e6a78', '#3aa0b0', '#7ad4dc'],
     'pedGA': ['#5e5e64', '#8c8c92', '#aaaab0'], 'pedGB': ['#56565c', '#828288', '#a0a0a6'], 'pedGC': ['#66666c', '#96969c', '#b4b4ba'], 'pedGD': ['#4e4e54', '#76767c', '#909096'], 'vidro': ['#2a4a7a', '#6aa0d8', '#c0e8ff'],
  'janela_luz': ['#c88a20', '#ffd060', '#fff4b0'], 'agua': ['#2a6aa8', '#5aa8e0', '#c0ecff'], 'roxo_g': ['#3a1e5a', '#5a3a8a', '#7a5aaa'],
