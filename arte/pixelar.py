@@ -63,6 +63,8 @@ PAL = {
     'palha': ['#8a6a2a', '#b8944a', '#dcc078'], 'palha_e': ['#5a4218', '#7a5a24', '#9a7834'], 'colmo': ['#3e2a14', '#6a4a2a', '#8a6a44'], 'colmo_e': ['#2a1a0c', '#46301a', '#5e4428'],
     'telha_musgo': ['#2e4a1e', '#4a6e2a', '#6e9a3e'], 'telha_musgo_e': ['#1e3212', '#2e4a1e', '#46682a'], 'telha_pinho': ['#1e4a3a', '#2f6a52', '#4a8e6e'], 'telha_pinho_e': ['#123228', '#1e4a3a', '#2f6a52'],
     'tora1': ['#4a2c16', '#7a4e2c', '#a87444'], 'tora2': ['#422814', '#6e4527', '#98663c'], 'tora_c': ['#8a6438', '#c09060', '#e8c08a'],
+    'arcA': ['#a8a294', '#d6d0c2', '#eeeadf'], 'arcB': ['#a09a8c', '#ccc6b8', '#e6e2d6'], 'arcC': ['#b0aa9c', '#dcd6c8', '#f4f0e6'], 'arcD': ['#8a8476', '#b0aa9c', '#c8c2b4'],
+    'telha_noite': ['#1c2850', '#2a3a6a', '#4a5e98'], 'telha_noite_e': ['#121a38', '#1c2850', '#2a3a6a'],
     'pedGA': ['#5e5e64', '#8c8c92', '#aaaab0'], 'pedGB': ['#56565c', '#828288', '#a0a0a6'], 'pedGC': ['#66666c', '#96969c', '#b4b4ba'], 'pedGD': ['#4e4e54', '#76767c', '#909096'], 'vidro': ['#2a4a7a', '#6aa0d8', '#c0e8ff'],
  'janela_luz': ['#c88a20', '#ffd060', '#fff4b0'], 'agua': ['#2a6aa8', '#5aa8e0', '#c0ecff'], 'roxo_g': ['#3a1e5a', '#5a3a8a', '#7a5aaa'],
  'telha_r': ['#8a2a24', '#b8423a', '#d86a5a'], 'telha_r_e': ['#6a1a16', '#8a2a24', '#a8423a'],
