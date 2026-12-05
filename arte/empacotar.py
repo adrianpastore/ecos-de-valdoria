@@ -110,6 +110,7 @@ CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5
                      ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)],
           'pinheiral': [('tree%d_%d' % (t, v), 1.5) for t in (5, 6) for v in range(4)] + [('tree13_0', 1.5), ('tree13_1', 1.5)] + [(n, 1.5) for n in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya', 'torreM', 'paliH', 'paliV', 'alvo', 'lenha', 'varalPeles')] + [('guilda2', 2)],
           'arcadia': [(n, 1.5) for n in ('arcCasa1', 'arcCasa2', 'ferrariaA', 'muroHA', 'torreA', 'paredeRuna', 'runa')] + [('guilda3', 2), ('torreMagos', 2)],
+          'sahrem': [(n, 1.5) for n in ('deserto1', 'deserto2', 'deserto3', 'ferrariaD', 'tenda1', 'tenda2', 'obelisco', 'muroHD', 'muroVD', 'torreD', 'tree11_0', 'palma2', 'tree11_1', 'tree11_2', 'tree11_3', 'colunaT')] + [('guilda4', 2), ('piramide', 2)],
           'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
                                             'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
 def quadro_um(npz):
