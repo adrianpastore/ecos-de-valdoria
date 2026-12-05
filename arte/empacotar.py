@@ -111,6 +111,7 @@ CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5
           'pinheiral': [('tree%d_%d' % (t, v), 1.5) for t in (5, 6) for v in range(4)] + [('tree13_0', 1.5), ('tree13_1', 1.5)] + [(n, 1.5) for n in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya', 'torreM', 'paliH', 'paliV', 'alvo', 'lenha', 'varalPeles')] + [('guilda2', 2)] + [('arco%s_madeira_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
           'arcadia': [(n, 1.5) for n in ('arcCasa1', 'arcCasa2', 'ferrariaA', 'muroHA', 'torreA', 'paredeRuna', 'runa')] + [('guilda3', 2), ('torreMagos', 2), ('arcoH_arcana_3', 1.5), ('arcoH_arcana_4', 1.5)],
           'sahrem': [(n, 1.5) for n in ('deserto1', 'deserto2', 'deserto3', 'ferrariaD', 'tenda1', 'tenda2', 'obelisco', 'muroHD', 'muroVD', 'torreD', 'tree11_0', 'palma2', 'tree11_1', 'tree11_2', 'tree11_3', 'colunaT')] + [('guilda4', 2), ('piramide', 2)] + [('arco%s_arenito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'porto': [(n, 1.5) for n in ('portoCasa1', 'portoCasa2', 'portoCasa3', 'ferrariaP', 'farol', 'navio', 'barco', 'naufragio', 'ancora', 'caixotes', 'redes', 'bancaPeixe')] + [('guilda5', 2)],
           'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
                                             'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
 def quadro_um(npz):
@@ -121,7 +122,9 @@ def construcoes():
         folha('construcoes_' + cid, itens)
 def cenario():
     folha('cenario', [('tree%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for t in (0, 1) for k in range(4)] +
-                     [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
+                     [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)] +
+                     [('tree13_%d' % k, quadro_parado(R('cenario.npz'), 'arvore%d' % (k - 1), .36), 2.6, 1, 1, 1) for k in (2, 3)] +
+                     [('rock13_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
 # gente das cidades (arte/modelos/gente.py): todos numa folha em grade (folha alta demais falha em alguns celulares)
 def gente():
     nomes = sorted(f[2:-4] for f in os.listdir(os.path.join(RAIZ, 'render')) if f.startswith('g_') and f.endswith('.npz'))

@@ -181,7 +181,7 @@ def casa(telha, placa=None, Wd=28, D=16, Hw=16, Hr=12):
 def guilda(est=0):
     """est 0: Valdor (pedra, enxaimel, telhado roxo); est 1: Pinheiral (toras, tábuas, telhado verde-pinho)"""
     b = emp('guilda', (0, 0, 0), root); Wd, D = 52, 24
-    TL = ('telha_roxo', 'telha_pinho', 'telha_noite')[est]; RUS = est == 1; PD = ARC if est == 2 else ('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD')
+    TL = ('telha_roxo', 'telha_pinho', 'telha_noite', 'telha_az')[est]; RUS = est == 1; PD = ARC if est == 2 else ('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD')
     box('terreo', (Wd - 0.4, D - 1, 22), (0, D/2 + 0.5, 11), PD[4], b, bevel=0)
     if RUS: toras('terreo_f', -Wd/2, Wd/2, 0, 22, 1.7, b, r=1.4, d=D - 3)
     else: alvenaria('terreo_f', -Wd/2, Wd/2, 0, 22, 1.0, 6.5, 3.15, b, per=0, tons=PD)
@@ -205,7 +205,7 @@ def guilda(est=0):
         seg('guarda%d' % k, (k*-2.4 - 1.0*k, -0.45, -0.4 + 0.2), (k*-2.4 + 1.0*k, -0.45, -1.6 - 0.4), 0.25, 0.25, 'ouro', pl, n=4)
     up = emp('andar', (0, 0, 22), b); D2 = D - 2  # térreo 22, andar 18
     box('beiral', (Wd + 2, D + 1, 1.2), (0, D/2, 0.4), 'madeira_esc', up, bevel=0.1)
-    box('parede2', (Wd, D2, 18), (0, D/2, 9.6), 'madeira_cl' if RUS else 'reboco', up, bevel=0.15)
+    box('parede2', (Wd, D2, 18), (0, D/2, 9.6), 'madeira_cl' if RUS else 'caiado' if est == 3 else 'reboco', up, bevel=0.15)
     if RUS:
         for i, x in enumerate(range(-24, 25, 3)): box('ripa%d' % i, (0.3, 0.6, 18), (x, D/2 - D2/2 - 0.1, 9.6), 'madeira', up, bevel=0)
     for x in (-Wd/2 + 0.6, -Wd/2 + 13, -6.5, 6.5, Wd/2 - 13, Wd/2 - 0.6):
@@ -925,6 +925,195 @@ def arcoH(n, sty):
     if sty == 'arcana':
         for k in (-1, 1): box('lr%d' % k, (3.6, 0.8, 5.0), (k*(hw - 3), -0.4, 22), 'arcD', b, bevel=0.15); glifo('rl%d' % k, k*(hw - 3), -0.9, 22, 1.6, 1 + k, b)
 
+def duas_aguas(nome, S, L, h, mat, parent, loc=(0, 0, 0), n=5, passo=3.0, lab=0.55, oitao='caiado', beira='madeira_esc'):
+    """telhado de duas águas com a cumeeira para o fundo (Y) e o oitão de frente: fiadas de telhas nas duas águas, cortes desencontrados,
+    o triângulo da frente (oitão) e as tábuas da beirada"""
+    lx, ly, lz = loc; O = Vector(loc); mat_e = mat + '_e'
+    lerp = lambda p, q, t: p + (q - p)*t
+    for k in (-1, 1):
+        E0, E1 = Vector((k*S/2, -L/2, 0)), Vector((k*S/2, L/2, 0)); R0, R1 = Vector((0, -L/2, h)), Vector((0, L/2, h))
+        nrm = (E1 - E0).cross(R0 - E0).normalized()
+        if nrm.z < 0: nrm = -nrm
+        bm = bmesh.new(); vs = [bm.verts.new(v) for v in (E0 - nrm*0.6, E1 - nrm*0.6, R1 - nrm*0.6, R0 - nrm*0.6)]; bm.faces.new(vs); bm.normal_update()
+        ob_bm('%s_base%d' % (nome, k), bm, mat_e, parent, loc, smooth=False)
+        for i in range(n):
+            t0, t1 = i/n, (i + 1)/n + 0.03
+            a0, b0, b1, a1 = lerp(E0, R0, t0), lerp(E1, R1, t0), lerp(E1, R1, t1), lerp(E0, R0, t1)
+            bm = bmesh.new(); q = [bm.verts.new(v) for v in (a0 + nrm*lab, b0 + nrm*lab, b1, a1)]; bm.faces.new(q)
+            q2 = [bm.verts.new(v) for v in (a0, b0, b0 + nrm*lab, a0 + nrm*lab)]; bm.faces.new(q2)
+            bm.normal_update(); ob_bm('%s%d_%d' % (nome, k, i), bm, mat, parent, loc, smooth=False)
+            y = -L/2 + (passo/2 if i % 2 else 0) + passo
+            while y < L/2 - 0.6:
+                pa = lerp(a0, a1, 0) + Vector((0, y + L/2, 0)) + nrm*(lab + 0.05); pb = lerp(a0, a1, 0.92) + Vector((0, y + L/2, 0)) + nrm*0.15
+                seg('%s%d_%d_c%d' % (nome, k, i, int(y*2)), tuple(pa + O), tuple(pb + O), 0.22, 0.22, mat_e, parent, n=4); y += passo
+        seg('%s_beira%d' % (nome, k), tuple(E0 + O + Vector((0, -0.4, 0.3))), tuple(R0 + O + Vector((0, -0.4, 0.5))), 0.5, 0.5, beira, parent, n=4)
+    bm = bmesh.new(); t = [bm.verts.new(v) for v in ((-S/2 + 1.0, -L/2 + 0.8, 0), (S/2 - 1.0, -L/2 + 0.8, 0), (0, -L/2 + 0.8, h - 1.0))]
+    bm.faces.new(t); bm.normal_update(); ob_bm('%s_oitao' % nome, bm, oitao, parent, loc, smooth=False)
+    seg('%s_cume' % nome, (lx, ly - L/2 - 0.2, lz + h + 0.3), (lx, ly + L/2, lz + h + 0.3), 0.6, 0.6, mat_e, parent, n=6)
+
+def casaPorto(telha, porta='listra', placa=None, Wd=24, D=15, Hw=16, Hr=11):
+    """casa do Porto de Maresia: socalco de pedra cinza, paredes caiadas, janelas com venezianas azuis, telhado azul com trapeira acesa"""
+    b = emp('casa', (0, 0, 0), root)
+    box('base', (Wd + 1, D + 1, 5.0), (0, D/2 + 0.5, 2.5), 'pedGD', b, bevel=0)
+    alvenaria('base_f', -Wd/2 - 0.5, Wd/2 + 0.5, 0, 5.0, 0, 4.4, 1.67, b, per=0, tons=('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD'))
+    box('parede', (Wd, D, Hw - 5), (0, D/2, 5 + (Hw - 5)/2), 'caiado', b, bevel=0.15)
+    box('cinta', (Wd + 0.6, D + 0.6, 0.8), (0, D/2, 5.2), 'pedGC', b, bevel=0.1)
+    for k in (-1, 1): box('cunhal%d' % k, (1.4, 0.8, Hw - 5), (k*(Wd/2 - 0.4), -0.3, 5 + (Hw - 5)/2), 'pedGC', b, bevel=0.1)
+    box('porta', (4.6, 0.6, 7.4), (0, -0.3, 1.4 + 3.7), porta, b, bevel=0.1)
+    box('portam', (5.8, 0.5, 8.2), (0, -0.15, 1.4 + 4.1), 'caiado', b, bevel=0.05)
+    sph('macaneta', 0.4, (1.4, -0.75, 5.0), 'ouro', b)
+    box('degrau', (7.0, 2.4, 1.4), (0, -1.2, 0.7), 'pedGC', b, bevel=0.2)
+    for k in (-1, 1):
+        janela('jan%d' % k, k*7.6, 9.4, 4.0, 4.6, b)
+        for j in (-1, 1): box('venez%d_%d' % (k, j), (1.6, 0.6, 5.0), (k*7.6 + j*3.1, -0.5, 9.4), 'listra', b, bevel=0.1)
+    # telhado de duas águas com o oitão (o triângulo caiado) virado para a rua, como as casas de beira-mar
+    duas_aguas('tel', Wd + 4, D + 3, Hr, telha, b, loc=(0, D/2, Hw), n=5)
+    sph('olho', 1, (0, -1.0, Hw + Hr*0.36), 'caiado', b, s=(2.2, 0.5, 2.2))
+    sph('olho_l', 1, (0, -1.3, Hw + Hr*0.36), 'janela_luz', b, s=(1.5, 0.5, 1.5))
+    chamine('chamine', Wd/2 - 4.5, D*0.7, Hw + Hr*0.35, 3.2, 8.4, b)
+    if placa: placa_de(placa, b, -2.4, Hw - 2.6)
+
+def farol():
+    """farol de faixas brancas e vermelhas sobre base de pedra: galeria com grade, lanterna acesa e cúpula vermelha"""
+    b = emp('farol', (0, 0, 0), root)
+    box('base', (24, 18, 8), (0, 8, 4), 'pedGD', b, bevel=0)
+    alvenaria('base_f', -12, 12, 0, 8, -1.0, 4.0, 2.0, b, per=0, tons=('pedGA', 'pedGB', 'pedGC', 'pedGA', 'pedGD'))
+    lajes('base_t', -12, 12, -1, 17, 8, 4, 3.6, b, per=0, tons=('pedGC', 'pedGA'))
+    zs = [8 + i*9.2 for i in range(6)]
+    for i in range(5):
+        r0 = 8.6 - i*0.75; r1 = 8.6 - (i + 1)*0.75
+        cone('faixa%d' % i, r0, r1, 9.2, (0, 8, zs[i] + 4.6), 'vermelho' if i % 2 else 'caiado', emp('fx%d' % i, (0, 0, 0), b), seg=20)
+    box('porta', (4.0, 1.0, 6.6), (0, -0.4, 11.3), 'casco', b, bevel=0.2)
+    for i, z in enumerate((23, 41)): box('jan%d' % i, (2.0, 1.0, 3.2), (0, 8 - (8.6 - (1 + 2*i)*0.75) + 0.4, z), 'janela_luz', b, bevel=0.2)
+    zg = zs[5]
+    cone('galeria', 6.2, 6.2, 1.2, (0, 8, zg + 0.6), 'ferro_esc', b, seg=20)
+    for a in range(14):
+        t = a/14*2*math.pi; seg('grade%d' % a, (math.cos(t)*5.8, 8 + math.sin(t)*5.8, zg + 1.2), (math.cos(t)*5.8, 8 + math.sin(t)*5.8, zg + 3.4), 0.22, 0.22, 'ferro_esc', b, n=4)
+    cone('corrimao', 5.9, 5.9, 0.35, (0, 8, zg + 3.4), 'ferro_esc', b, seg=24)
+    cone('lanterna', 3.4, 3.4, 7.0, (0, 8, zg + 4.7), 'janela_luz', emp('lt', (0, 0, 0), b), seg=12)
+    for a in range(6):
+        t = a/6*2*math.pi + 0.3; seg('mont%d' % a, (math.cos(t)*3.5, 8 + math.sin(t)*3.5, zg + 1.2), (math.cos(t)*3.5, 8 + math.sin(t)*3.5, zg + 8.4), 0.3, 0.3, 'ferro_esc', b, n=4)
+    cone('aba', 4.8, 4.6, 0.8, (0, 8, zg + 8.6), 'vermelho', b, seg=16)
+    cone('cupula', 4.4, 0.5, 4.2, (0, 8, zg + 11.0), 'vermelho', emp('cp', (0, 0, 0), b), seg=16)
+    sph('bola', 0.8, (0, 8, zg + 13.4), 'ouro', b)
+
+def casco(nome, L, Wd, H, parent, mat='casco', proa=1.0):
+    """casco de barco visto de lado: tábuas em fiadas, mais estreito em cima de proa e popa, a proa (para +X) em ponta"""
+    g = emp(nome, (0, 0, 0), parent)
+    for i in range(int(H/1.6)):
+        z = 0.8 + i*1.6; f = 0.55 + 0.45*(i + 1)/(H/1.6); ll = L*f
+        box('%s_t%d' % (nome, i), (ll, Wd*(0.5 + 0.5*f), 1.5), (L*(1 - f)*0.1*proa, Wd/2, z), mat if i % 2 else 'madeira', g, bevel=0.3)
+    for i in range(int(H/1.6)):
+        z = 0.8 + i*1.6; f = 0.55 + 0.45*(i + 1)/(H/1.6)
+        seg('%s_proa%d' % (nome, i), (L*f/2 + L*(1 - f)*0.1*proa - 1, Wd/2, z), (L*f/2 + L*(1 - f)*0.1*proa + 2 + 4*f*proa, Wd/2, z + 0.5*f),
+            Wd*(0.25 + 0.25*f), 0.5, mat if i % 2 else 'madeira', g, n=6)
+    box('%s_borda' % nome, (L*1.02, Wd + 0.6, 0.9), (0, Wd/2, H + 0.4), 'madeira_esc', g, bevel=0.2)
+    return g
+
+def navio():
+    """o navio do cais: casco com vigias douradas, dois mastros com velas brancas de listras azuis e a bandeira azul-noite com estrela"""
+    b = emp('navio', (0, 0, 0), root)
+    casco('casco', 58, 14, 14, b)
+    for i, x in enumerate(range(-20, 24, 8)): sph('vigia%d' % i, 0.8, (x, -0.4, 7.2), 'ouro', b)
+    box('castelo', (12, 12, 5), (-24, 7, 16.6), 'madeira', b, bevel=0.2)
+    box('castelo_b', (12.6, 12.6, 0.8), (-24, 7, 19.4), 'madeira_esc', b, bevel=0.1)
+    seg('gurupes', (28, 7, 13), (40, 7, 19), 0.6, 0.4, 'madeira_esc', b, n=4)
+    for k, (x, h, w) in enumerate(((-8, 34, 17), (14, 30, 15))):
+        m = emp('mastro%d' % k, (0, 0, 0), b)
+        seg('m%d' % k, (x, 7, 14), (x, 7, 14 + h), 0.9, 0.6, 'madeira_esc', m, n=6)
+        for j, (z, ww) in enumerate(((14 + h*0.42, w), (14 + h*0.78, w*0.8))):
+            seg('verga%d_%d' % (k, j), (x - ww/2, 6, z + 6), (x + ww/2, 6, z + 6), 0.4, 0.4, 'madeira_esc', m, n=4)
+            vg = emp('vg%d_%d' % (k, j), (0, 0, 0), m); hh = 11 if j == 0 else 8.5
+            box('vela%d_%d' % (k, j), (ww*(0.95 if j == 0 else 0.85), 1.0, hh), (x, 5.0, z + 0.4), 'vela', vg, bevel=0.5)
+            sph('bojo%d_%d' % (k, j), 1, (x, 4.6, z + 0.2), 'vela', vg, s=(ww*0.42, 0.9, hh*0.42))
+            box('listra%d_%d' % (k, j), (ww*(0.95 if j == 0 else 0.85) + 0.2, 0.6, 1.0), (x, 3.6, z - hh*0.18), 'listra', m, bevel=0.1)
+    bd = emp('bandeira', (0, 0, 0), b)
+    seg('mb', (-8, 7, 48), (-8, 7, 52), 0.3, 0.3, 'madeira_esc', bd, n=4)
+    box('band', (6, 0.4, 3.6), (-4.8, 7, 50.6), 'telha_noite', bd, bevel=0.05); estrela('band_e', (-4.4, 6.6, 50.6), 1.0, bd)
+    for k in (-1, 1): seg('cabo%d' % k, (k*28, 7, 14.5), (-8 if k < 0 else 14, 7, 44 if k < 0 else 40), 0.15, 0.15, 'corda', b, n=3)
+
+def barco():
+    b = emp('barco', (0, 0, 0), root)
+    casco('casco', 24, 9, 4.8, b)
+    for x in (-4, 4): box('banco%d' % x, (2.4, 8, 0.6), (x, 4.5, 4.0), 'madeira_cl', b, bevel=0.1)
+    seg('remo', (-2, 1, 5.6), (10, -3, 1.5), 0.3, 0.3, 'madeira_cl', b, n=4); box('pa', (3.4, 1.4, 0.4), (11.2, -3.4, 1.2), 'madeira_cl', b, bevel=0.1, rot=(0, 0.3, -0.3))
+    seg('corda', (-12, 4.5, 4.4), (-15, 2, 0.4), 0.25, 0.25, 'corda', b, n=3)
+
+def naufragio():
+    """casco partido e meio enterrado na areia: costelas altas expostas, mastro quebrado com o resto da vela, tábuas soltas"""
+    b = emp('naufragio', (0, 0, 0), root)
+    sph('areia', 1, (0, 7, 0), 'arenB', b, s=(27, 10, 1.4))
+    g = emp('casco', (0, 0, 0), b)
+    for i in range(6):
+        z = 0.8 + i*1.7; ll = 42 - i*2.4 - (10 if i > 2 else 0)
+        box('t%d' % i, (ll, 1.6, 1.6), (-3 - (9 if i > 2 else 0) + i*1.2, 1.2 + i*0.2, z), 'casco' if i % 2 else 'madeira', g, bevel=0.3)
+    for i in range(5):
+        z = 0.8 + i*1.8; seg('proa%d' % i, (16, 1.4, z), (23 - i*0.6, 4.5, z + 1.2), 1.0, 0.5, 'casco' if i % 2 else 'madeira', g, n=6)
+    box('fundo', (36, 9, 1.0), (-3, 6, 0.6), 'madeira_esc', b, bevel=0.2)
+    for j, x in enumerate((-17, -11, -5, 1, 7, 12)):
+        h = (16, 19, 14, 17, 12, 9)[j]
+        for k, yy in ((0, 1.4), (1, 10.5)):
+            c = emp('cost%d_%d' % (j, k), (0, 0, 0), b)
+            seg('a', (x, yy, 0.6), (x + 0.4, (yy + 6)/2 + (-1.5 if k == 0 else 1.5), h*0.6), 0.75, 0.6, 'madeira_esc' if k else 'madeira', c, n=5)
+            seg('b', (x + 0.4, (yy + 6)/2 + (-1.5 if k == 0 else 1.5), h*0.6), (x + 1.2, 6, h), 0.6, 0.4, 'madeira_esc' if k else 'madeira', c, n=5)
+    m = emp('mastro', (0, 0, 0), b)
+    seg('mastro', (-3, 6, 1), (0, 5, 24), 1.0, 0.7, 'madeira_esc', m, n=6)
+    seg('ponta', (0, 5, 24), (6, 4, 21.5), 0.65, 0.45, 'madeira_esc', m, n=5)
+    seg('verga', (-5, 4.6, 19), (5, 4.2, 17), 0.4, 0.35, 'madeira_esc', m, n=4)
+    bm = emp('vela', (0, 0, 0), b); box('vela', (7.6, 0.6, 7.0), (2.4, 3.6, 13.6), 'vela', bm, bevel=0.15, rot=(0, 0.2, 0))
+    box('rasgo', (2.4, 0.7, 2.6), (4.4, 3.4, 11.2), 'void', bm, bevel=0.3)
+    for i, (x, y, r) in enumerate(((-22, -1, 0.5), (19, 11, -0.9), (-8, -2.5, 0.2))): box('tabua%d' % i, (6, 1.8, 0.7), (x, y, 0.6), 'madeira_cl', b, bevel=0.1, rot=(0, 0, r))
+    sph('alga', 1, (-14, 0.2, 1.2), 'folha', b, s=(2.4, 0.8, 1.0))
+    cone('bau', 0, 0, 0, (0, 0, 0), 'void', b) if False else None
+
+def ancora():
+    b = emp('ancora', (0, 0, 0), root)
+    seg('haste', (0, 2, 1.6), (0, 2, 13), 0.8, 0.8, 'ferro_esc', b, n=6)
+    seg('cepo', (-3.4, 2, 12), (3.4, 2, 12), 0.6, 0.6, 'madeira_esc', b, n=4)
+    cone('argola', 1.5, 1.5, 0.6, (0, 2, 14.4), 'ferro_esc', b, rot=(math.pi/2, 0, 0), seg=10)
+    for k in (-1, 1):
+        seg('braco%d' % k, (0, 2, 1.8), (k*5, 2, 5.4), 0.7, 0.6, 'ferro_esc', b, n=6)
+        cone('unha%d' % k, 1.3, 0.1, 2.2, (k*5.4, 2, 6.6), 'ferro_esc', b, seg=4)
+    seg('corda', (0, 1.2, 14.4), (-5, 0, 0.6), 0.35, 0.35, 'corda', b, n=3)
+    sph('rolo', 1, (-5, 0.5, 0.8), 'corda', b, s=(2.4, 2.4, 0.9))
+
+def caixotes():
+    b = emp('caixotes', (0, 0, 0), root)
+    for i, (x, y, z, s) in enumerate(((-2.8, 2, 0, 7), (3.6, 3, 0, 6), (-0.6, 3, 7, 6.2))):
+        c = emp('cx%d' % i, (x, y, z), b)
+        tabuas('cx', s, s, s, (0, 0, s/2), 'madeira' if i % 2 else 'madeira_cl', c, 3, eixo='z')
+        for k in (-1, 1): box('ripa%d' % k, (0.8, 0.5, s), (k*(s/2 - 0.4), -s/2 - 0.1, s/2), 'madeira_esc', c, bevel=0)
+        seg('x', (-s/2 + 0.6, -s/2 - 0.2, 0.6), (s/2 - 0.6, -s/2 - 0.2, s - 0.6), 0.3, 0.3, 'madeira_esc', c, n=4)
+    seg('corda', (-6, 0, 0.6), (-4, -0.5, 6), 0.3, 0.3, 'corda', b, n=3)
+
+def redes():
+    """varal de redes de pesca: dois postes, a rede em losangos com boias vermelhas"""
+    b = emp('redes', (0, 0, 0), root)
+    for k in (-1, 1): seg('poste%d' % k, (k*13, 2, 0), (k*13, 2, 17), 0.9, 0.8, 'madeira_esc', b, n=6)
+    seg('trave', (-14, 2, 16.4), (14, 2, 16.4), 0.6, 0.6, 'madeira_esc', b, n=4)
+    r = emp('rede', (0, 0, 0), b)
+    for i in range(-11, 12, 2):
+        seg('ra%d' % i, (i - 1.5, 1.8, 15.6), (i + 1.5, 1.8, 3.0), 0.16, 0.16, 'rede', r, n=3)
+        seg('rb%d' % i, (i + 1.5, 1.8, 15.6), (i - 1.5, 1.8, 3.0), 0.16, 0.16, 'rede', r, n=3)
+    seg('baixo', (-12, 1.8, 3.0), (12, 1.8, 3.0), 0.3, 0.3, 'corda', r, n=3)
+    for j, (x, z) in enumerate(((-8, 12), (-2, 7), (5, 11), (9, 5))): sph('boia%d' % j, 0.9, (x, 1.2, z), 'vermelho', b)
+    sph('cesto', 1, (8, -2, 1.4), 'madeira_cl', b, s=(3, 2.4, 1.6))
+
+def bancaPeixe():
+    """banca de peixe: balcão de tábuas com gelo e peixes, toldo de listras azuis e brancas"""
+    b = emp('banca', (0, 0, 0), root)
+    tabuas('balcao', 26, 9, 7, (0, 5, 3.5), 'madeira', b, 6)
+    box('gelo', (24, 7, 1.0), (0, 5, 7.4), 'gelo', b, bevel=0.2)
+    for i, x in enumerate(range(-10, 11, 4)):
+        p = emp('peixe%d' % i, (x, 4 + (i % 2), 8.2), b)
+        sph('corpo', 1, (0, 0, 0), 'peixe', p, s=(1.6, 0.9, 0.6)); cone('rabo', 0.8, 0.1, 1.2, (1.9, 0, 0), 'peixe', p, rot=(0, math.pi/2, 0), seg=4)
+    for k in (-1, 1): seg('poste%d' % k, (k*12, 0, 0), (k*12, 0, 19), 0.5, 0.5, 'madeira_esc', b, n=4)
+    for k in (-1, 1): seg('posteb%d' % k, (k*12, 9, 0), (k*12, 9, 21), 0.5, 0.5, 'madeira_esc', b, n=4)
+    t = emp('toldo', (0, 4.5, 19.6), b)
+    for i in range(8):
+        box('lista%d' % i, (28/8, 12, 0.6), (-14 + 28/16 + i*28/8, 0, 0), 'listra' if i % 2 else 'branco', t, bevel=0.05, rot=(-0.28, 0, 0))
+    for i in range(8): cone('franja%d' % i, 1.6, 0.1, 1.4, (-14 + 28/16 + i*28/8, -5.9, -1.5), 'listra' if i % 2 else 'branco', t, rot=(math.pi, 0, 0), seg=3)
+
 def banca(cor):
     b = emp('banca', (0, 0, 0), root)
     box('balcao', (26, 9, 7), (0, 5, 3.5), 'madeira', b, bevel=0.2)
@@ -1170,6 +1359,19 @@ elif WHO == 'guilda4': FRAME, MARGIN = (70, 120), 2; guildaDeserto()
 elif WHO == 'torreA': FRAME = (26, 52); torre(True)
 elif WHO == 'muroHA': FRAME = (16, 22); muro(arc=True)
 elif WHO in ('arcCasa1', 'arcCasa2', 'ferrariaA'): FRAME = (34, 50); arcCasa(('madeira', 'bigorna') if WHO == 'ferrariaA' else None, v={'arcCasa1': 0, 'arcCasa2': 1, 'ferrariaA': 2}[WHO])
+elif WHO in ('portoCasa1', 'portoCasa2', 'portoCasa3', 'ferrariaP'):
+    FRAME = (34, 42); casaPorto({'portoCasa1': 'telha_az', 'portoCasa2': 'telha_mar', 'portoCasa3': 'telha_noite', 'ferrariaP': 'telha_az'}[WHO],
+                                {'portoCasa1': 'listra', 'portoCasa2': 'vermelho', 'portoCasa3': 'telha_pinho', 'ferrariaP': 'casco'}[WHO],
+                                ('madeira', 'bigorna') if WHO == 'ferrariaP' else None)
+elif WHO == 'guilda5': FRAME, MARGIN = (70, 114), 2; guilda(3)
+elif WHO == 'farol': FRAME = (30, 80); farol()
+elif WHO == 'navio': FRAME = (76, 62); navio()
+elif WHO == 'barco': FRAME = (34, 18); barco()
+elif WHO == 'naufragio': FRAME = (60, 40); naufragio()
+elif WHO == 'ancora': FRAME = (16, 20); ancora()
+elif WHO == 'caixotes': FRAME = (18, 20); caixotes()
+elif WHO == 'redes': FRAME = (34, 24); redes()
+elif WHO == 'bancaPeixe': FRAME = (34, 30); bancaPeixe()
 elif WHO == 'paredeRuna': FRAME = (34, 38); paredeRuna()
 elif WHO.startswith('arcoH_'):
     _, sty, n = WHO.split('_'); n = int(n); FRAME = (n*16 + 8, 46)
