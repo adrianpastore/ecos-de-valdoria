@@ -136,7 +136,7 @@ function itemAction(a,it){const i=P.inv.indexOf(it);
  else{P.inv.splice(i,1);sel=null;}
  recalc();renderBag();save();}
 function toggle(el,on){const show=on??el.classList.contains('hidden');el.classList.toggle('hidden',!show);if(el===bagEl&&show)renderBag();}
-function openShop(){const m=cidP().merc;shopEl.querySelector('h2').textContent=m[0];shopEl.querySelector('.flav').textContent=`"${m[2]}"`;toggle(shopEl,true);} // quem atende é o mercador da cidade (24)
+function openShop(){const m=cidP().merc;shopEl.querySelector('h2').textContent=m[0];shopEl.querySelector('.flav').textContent=`"${m[2]}"`;renderShopSv();toggle(shopEl,true);} // quem atende é o mercador da cidade (24)
 function closeAll(){[bagEl,shopEl,helpEl,$('tree'),$('mentor'),$('board'),$('smith'),$('taverna'),$('pedido'),$('diario'),$('mundo'),$('copia'),$('attr')].forEach(e=>e.classList.add('hidden'));}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
 document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const[t,n]=b.dataset.buy.split(','),cost=n==='5'?90:20;if(!canCarry(+n*WPOT)){heavyMsg();return;}if(P.gold<cost){log('Ouro insuficiente.','#ff6b6b');return;}P.gold-=cost;P.pots[t]+=+n;log(`Comprou ${n} poção(ões) de ${t==='hp'?'vida':'mana'}.`,'#ffd24a');updateHotbar();save();});

@@ -589,6 +589,33 @@ def K_ecoF(b):
     for s_ in (-1, 1): sph('olho%d' % s_, 0.7, (s_*1.6, -0.8, 8.4), '#d8b8ff', G('olhos', b))
     for i in range(3): box('dobra%d' % i, (0.4, 0.3, 6.0), (-2.6 + i*2.6, -0.5, 4.8), '#3a2060', v, bevel=0, rot=(0, (i - 1)*0.12, 0))
 
+# pedidos de quem presta serviço em Valdor (js/40, 08/12/2026)
+def M_favo(b):
+    f = G('favo', b)
+    for i, (x, z) in enumerate(((-2.6, 3.0), (0, 3.0), (2.6, 3.0), (-1.3, 5.3), (1.3, 5.3), (-2.6, 7.6), (0, 7.6), (2.6, 7.6), (1.3, 9.9), (-1.3, 9.9))):
+        cone('cel%d' % i, 1.55, 1.55, 2.4, (x, 0, z), CM('favo'), f, rot=(math.pi/2, 0, math.pi/6), seg=6)
+        cone('oco%d' % i, 0.9, 0.9, 0.6, (x, -1.2, z), '#b86a10', G('ocos', b), rot=(math.pi/2, 0, math.pi/6), seg=6)
+    for i, (x, z) in enumerate(((-0.6, 1.2), (0.8, 0.6))): sph('pingo%d' % i, 0.7, (x, -1.0, z), '#ffd860', G('mel', b), s=(1, 1, 1.4))
+def M_caixote(b):
+    c = G('caixote', b); box('caixa', (10.0, 7.0, 7.4), (0, 0, 3.8), CM('caixote'), c, bevel=0.3)
+    t = G('tabuas', b)
+    for z in (0.9, 6.7): box('rip%d' % int(z), (10.4, 7.4, 0.9), (0, 0, z), '#6a4222', t, bevel=0.1)
+    for x in (-4.6, 4.6): box('pe%d' % int(x), (0.9, 7.4, 7.4), (x, 0, 3.8), '#6a4222', t, bevel=0.1)
+    box('diag', (0.8, 0.4, 8.6), (0, -3.7, 3.8), '#6a4222', t, bevel=0, rot=(0, math.radians(48), 0))
+    box('marca', (2.6, 0.4, 2.0), (2.2, -3.75, 5.0), '#e8d090', G('marca', b), bevel=0)
+def M_diarioH(b):
+    l = G('livro', b); box('capa', (8.6, 2.6, 11.0), (0, 0, 5.8), CM('diarioH'), l, bevel=0.4, rot=(0, math.radians(-6), 0))
+    box('folhas', (7.6, 2.0, 10.0), (0.7, 0.4, 5.8), '#f0e8d0', G('folhas', b), bevel=0.1, rot=(0, math.radians(-6), 0))
+    box('lombada', (1.2, 2.8, 11.2), (-4.2, 0, 5.4), '#243a6a', G('lomb', b), bevel=0.3, rot=(0, math.radians(-6), 0))
+    estrela('estrela', (0.5, -1.45, 6.4), 2.2, G('est', b), mat='#e8c048')
+    seg('fita', (2.0, -1.0, 0.6), (2.6, -1.2, -1.6), 0.35, 0.3, '#c8323a', G('fita', b), n=4)
+def K_hidromel(b):
+    g = G('garrafa', b); cone('garrafa', 3.4, 3.6, 6.4, (0, 0, 3.4), CK('hidromel'), g, seg=14); sph('ombro', 1, (0, 0, 6.6), CK('hidromel'), g, s=(3.4, 3.4, 1.8))
+    cone('garg', 1.3, 1.2, 2.2, (0, 0, 9.0), CK('hidromel'), g, seg=10); cone('rolha', 1.0, 1.25, 1.4, (0, 0, 10.6), 'madeira', G('rolha', b), seg=8)
+    seg('cordao', (-1.4, -1.0, 9.0), (1.6, -1.4, 7.4), 0.3, 0.3, 'corda', G('cord', b), n=4)
+    box('rotulo', (4.8, 0.4, 3.0), (0, -3.4, 3.6), '#f4ecd8', G('rot', b), bevel=0.2); box('abelha', (1.4, 0.4, 1.0), (0, -3.65, 3.7), '#3a2a1a', G('ab', b), bevel=0)
+    brilho(b, -1.9, 6.2, 0.6, -3.3)
+
 ITENS = {}
 for _k in list(globals()):
     if _k.startswith('M_'): ITENS['mat_' + _k[2:]] = globals()[_k]
