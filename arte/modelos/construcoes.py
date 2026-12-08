@@ -1248,6 +1248,38 @@ def carrinho():
     for x in (-4.6, 4.6):
         for y in (0.4, 5.6): cone('roda%d_%d' % (x, y), 1.8, 1.8, 1.0, (x, y, 1.8), 'madeira_esc', b, rot=(0, math.pi/2, 0), seg=12)
 
+def grutaMar():
+    """a boca da Gruta do Silente: rochedo escuro com alga e cracas, o arco negro por onde a maré entra e uma luz verde lá no fundo"""
+    b = emp('gruta', (0, 0, 0), root)
+    for i, (x, y, z, s) in enumerate(((0, 14, 0, (24, 12, 18)), (-14, 12, 0, (12, 10, 12)), (15, 12, 0, (11, 10, 11)), (0, 18, 10, (16, 9, 12)))):
+        pd = emp('pedra%d' % i, (0, 0, 0), b)
+        rugo(sph('p%d' % i, 1, (x, y, z), '#4e5e64' if i % 2 else '#6a7a80', pd, s=s), 0.9, 0.35, seed=i + 3)
+        sph('alga%d' % i, 1, (x, y - 1, z + s[2]*0.75), '#3a7a5a', pd, s=(s[0]*0.6, s[1]*0.6, s[2]*0.25))
+    bo = emp('boca', (0, 0, 0), b)
+    sph('escuro', 1, (0, 2.0, 6.0), 'void', bo, s=(7.0, 1.6, 8.0), cut=lambda c: c.z < -0.75)
+    sph('luz', 1.0, (0, 1.4, 2.6), '#3aff9a', bo, s=(1.2, 0.4, 1.0))
+    for i, (x, z) in enumerate(((-9, 4), (9, 7), (-8, 12), (8, 13), (-10, 9))): sph('craca%d' % i, 1.0, (x, -1.0, z), '#d8d0c0', bo, s=(1, 0.6, 1))
+    sph('poca', 1, (0, -5, 0.1), 'agua', b, s=(6, 2.6, 0.25))
+
+def coralRamo():
+    """coral rosado sobre uma pedra, com conchas"""
+    b = emp('coral', (0, 0, 0), root)
+    rugo(sph('base', 1, (0, 3, 1.2), '#4a5a60', b, s=(6, 4, 2.2)), 0.3, 0.6, seed=4)
+    for i, (x, y, h, r) in enumerate(((-3, 3, 8, -0.3), (0, 3.4, 11, 0.05), (3, 2.8, 7, 0.35), (4.6, 3.6, 5, 0.6))):
+        g = emp('r%d' % i, (x, y, 2.2), b, rot=(0, r, 0)); seg('ramo%d' % i, (0, 0, 0), (0, 0, h), 0.8, 0.45, '#e86a7a', g, n=6)
+        sph('pt%d' % i, 0.7, (0, 0, h), '#ffb0b0', g); seg('gal%d' % i, (0, 0, h*0.45), (1.6, 0, h*0.75), 0.45, 0.3, '#ff8a8a', g, n=5)
+    sph('concha1', 1.0, (-4.4, 0.6, 0.6), '#f0e8d0', b, s=(1.2, 1, 0.6)); sph('concha2', 0.9, (4.6, 0.4, 0.5), '#e8c048', b, s=(1.2, 1, 0.6))
+
+def destrocos():
+    """destroços de navio: tábuas quebradas do casco, uma costela de madeira, um barril e corda"""
+    b = emp('destrocos', (0, 0, 0), root)
+    for i, (x, y, r) in enumerate(((-3, 2.6, 0.1), (-2, 5.0, -0.15), (-4, 7.4, 0.2))):
+        box('tabua%d' % i, (12, 2.2, 0.9), (x, y, 0.5), 'madeira' if i % 2 else 'madeira_esc', emp('t%d' % i, (0, 0, 0), b), bevel=0.15, rot=(0, 0, r))
+    for k, x in enumerate((-6, -1)): seg('costela%d' % k, (x, 6.5, 0.5), (x + 1.2, 6.0, 8.0), 0.8, 0.6, 'madeira_esc', b, n=6)
+    br = emp('barril', (0, 0, 0), b); cone('barril', 2.6, 2.6, 6, (6, 4, 3.0), 'madeira', br, seg=12)
+    for z in (1.2, 4.8): cone('aro%d' % z, 2.75, 2.75, 0.6, (6, 4, z), 'ferro_esc', br, seg=12)
+    seg('corda', (-8, 1.0, 0.4), (2, 0.6, 0.4), 0.35, 0.35, 'corda', b, n=4)
+
 def braseiro():
     b = emp('braseiro', (0, 0, 0), root)
     for a in range(3):
@@ -1650,6 +1682,9 @@ elif WHO == 'grandeForja': FRAME, MARGIN = (100, 88), 2; grandeForja()
 elif WHO == 'minaSelada': FRAME = (50, 44); minaSelada()
 elif WHO == 'minaAberta': FRAME = (50, 44); minaAberta()
 elif WHO == 'escora': FRAME = (18, 28); escora()
+elif WHO == 'grutaMar': FRAME = (50, 44); grutaMar()
+elif WHO == 'coral': FRAME = (18, 18); coralRamo()
+elif WHO == 'destrocos': FRAME = (22, 18); destrocos()
 elif WHO == 'carrinho': FRAME = (20, 16); carrinho()
 elif WHO == 'braseiro': FRAME = (16, 22); braseiro()
 elif WHO == 'bigornaG': FRAME = (24, 20); bigorna()

@@ -655,6 +655,34 @@ def K_sentinelaF(b):
     m = G('mola', b); P = [(math.cos(t*0.9)*3.2, 1.6 + t*0.55) for t in range(18)]
     for i in range(len(P) - 1): seg('m%d' % i, (P[i][0], -math.sin(i*0.9)*1.2, P[i][1]), (P[i + 1][0], -math.sin((i + 1)*0.9)*1.2, P[i + 1][1]), 0.5, 0.5, CK('sentinelaF'), m, n=6)
 
+# a Gruta do Silente, no Porto (js/42, 08/12/2026)
+def M_enguia(b):
+    e = G('pele', b); P = espiral(0, 5.6, 4.6, 1.4, -160, 160, 12)
+    for i in range(len(P) - 1): seg('p%d' % i, P[i], P[i + 1], 1.4 - i*0.08, 1.3 - i*0.08, CM('enguia'), e, n=8)
+    for i in range(3): sph('fa%d' % i, 0.5, (P[i*3 + 1][0], -1.4, P[i*3 + 1][1]), '#7ae8ff', G('faiscas', b))
+def M_marujoF(b):
+    a = G('brinco', b); cone('aro', 3.4, 3.4, 0.8, (0, 0, 6.0), CM('marujoF'), a, rot=(math.pi/2, 0, 0), seg=16)
+    cone('furo', 2.4, 2.4, 1.0, (0, 0, 6.0), 'void', G('furo', b), rot=(math.pi/2, 0, 0), seg=16); brilho(b, -2.2, 8.0, 0.6, -1.0)
+def M_coralV(b):
+    g = G('coral', b)
+    for i, (x, h, r) in enumerate(((-2.4, 9, -0.3), (0.4, 11, 0.1), (2.8, 8, 0.4))):
+        seg('r%d' % i, (x*0.4, 0, 1.0), (x, 0, h), 0.9, 0.5, CM('coralV'), g, n=6); sph('pt%d' % i, 0.7, (x, 0, h), '#ffb0b0', g)
+def M_eremita(b):
+    c = G('concha', b)
+    for i in range(6): a = i*1.1; r = 3.4 - i*0.45; sph('v%d' % i, r, (math.cos(a)*1.2, 0, 4.0 + i*1.1 + math.sin(a)*0.8), CM('eremita') if i % 2 else '#a8986a', c)
+def M_morvane(b):
+    l = G('lant', b); box('corpo', (5.2, 4.0, 6.4), (0, 0, 4.6), '#3a3e48', l, bevel=0.4)
+    sph('luz', 1.6, (0, -1.8, 4.6), CM('morvane'), G('luzG', b), s=(1, 0.5, 1.3))
+    cone('teto', 3.4, 0.6, 2.2, (0, 0, 8.8), '#3a3e48', l, seg=8); seg('alca', (-1.6, 0, 10), (1.6, 0, 10), 0.35, 0.35, '#8ab0b0', l, n=4)
+def K_enguia(b): frasco(b, CK('enguia'), alto=True, larg=1.0)
+def K_marujoF(b): frasco(b, CK('marujoF'), larg=1.2, vidro='#c89a5a')
+def K_coralV(b):
+    g = G('coral', b)
+    for i, (x, h) in enumerate(((-2.2, 8), (0.6, 10), (2.6, 7))): seg('r%d' % i, (x*0.4, 0, 1.0), (x, 0, h), 0.9, 0.5, CK('coralV'), g, n=6); sph('pt%d' % i, 0.7, (x, 0, h), '#ffb0b0', g)
+def K_eremita(b):
+    c = G('concha', b); sph('c', 1, (0, 0, 5.0), CK('eremita'), c, s=(5.0, 2.4, 4.6), cut=lambda v: v.y > 0.3)
+    for i in range(4): box('raia%d' % i, (0.4, 0.4, 7.0), (-2.4 + i*1.6, -2.3, 5.0), '#a8986a', G('raias', b), bevel=0, rot=(0, (i - 1.5)*0.2, 0))
+
 ITENS = {}
 for _k in list(globals()):
     if _k.startswith('M_'): ITENS['mat_' + _k[2:]] = globals()[_k]

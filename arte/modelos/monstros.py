@@ -23,6 +23,11 @@ REMAP = {'sentinelaR': {'pedra': 'pedra_az', 'musgo': 'pedra_az'},
          'escoria': {'geleia': '#c84a1a', 'geleia_br': '#ffd060', 'olho': '#2a1410'},
          'sentinelaF': {'pedra': '#6a6e7a', 'musgo': '#5a3a22', 'runa_c': '#ff9a3a'},
          'korvath': {'pedra': '#7a6a5e', 'musgo': '#5a5e6a', 'runa_c': '#ff8a2a'},
+         'enguia': {'jiboia': '#2a8ab0', 'amarelo': '#7ae8ff', 'esq_claro': '#a8d8e8'},
+         'eremita': {'carang': '#d85a3a', 'esq_claro': '#e8b090'},
+         'coralV': {'pedra': '#e86a7a', 'musgo': '#ff9a9a', 'runa_c': '#3a1a2a'},
+         'marujoF': {'veu': '#5a9a98', 'turbante': '#3a6a6a', 'pele_pg': '#a8e0d8', 'vermelho': '#2a4a4a', 'olho_am': '#ffffff', 'mascara': '#2a3a3a', 'couro': '#3a5a58', 'musgo': '#4a8a6a', 'ouro': '#8ac8c0', 'aco': '#8ab0b0', 'osso': '#c8e8e0'},
+         'morvane': {'veu': '#1e2e48', 'turbante': '#2a2a34', 'pele_pg': '#a8e0d8', 'vermelho': '#8a2a2a', 'olho_am': '#7affe8', 'mascara': '#1a1a24', 'musgo': '#3a7a6a', 'ouro': '#e8c048', 'couro': '#3a2a22'},
          'corsario': {'veu': 'capa', 'turbante': 'roupa', 'pele_pg': 'pele_af', 'vermelho': 'couro_esc', 'olho_am': 'olho_verm'}}.get(WHO, {})
 def mid(n):
     n = REMAP.get(n, n)
@@ -326,7 +331,7 @@ elif WHO == 'orc':        # Orc Saqueador: verde, presas e machado
     box('nuca', (0.8, 1.0, 1.4), (0, -0.6, 5.8), 'ferro_esc', ax_, bevel=0.1)
     andar(legs, 0.4, body, 0.35)
 
-elif WHO in ('golem', 'sentinelaR', 'sentinelaF', 'korvath'):      # Golem de Pedra: blocos e runas acesas
+elif WHO in ('golem', 'sentinelaR', 'sentinelaF', 'korvath', 'coralV'):      # Golem de Pedra: blocos e runas acesas
     ELEV, FRAME, MARGIN = 22, (30, 30), 2.4
     body = emp('corpo', (0, 0, 0), root); legs = []
     for k in (-1, 1):
@@ -358,6 +363,10 @@ elif WHO in ('golem', 'sentinelaR', 'sentinelaF', 'korvath'):      # Golem de Pe
         box('coronha', (1.0, 4.4, 0.9), (0, -1.6, 0), 'madeira', bs, bevel=0.2)
         seg('arco_b', (-2.6, -3.4, 0.2), (2.6, -3.4, 0.2), 0.35, 0.35, 'aco', bs, n=6)
         for k in (-1, 1): seg('chamine%d' % k, (k*2.4, 1.6, 7.0), (k*2.4, 2.0, 9.6), 0.7, 0.6, 'aco', tr, n=8)
+    if WHO == 'coralV':       # Golem de Coral: galhos de coral saindo das costas e dos ombros
+        for i, (x, y, z, h, r) in enumerate(((-2.4, 1.6, 7.0, 4.0, -0.3), (0.6, 2.0, 7.4, 5.0, 0.1), (2.8, 1.4, 6.8, 3.4, 0.4), (-1.0, 2.4, 6.6, 3.0, -0.6))):
+            g = emp('coral%d' % i, (x, y, z), tr, rot=(0.2, r, 0)); seg('ramo%d' % i, (0, 0, 0), (0, 0, h), 0.6, 0.35, 'musgo', g, n=6)
+            sph('ponta%d' % i, 0.6, (0, 0, h), 'musgo', g); seg('galho%d' % i, (0, 0, h*0.5), (0.9, 0, h*0.8), 0.35, 0.25, 'musgo', g, n=5)
     if WHO == 'korvath':      # Korvath, o Colosso de Escória: golem de escória com rachaduras de brasa, martelo e o lingote de Vorhan no peito
         ELEV, FRAME, MARGIN = 22, (66, 72), 9
         root.scale = (2.2, 2.2, 2.2)
@@ -501,8 +510,9 @@ elif WHO in ('guaxinim', 'raposa', 'ratazana'):   # quadrúpedes pequenos
     andar(legs, 0.65, body, 0.6)
     ANIM.append(lambda t: [rest(tp, dy=0 if t is None else 0.18*math.sin(t*2 + i)) for tp, i in caudas])
 
-elif WHO == 'jiboia':     # Jiboia: cobra verde de manchas amarelas
+elif WHO in ('jiboia', 'enguia'):     # Jiboia (e a Enguia Faiscante): cobra verde de manchas amarelas
     ELEV, FRAME, MARGIN = 32, (28, 26), 5
+    if WHO == 'enguia': FRAME = (FRAME[0] + 6, FRAME[1] + 4)
     body = emp('corpo', (0, -5.5, 0), root); SEGS = []
     for i in range(10):
         r = (1.9, 2.0, 2.0, 1.95, 1.85, 1.7, 1.5, 1.25, 1.0, 0.7)[i]
@@ -636,7 +646,7 @@ elif WHO == 'morcego':    # Morcego da Caverna: asas batendo
         lift(body, 0 if t is None else 1.0*math.sin(tt*2 + 0.8))
     ANIM.append(f)
 
-elif WHO in ('zumbi', 'mineiroA', 'saqueador', 'corsario', 'mumia', 'sentinela', 'sacerdote', 'aprendiz'):   # gente que anda (morta ou viva)
+elif WHO in ('zumbi', 'mineiroA', 'saqueador', 'corsario', 'marujoF', 'morvane', 'mumia', 'sentinela', 'sacerdote', 'aprendiz'):   # gente que anda (morta ou viva)
     ELEV, FRAME, MARGIN = 20, (26, 28), 2.2
     if WHO in ('zumbi', 'mineiroA'):
         body, tr, head, legs, arms = humanoide('zumbi', 'roupa', h_perna=4.0, larg=5.4, alt_tronco=5.0, braco=4.6, cabeca_r=2.6, grosso=1.05)
@@ -658,7 +668,7 @@ elif WHO in ('zumbi', 'mineiroA', 'saqueador', 'corsario', 'mumia', 'sentinela',
         seg('cabo', (0, 0, -1.0), (0, 0, 5.0), 0.35, 0.35, 'madeira', pk)
         seg('ferro', (0, -3.0, 4.8), (0, 3.0, 4.8), 0.5, 0.15, 'aco', pk, n=6)
         andar([(h, ph) for h, ph in legs if 'quadril' in h.name], 0.35, body, 0.3)
-    elif WHO in ('saqueador', 'corsario'):
+    elif WHO in ('saqueador', 'corsario', 'marujoF', 'morvane'):
         body, tr, head, legs, arms = humanoide('veu', 'veu', h_perna=4.4, larg=5.4, alt_tronco=5.2, braco=4.6, cabeca_r=2.5, grosso=1.0)
         for k in (-1, 1):
             seg('calca%d' % k, (0, 0, 0.2), (0, 0, -3.4), 1.3, 1.0, 'turbante', arms['pe%d' % k])
@@ -683,6 +693,16 @@ elif WHO in ('zumbi', 'mineiroA', 'saqueador', 'corsario', 'mumia', 'sentinela',
         pts = [(0, 0.25*i*i*0.1, 0.9 + i*1.2) for i in range(6)]
         for i in range(5): seg('lamina%d' % i, pts[i], pts[i+1], 0.55 - i*0.05, 0.5 - i*0.06, 'aco', sw, n=6)
         box('guarda', (1.8, 0.5, 0.4), (0, 0, 0.6), 'ouro', sw, bevel=0.1)
+        if WHO == 'morvane':   # Capitão Morvane: maior, casaco comprido, lanterna de luz fria e o broche do círculo vazio
+            ELEV, FRAME, MARGIN = 20, (44, 46), 3
+            root.scale = (1.55, 1.55, 1.55)
+            box('casaco', (6.2, 4.2, 6.6), (0, 0.1, 1.4), 'veu', tr, bevel=1.0)
+            for k in (-1, 1): box('aba_c%d' % k, (2.6, 3.8, 4.4), (k*1.8, 0.2, -2.0), 'veu', tr, bevel=0.6)
+            sph('broche', 0.7, (-1.6, -2.25, 4.0), '#8a4ad8', tr, s=(1, 0.4, 1)); sph('vazio_b', 0.4, (-1.6, -2.45, 4.0), 'void', tr, s=(1, 0.4, 1))
+            for k in (-1, 1): box('dragona%d' % k, (2.2, 2.6, 0.6), (0, 0, 0.4), 'ouro', arms[k], bevel=0.2)
+            lt = emp('lanterna', (0, -0.6, -5.4), arms[-1])
+            seg('alca_l', (0, 0, 0.2), (0, 0, -0.8), 0.15, 0.15, 'aco', lt, n=4)
+            box('lant', (1.6, 1.6, 2.2), (0, 0, -2.0), '#2a2a34', lt, bevel=0.2); sph('luz_l', 0.6, (0, -0.85, -2.0), '#7affe8', lt, s=(1, 0.4, 1.2))
         andar(legs, 0.45, body, 0.35)
     elif WHO == 'mumia':
         body, tr, head, legs, arms = humanoide('faixa', 'faixa', h_perna=4.4, larg=5.0, alt_tronco=5.2, braco=4.6, cabeca_r=2.5, grosso=1.1)
@@ -970,8 +990,8 @@ elif WHO in ('escaravelho', 'besouroT', 'besouroP'):   # besouros (o enxame são
         for h, ph in legs: rest(h, dz=0 if t is None else 0.3*math.sin(t*2 + ph))
         for n, b in enumerate(KS): lift(b, 0 if t is None else 0.3*abs(math.sin(t*2 + n)))
     ANIM.append(f)
-elif WHO == 'caranguejo':  # Caranguejo Couraçado
-    ELEV, FRAME, MARGIN = 32, (32, 26), 3
+elif WHO in ('caranguejo', 'eremita'):  # Caranguejo Couraçado (e o Caranguejo-Eremita, que mora numa concha)
+    ELEV, FRAME, MARGIN = (32, (32, 26), 3) if WHO == 'caranguejo' else (32, (34, 34), 4.5)
     body = emp('corpo', (0, 0, 0), root)
     sph('casco', 1, (0, 0.4, 3.0), 'carang', body, s=(4.6, 3.4, 1.9), lumpy=0.2, cut=lambda c: c.z < -0.5)
     sph('barriga', 1, (0, 0.4, 2.4), 'esq_claro', body, s=(3.8, 2.8, 0.8))
@@ -986,6 +1006,10 @@ elif WHO == 'caranguejo':  # Caranguejo Couraçado
         seg('dedo%d' % k, (k*0.8, -4.8, 0.8), (k*0.4, -6.2, 1.0), 0.6, 0.15, 'carang', pc, n=6)
         seg('dedo2%d' % k, (k*2.3, -4.9, 0.8), (k*1.8, -6.0, 1.0), 0.5, 0.12, 'carang', pc, n=6)
         pincas.append((pc, k))
+    if WHO == 'eremita':
+        cc = emp('concha', (0, 1.4, 4.4), body, rot=(math.radians(-20), 0, 0))
+        for i in range(6):
+            a = i*1.1; r = 3.2 - i*0.45; sph('volta%d' % i, r, (math.cos(a)*0.8, math.sin(a)*0.6, i*1.0), '#e8d8a8' if i % 2 else '#c8b078', cc)
     legs = []
     for k in (-1, 1):
         for j in range(3):
