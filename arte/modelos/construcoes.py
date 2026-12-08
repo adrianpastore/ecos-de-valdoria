@@ -1219,6 +1219,76 @@ def braseiro():
         cone('ch%d' % i, 1.6 if i == 0 else 1.1, 0.1, h, (x, y, 11.6 + h/2), 'fogo', fg, seg=8)
     cone('miolo', 1.0, 0.1, 3.4, (0, 2.6, 13.2), 'janela_luz', fg, seg=8)
 
+RUI = ('#9a9282', '#8e8676', '#a49c8c', '#9a9282', '#86806f')
+def pilar(quebrado=False):
+    """coluna antiga das Ruínas: base e capitel em degraus, fuste liso com juntas entre os tambores e uma rachadura; quebrada, só o toco
+    com a ponta lascada e pedaços no chão"""
+    b = emp('pilar', (0, 0, 0), root)
+    box('soco', (11, 9, 1.6), (0, 4, 0.8), '#86806f', b, bevel=0.2); box('base', (9.4, 7.6, 1.4), (0, 4, 2.3), '#b0a898', b, bevel=0.3)
+    H = 6 if quebrado else 13
+    f = emp('fuste', (0, 0, 0), b); cone('fuste', 3.4, 3.2, H, (0, 4, 3.0 + H/2), '#a49c8c', f, seg=14)
+    for k in range(1, int(H/4.4) + 1): cone('junta%d' % k, 3.45, 3.45, 0.35, (0, 4, 3.0 + k*4.4), '#6e6858', b, seg=14)
+    if quebrado:
+        for i, (x, z, r) in enumerate(((-1.6, H + 3.4, 0.3), (1.4, H + 3.0, -0.4))): box('lasca%d' % i, (2.8, 5.0, 2.0), (x, 4, z), '#a49c8c', emp('ls%d' % i, (0, 0, 0), b), bevel=0.4, rot=(0, r, 0))
+        for i, (x, y) in enumerate(((-5.6, 1.2), (5.4, 0.2))): box('caco%d' % i, (2.4, 2.0, 1.4), (x, y, 0.7), '#9a9282', emp('cc%d' % i, (0, 0, 0), b), bevel=0.4, rot=(0, 0, 0.7*i + 0.3))
+    else:
+        box('capitel', (9.4, 7.6, 1.4), (0, 4, H + 3.7), '#b0a898', b, bevel=0.3); box('abaco', (11, 9, 1.6), (0, 4, H + 5.2), '#c0b8a8', b, bevel=0.2)
+        seg('racha', (1.4, 0.6, H + 1), (2.4, 0.9, H - 4), 0.25, 0.2, '#4a4438', b, n=3)
+    sph('musgo', 1, (-3, 1.0, 2.8), 'musgo', b, s=(1.5, 0.7, 0.7))
+
+def arvoreSeca():
+    """árvore seca do Pântano: tronco torto e rachado, galhos pelados que se abrem para cima, raízes à mostra"""
+    b = emp('seca', (0, 0, 0), root); tr = emp('tronco', (0, 0, 0), b)
+    seg('t0', (0, 3, 0), (0.6, 3, 8), 1.4, 1.0, '#4e3a2c', tr, n=8); seg('t1', (0.6, 3, 8), (-0.4, 3, 13), 1.0, 0.7, '#4e3a2c', tr, n=8)
+    for i, a in enumerate((20, 140, 260)):
+        t = math.radians(a); seg('raiz%d' % i, (0, 3, 1.0), (math.cos(t)*3.4, 3 + math.sin(t)*2.4, 0.1), 0.8, 0.3, '#43352a', b, n=5)
+    for i, (p0, p1, r) in enumerate((((0.4, 3, 7), (5.4, 2.6, 12.5), 0.6), ((0, 3, 9.5), (-5.2, 2.8, 15), 0.55), ((-0.4, 3, 13), (1.6, 2.8, 18.5), 0.5),
+                                     ((-0.4, 3, 12.5), (-3, 3.4, 17.4), 0.4), ((3.6, 2.7, 11), (6.4, 2.6, 14.6), 0.35), ((-3.4, 2.9, 13.4), (-6.8, 3, 13.8), 0.3))):
+        seg('galho%d' % i, p0, p1, r, r*0.45, '#5e4a36', emp('g%d' % i, (0, 0, 0), b), n=5)
+    box('oco', (1.2, 0.6, 2.0), (0.3, 1.6, 5.4), 'void', tr, bevel=0.3)
+
+def estalagmite():
+    b = emp('estal', (0, 0, 0), root)
+    for i, (x, y, r, h) in enumerate(((0, 4, 4.2, 12), (-4.2, 3.2, 2.2, 6), (4.0, 2.8, 2.0, 5), (2.2, 5.6, 1.8, 7.5))):
+        g = emp('e%d' % i, (0, 0, 0), b); cone('c%d' % i, r, 0.25, h, (x, y, h/2), '#64564a', g, seg=9)
+        for k in range(1, int(h/2.6)): cone('anel%d_%d' % (i, k), r*(1 - k*2.6/h) + 0.2, r*(1 - k*2.6/h) + 0.1, 0.5, (x, y, k*2.6), '#8a7a6a', g, seg=9)
+    sph('poca', 1, (-1.6, 0.4, 0.1), 'agua', b, s=(2.2, 1.0, 0.25))
+
+def urna():
+    """urna da tumba: barro cozido com faixa dourada e hieróglifos, tampa com pegador e a sombra do pó em volta"""
+    b = emp('urna', (0, 0, 0), root)
+    corpo = emp('corpo', (0, 0, 0), b)
+    sph('bojo', 1, (0, 3, 5.0), '#b8642a', corpo, s=(4.2, 3.6, 4.4)); cone('pe', 2.4, 3.0, 1.2, (0, 3, 0.6), '#b8642a', corpo, seg=12)
+    cone('colo', 2.4, 2.0, 2.0, (0, 3, 9.6), '#b8642a', corpo, seg=12)
+    cone('faixa', 4.25, 4.25, 1.4, (0, 3, 5.6), 'ouro', b, seg=16)
+    for i, x in enumerate((-2.2, 0, 2.2)): box('hier%d' % i, (0.8, 0.5, 1.2), (x, -0.7, 3.2), '#5a3a20', b, bevel=0.1)
+    tp = emp('tampa', (0, 0, 0), b); cone('tampa', 2.7, 2.2, 1.2, (0, 3, 11.2), 'ouro', tp, seg=12); sph('pega', 0.9, (0, 3, 12.4), 'ouro', tp)
+
+def colunaRuna():
+    """coluna do Arquivo Selado: pedra azul-noite com base e capitel em degraus, juntas entre os blocos, a runa acesa numa lousa e uma fissura"""
+    b = emp('coluna', (0, 0, 0), root)
+    box('soco', (14, 10, 2.4), (0, 4, 1.2), '#3a4458', b, bevel=0.25); box('base', (12, 8.6, 1.4), (0, 4, 3.1), '#5a6888', b, bevel=0.25)
+    f = emp('fuste', (0, 0, 0), b); box('fuste', (10, 7, 31), (0, 4, 19.3), '#4a5670', f, bevel=0.2)
+    for k in (1, 2, 4, 5): box('junta%d' % k, (10.2, 7.2, 0.4), (0, 4, 3.8 + k*5.2), '#2e3648', b, bevel=0)
+    box('capitel', (12, 8.6, 1.4), (0, 4, 35.5), '#5a6888', b, bevel=0.25); box('abaco', (14, 10, 2.2), (0, 4, 37.3), '#3a4458', b, bevel=0.25)
+    box('lousa', (5.6, 1.0, 9.0), (0, 0.2, 19.5), '#2a3246', b, bevel=0.2)
+    glifo('runa', 0, -0.4, 19.5, 4.2, 1, b)
+    seg('fissura', (3.4, 0.4, 32), (2.2, 0.4, 27), 0.25, 0.2, '#1e2434', b, n=3)
+
+def livros():
+    """pilha de livros do Arquivo: capas de cores diferentes, um aberto em cima e uma vela acesa ao lado"""
+    b = emp('livros', (0, 0, 0), root)
+    for i, (w, d, h, c, r) in enumerate(((13, 8, 2.2, 'vermelho', 0.05), (12, 7.4, 1.8, 'telha_az', -0.08), (11.4, 7, 2.0, 'telha_pinho', 0.1), (10.4, 6.6, 1.6, 'roxo_g', -0.04))):
+        z = 1.1 + sum((2.2, 1.8, 2.0, 1.6)[:i]); g = emp('l%d' % i, (0, 0, 0), b)
+        box('capa%d' % i, (w, d, h), (-1.6 + i*0.3, 4, z), c, g, bevel=0.2, rot=(0, 0, r))
+        box('folhas%d' % i, (w - 0.8, d - 1.2, h - 0.6), (-1.6 + i*0.3, 3.2, z), 'creme', g, bevel=0.05, rot=(0, 0, r))
+        box('lombo%d' % i, (w*0.3, 0.4, 0.5), (-1.6 + i*0.3, 0.6 - d/2 + 4 - 4, z), 'ouro', g, bevel=0.05, rot=(0, 0, r)) if False else None
+    ab = emp('aberto', (0, 0, 0), b)
+    for k in (-1, 1): box('pag%d' % k, (4.6, 6, 0.8), (-1.0 + k*2.5, 4, 9.2 + 0.0), 'creme', ab, bevel=0.15, rot=(0, k*-0.15, 0))
+    for j in range(3): box('linha%d' % j, (3.4, 0.3, 0.3), (-3.6, 2.6 + j*1.3, 9.8), '#7a6a50', ab, bevel=0)
+    v = emp('vela', (6.2, 3, 0), b); cone('pires', 2.0, 2.0, 0.6, (0, 0, 0.3), 'ouro', v, seg=10)
+    seg('cera', (0, 0, 0.6), (0, 0, 7.6), 0.9, 0.9, 'creme', v, n=8); sph('chama', 0.6, (0, 0, 8.6), 'fogo', v, s=(1, 1, 1.7))
+
 def banca(cor):
     b = emp('banca', (0, 0, 0), root)
     box('balcao', (26, 9, 7), (0, 5, 3.5), 'madeira', b, bevel=0.2)
@@ -1489,6 +1559,13 @@ elif WHO in ('muroHG', 'muroVG', 'torreG'):
     REMAP.update(GRANITO)
     if WHO == 'torreG': FRAME = (26, 52); torre(band='brasa')
     else: FRAME = (16, 22) if WHO == 'muroHG' else (16, 32); muro(WHO == 'muroVG')
+elif WHO == 'pillar': FRAME = (16, 24); pilar()
+elif WHO == 'pillar2': FRAME = (16, 18); pilar(True)
+elif WHO == 'dead': FRAME = (18, 24); arvoreSeca()
+elif WHO == 'estalagmite': FRAME = (16, 16); estalagmite()
+elif WHO == 'urna': FRAME = (16, 18); urna()
+elif WHO == 'colunaR': FRAME = (18, 44); colunaRuna()
+elif WHO == 'livros': FRAME = (18, 16); livros()
 elif WHO == 'paredeRuna': FRAME = (34, 38); paredeRuna()
 elif WHO.startswith('arcoH_'):
     _, sty, n = WHO.split('_'); n = int(n); FRAME = (n*16 + 8, 46)
