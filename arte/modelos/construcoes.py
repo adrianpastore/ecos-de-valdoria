@@ -1289,6 +1289,58 @@ def livros():
     v = emp('vela', (6.2, 3, 0), b); cone('pires', 2.0, 2.0, 0.6, (0, 0, 0.3), 'ouro', v, seg=10)
     seg('cera', (0, 0, 0.6), (0, 0, 7.6), 0.9, 0.9, 'creme', v, n=8); sph('chama', 0.6, (0, 0, 8.6), 'fogo', v, s=(1, 1, 1.7))
 
+def bau(t, aberto=False):
+    """baú do chão: corpo de tábuas ou metal com cintas, fechadura na frente; aberto, a tampa em pé atrás e o brilho do tesouro dentro"""
+    C, F, L = {1: ('madeira', 'ferro_esc', 'ouro'), 2: ('#9aa8b8', '#dfe6ee', 'ouro'), 3: ('#d8a828', '#fff0a8', 'creme'), 4: ('#7a3ab8', 'ouro', 'rubi')}[t]
+    b = emp('bau', (0, 0, 0), root); c = emp('corpo', (0, 0, 0), b)
+    if t == 1:
+        for k in range(3): box('tab%d' % k, (14, 9, 2.0), (0, 4.5, 1.0 + k*2.0), 'madeira' if k % 2 else 'madeira_cl', c, bevel=0.2)
+    else: box('corpo', (14, 9, 6), (0, 4.5, 3), C, c, bevel=0.3)
+    if aberto: box('fundo', (12.4, 7.4, 0.6), (0, 4.5, 5.8), 'vazio', b, bevel=0)
+    for x in (-4.5, 4.5): box('cinta%d' % x, (1.6, 9.4, 6.2), (x, 4.5, 3.05), F, b, bevel=0.15)
+    box('aro', (14.4, 9.4, 1.0), (0, 4.5, 0.5), F, b, bevel=0.15)
+    tp = emp('tampa', (0, 9.0, 6.0) if aberto else (0, 0, 0), b, rot=(math.radians(-128), 0, 0) if aberto else (0, 0, 0))
+    o = (0, -4.5, 0) if aberto else (0, 4.5, 6)
+    def L_(n, sz, d, m, bev=0.3):
+        box(n, sz, (o[0] + d[0], o[1] + d[1], o[2] + d[2]), m, tp, bevel=bev)
+    L_('tampa', (14.2, 9.2, 2.2), (0, 0, 1.1), C if t > 1 else 'madeira_cl')
+    seg('arco', (-7.1, o[1], o[2] + 2.2), (7.1, o[1], o[2] + 2.2), 4.4, 4.4, C if t > 1 else 'madeira_cl', tp, n=12) if False else None
+    L_('topo', (13.6, 7.6, 1.4), (0, 0, 2.6), C if t > 1 else 'madeira')
+    for x in (-4.5, 4.5): L_('cintaT%d' % x, (1.6, 9.4, 3.8), (x, 0, 1.8), F, 0.15)
+    if not aberto:
+        box('placa', (3.0, 0.8, 3.2), (0, -0.2, 5.6), L, b, bevel=0.2); box('furo', (0.7, 0.4, 1.2), (0, -0.65, 5.2), 'vazio', b, bevel=0)
+        if t == 4: sph('gema', 0.8, (0, -0.7, 6.4), 'rubi', b)
+    else:
+        box('placa', (3.0, 0.8, 2.0), (0, -0.2, 5.0), L, b, bevel=0.2)
+        if t >= 2:
+            for i, (x, y) in enumerate(((-3, 3), (-0.5, 5), (2.5, 3.5), (4.5, 5.5), (-5, 5.8), (1, 2.6))): cone('moeda%d' % i, 1.2, 1.2, 0.5, (x, y, 6.1 + (i % 2)*0.4), 'ouro', b, seg=10)
+            if t >= 3: sph('joia', 1.0, (1.0, 4.8, 6.9), 'rubi' if t == 4 else 'jade', b)
+
+def saco(r):
+    """saco de loot: lona amarrada com cordão na cor da raridade"""
+    b = emp('saco', (0, 0, 0), root); c = emp('lona', (0, 0, 0), b)
+    sph('bojo', 1, (0, 3, 3.2), '#a0703c', c, s=(4.8, 3.6, 3.4), lumpy=0.25, seed=3)
+    cone('colo', 2.0, 1.0, 2.0, (0, 3, 6.4), '#a0703c', c, seg=10)
+    cone('boca', 1.2, 2.0, 1.4, (0, 3, 8.0), '#8a5e30', c, seg=10)
+    cone('cordao', 1.6, 1.6, 1.5, (0, 3, 7.0), ['#e2e2e2', '#3ddc5a', '#4a9bff', '#c05cff', '#ff9a1f'][r] + '*', b, seg=12)
+    sph('no', 0.9, (1.3, 1.4, 6.6), ['#e2e2e2', '#3ddc5a', '#4a9bff', '#c05cff', '#ff9a1f'][r] + '*', b)
+    for i, (x, y) in enumerate(((-2.4, 0.4), (2.0, 0.0), (0, -0.4))): box('rem%d' % i, (1.0, 0.3, 1.0), (x, y, 2.6 + i*0.6), '#7a5228', b, bevel=0.1)
+
+def moeda():
+    """moeda de ouro em pé, com a borda e o desenho da moeda de duas faces de Fenna"""
+    b = emp('moeda', (0, 0, 0), root)
+    cone('disco', 3.6, 3.6, 1.0, (0, 0, 3.8), 'ouro', b, rot=(math.pi/2, 0, 0), seg=16)
+    cone('miolo', 2.4, 2.4, 0.3, (0, -0.6, 3.8), '#ffe070', b, rot=(math.pi/2, 0, 0), seg=14)
+    box('risco', (0.5, 0.3, 2.6), (0, -0.8, 3.8), '#c8901a', b, bevel=0)
+
+def pocao(cor):
+    """poção: frasco redondo de vidro com o líquido, gargalo, rolha e o brilho no vidro"""
+    b = emp('pocao', (0, 0, 0), root); f = emp('frasco', (0, 0, 0), b)
+    sph('liq', 1, (0, 3, 4.6), cor, f, s=(4.6, 4.2, 4.4))
+    cone('garg', 1.6, 1.4, 3.2, (0, 3, 9.6), '#c8e0f0', b, seg=10); cone('aro', 1.9, 1.9, 0.7, (0, 3, 11.0), '#c8e0f0', b, seg=10)
+    cone('rolha', 1.3, 1.5, 1.8, (0, 3, 12.2), 'madeira', b, seg=8)
+    sph('brilho', 0.9, (-1.8, -1.0, 6.2), 'branco', b, s=(1, 0.6, 1.4))
+
 def banca(cor):
     b = emp('banca', (0, 0, 0), root)
     box('balcao', (26, 9, 7), (0, 5, 3.5), 'madeira', b, bevel=0.2)
@@ -1498,8 +1550,11 @@ def mesaFlechas():
     cone('pote_f', 1.6, 1.4, 2.4, (10, 6.4, 10.6), 'creme', o, seg=10)
     for k in range(3): sph('peninha%d' % k, 0.5, (9.4 + k*0.6, 6.4, 12.2 + k*0.3), 'vermelho', o, s=(0.5, 0.5, 1.5))
 
+# materiais, itens de pedido e consumíveis (etapa 5) ficam no itens.py, que usa as peças daqui
+if WHO.startswith(('mat_', 'con_')): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens.py')).read())
 ELEV, MARGIN = 25, 1.5
-if WHO.startswith('house') or WHO in ('casaElara', 'ferraria'):
+if WHO.startswith(('mat_', 'con_')): FRAME = (18, 18); _it = emp('item', (0, 0, 0), root); _it.scale = (1.22, 1.22, 1.22); ITENS[WHO](_it)
+elif WHO.startswith('house') or WHO in ('casaElara', 'ferraria'):
     FRAME = (34, 42)
     T = {'house0': 'telha_r', 'house1': 'telha_az', 'house2': 'telha_v', 'house3': 'telha_ard', 'house4': 'telha_m', 'house5': 'telha_c',
          'house6': 'telha_c2', 'casaElara': 'telha_v', 'ferraria': 'telha_az'}[WHO]
@@ -1559,6 +1614,11 @@ elif WHO in ('muroHG', 'muroVG', 'torreG'):
     REMAP.update(GRANITO)
     if WHO == 'torreG': FRAME = (26, 52); torre(band='brasa')
     else: FRAME = (16, 22) if WHO == 'muroHG' else (16, 32); muro(WHO == 'muroVG')
+elif WHO.startswith('chesto'): FRAME = (18, 22); bau(int(WHO[-1]), True)
+elif WHO.startswith('chest'): FRAME = (18, 16); bau(int(WHO[-1]))
+elif WHO.startswith('bag'): FRAME = (14, 12); saco(int(WHO[-1]))
+elif WHO == 'coin': FRAME = (10, 10); moeda()
+elif WHO in ('pothp', 'potmp'): FRAME = (14, 16); pocao('#e03040*' if WHO == 'pothp' else '#3070e0*')
 elif WHO == 'pillar': FRAME = (16, 24); pilar()
 elif WHO == 'pillar2': FRAME = (16, 18); pilar(True)
 elif WHO == 'dead': FRAME = (18, 24); arvoreSeca()

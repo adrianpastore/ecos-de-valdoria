@@ -47,7 +47,7 @@ const CONS={
  sacerdote:{n:'Incenso Profano',c:'#8a3ad0',p:{e:'#d070ff'},e:{crit:20,aspd:.1,t:90},s:["...e.....","....e.e..","...e.e...","....e....","cCCCCCCCd",".cCwCCCd.","..dCCCd..","...ddd..."]},
  retorno:{n:'Pergaminho de Retorno',c:'#e8dcc0',p:{e:'#3a6ad0'},e:{home:1},s:["cCCCCCCCCd","dcCCCCCCd.",".cCkkkkCd.",".cCCCCCCd.",".cCkkkCCd.",".eeeeeeee.",".cCCCCCCd.","cCCCCCCCCd","dddddddddd"]}};
 for(const id in CONS){const C=CONS[id];def('con_'+id,olM(C.s),Object.assign({C:C.c,c:shadeHex(C.c,.45),d:shadeHex(C.c,-.35),w:'#ffffff'},C.p));}
-const conIc={},conIcon=id=>conIc[id]||(conIc[id]=toURL(SPR['con_'+id].n,4));
+const conIc={},conIcon=id=>arteIcone('con_'+id)||conIc[id]||(conIc[id]=toURL(SPR['con_'+id].n,4));
 const ctf=t=>t%60?`${t} segundos`:t===60?'1 minuto':`${t/60} minutos`;
 function consDesc(e){const p=v=>Math.round(Math.abs(v)*100)+'%',sg=v=>v<0?'−':'+',L=[],B=[];
  if(e.tp)L.push('Leva você para um ponto qualquer do mapa em que está (não funciona em cidades nem perto de um chefe)');

@@ -105,6 +105,7 @@ def monstros():
         folha('monstros_' + reg, itens)
 if '--monstros' in sys.argv: monstros(); sys.exit()
 # construções e enfeites do mapa (arte/modelos/construcoes.py): uma folha por cidade; (sprite, pe = MARGIN do modelo)
+ITC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens_cores.json')))
 CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5', 1.5), ('house6', 1.5), ('casaElara', 1.5),
                      ('ferraria', 1.5), ('guilda', 2), ('torre', 1.5), ('muroH', 1.5), ('muroV', 1.5), ('banca', 1.5), ('banca2', 1.5),
                      ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)] + [('arco%s_pedra_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
@@ -113,6 +114,8 @@ CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5
           'sahrem': [(n, 1.5) for n in ('deserto1', 'deserto2', 'deserto3', 'ferrariaD', 'tenda1', 'tenda2', 'obelisco', 'muroHD', 'muroVD', 'torreD', 'tree11_0', 'palma2', 'tree11_1', 'tree11_2', 'tree11_3', 'colunaT')] + [('guilda4', 2), ('piramide', 2)] + [('arco%s_arenito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
           'porto': [(n, 1.5) for n in ('portoCasa1', 'portoCasa2', 'portoCasa3', 'ferrariaP', 'farol', 'navio', 'barco', 'naufragio', 'ancora', 'caixotes', 'redes', 'bancaPeixe')] + [('guilda5', 2)],
           'altaforja': [(n, 1.5) for n in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM', 'minaSelada', 'braseiro', 'bigornaG', 'muroHG', 'muroVG', 'torreG')] + [('tree14_%d' % v, 1.5) for v in range(4)] + [('guilda6', 2), ('grandeForja', 2)] + [('arco%s_granito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'loot': [(n, 1.5) for n in ['chest%d' % t for t in range(1, 5)] + ['chesto%d' % t for t in range(1, 5)] + ['bag%d' % r for r in range(5)] + ['coin', 'pothp', 'potmp']],
+          **{'itens_%s%d' % (t, i + 1): [(n, 1.5) for n in L[i*36:(i + 1)*36]] for t, L in (('mat', ['mat_' + k for k in ITC['m']]), ('con', ['con_' + k for k in ITC['c']])) for i in range((len(L) + 35)//36)},
           'campos': [(n, 1.5) for n in ('pillar', 'pillar2', 'dead', 'estalagmite', 'urna', 'colunaR', 'livros')],
           'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
                                             'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
@@ -163,6 +166,8 @@ def gente():
 if '--gente' in sys.argv: gente(); sys.exit()
 if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
 if '--cenario' in sys.argv: cenario(); sys.exit()
+if '--so' in sys.argv:
+    k = sys.argv[sys.argv.index('--so') + 1]; CONSTR = {k: CONSTR[k]}; construcoes(); sys.exit()
 monstros()
 construcoes(); cenario(); gente()
 for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)

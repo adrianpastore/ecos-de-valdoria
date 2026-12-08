@@ -103,3 +103,13 @@ function runas2x(x,ops){const d=(c,a,X,Y)=>{x.globalAlpha=a;x.fillStyle=c;x.fill
   else for(const[a,b]of L)if(!k.has((a+1)+','+(b+1)))d('#4a4538',.45,X+a+1,Y+b+1);
   for(const[a,b]of L)d(acesa?(c==='#9fe8ff'?'#d8f8ff':'#8ae4ff'):'#8aa8c4',1,X+a,Y+b);}
  x.globalAlpha=1;}
+// ================== ÍCONES DA BOLSA (etapa 5) ==================
+// Com o visual novo, materiais e consumíveis aparecem na bolsa com o desenho novo (recortado, ampliado 2× e centrado num
+// quadro de 64, como os ícones antigos); sem ele, ou antes da folha carregar, vale o ícone antigo (matIcon do 12, conIcon do 32).
+function arteIcone(name){if(!ARTE.on)return null;const ck='ic|'+name;if(ARTE.cache[ck])return ARTE.cache[ck];
+ const a=ARTE.spr[name];if(!a||!arteOk(a.g))return null;const q=arteQuadro(a,0,false);if(!q)return null;
+ const d=q.getContext('2d').getImageData(0,0,q.width,q.height).data;let x0=q.width,y0=q.height,x1=-1,y1=-1;
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,k=Math.min(2,60/Math.max(w,h)),c=cnv(64,64),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(q,x0,y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),Math.round(w*k),Math.round(h*k));
+ return ARTE.cache[ck]=c.toDataURL();}
