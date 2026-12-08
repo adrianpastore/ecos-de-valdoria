@@ -1208,6 +1208,46 @@ def minaSelada():
     seg('trilho', (-3, -6, 0.3), (-3, 2, 0.3), 0.3, 0.3, 'ferro_esc', b, n=4); seg('trilho2', (3, -6, 0.3), (3, 2, 0.3), 0.3, 0.3, 'ferro_esc', b, n=4)
     for i in range(4): box('dorm%d' % i, (8, 1.2, 0.5), (0, -5.5 + i*2.2, 0.2), 'madeira_esc', b, bevel=0.1)
 
+def minaAberta():
+    """a mina aberta: o mesmo morro de pedra com neve, as tábuas arrancadas por dentro e caídas, o selo partido e uma brasa lá no fundo"""
+    b = emp('mina', (0, 0, 0), root)
+    for i, (x, y, z, s) in enumerate(((0, 14, 0, (24, 12, 18)), (-14, 12, 0, (12, 10, 12)), (15, 12, 0, (11, 10, 11)), (0, 18, 10, (16, 9, 12)))):
+        pd = emp('pedra%d' % i, (0, 0, 0), b)
+        rugo(sph('p%d' % i, 1, (x, y, z), 'pedGB' if i % 2 else 'pedGA', pd, s=s), 0.9, 0.35, seed=i)
+        sph('n%d' % i, 1, (x, y - 1, z + s[2]*0.72), 'neve', pd, s=(s[0]*0.7, s[1]*0.7, s[2]*0.32))
+    bo = emp('boca', (0, 0, 0), b)
+    box('escuro', (12, 2, 14), (0, 2.5, 7), 'void', bo, bevel=0)
+    sph('brasa', 1, (0, 1.2, 2.4), 'fogo', bo, s=(1.4, 0.4, 1.0))
+    for k in (-1, 1): seg('esteio%d' % k, (k*7, 0.5, 0), (k*6.6, 0.5, 15), 1.2, 1.1, 'tora2', bo, n=8)
+    seg('viga', (-8.6, 0.3, 15.4), (8.6, 0.3, 15.4), 1.3, 1.3, 'tora1', bo, n=8)
+    box('toco', (4.0, 0.9, 2.6), (-4.4, -0.4, 10.2), 'madeira', bo, bevel=0.15, rot=(0, 0.3, 0))
+    for i, (x, y, r) in enumerate(((-5.5, -5.0, 0.4), (5.0, -3.4, -0.5), (1.0, -8.0, 0.9))):
+        box('caida%d' % i, (11, 2.6, 0.8), (x, y, 0.5), 'madeira_cl' if i % 2 else 'madeira', emp('cd%d' % i, (0, 0, 0), b), bevel=0.15, rot=(0, 0, r))
+    for k in (-1, 1): sph('selo%d' % k, 1, (k*1.2 + 2, -6.6, 0.4), 'vermelho', b, s=(1.0, 0.8, 0.4))
+    seg('trilho', (-3, -6, 0.3), (-3, 2, 0.3), 0.3, 0.3, 'ferro_esc', b, n=4); seg('trilho2', (3, -6, 0.3), (3, 2, 0.3), 0.3, 0.3, 'ferro_esc', b, n=4)
+
+def escora():
+    """escora de mina: dois esteios de tora, a viga em cima e uma lamparina pendurada"""
+    b = emp('escora', (0, 0, 0), root)
+    for k in (-1, 1): seg('esteio%d' % k, (k*5.6, 3, 0), (k*5.4, 3, 20), 1.1, 1.0, 'tora2', b, n=8)
+    seg('viga', (-7.4, 3, 20.6), (7.4, 3, 20.6), 1.3, 1.3, 'tora1', b, n=8)
+    for k in (-1, 1): seg('mao%d' % k, (k*5.4, 3, 16.4), (k*2.6, 3, 20.0), 0.5, 0.5, 'madeira_esc', b, n=4)
+    seg('fio', (0, 2.4, 19.6), (0, 2.4, 16.4), 0.15, 0.15, 'ferro_esc', b, n=4)
+    lp = emp('lamparina', (0, 0, 0), b)
+    box('lamp', (2.4, 2.4, 2.8), (0, 2.4, 14.8), 'ferro_esc', lp, bevel=0.3); sph('chama', 0.9, (0, 1.1, 14.8), 'janela_luz', lp, s=(1, 0.5, 1.2))
+
+def carrinho():
+    """carrinho de mina de ferro, cheio de minério com uma brasa e um cristal, sobre rodas"""
+    b = emp('carrinho', (0, 0, 0), root)
+    box('caixa', (14, 8, 6.4), (0, 3, 5.6), 'ferro_esc', b, bevel=0.5)
+    box('aro', (14.4, 8.4, 0.8), (0, 3, 8.6), 'aco', b, bevel=0.2)
+    for k in (-1, 1): box('reforco%d' % k, (0.8, 8.4, 6.4), (k*4.4, 3, 5.6), 'aco', b, bevel=0.1)
+    mn = emp('minerio', (0, 0, 0), b)
+    for i, (x, y, r) in enumerate(((-3.6, 3, 2.2), (0, 2.4, 2.6), (3.4, 3.4, 2.0), (-1.2, 4.2, 1.8))): rugo(sph('m%d' % i, r, (x, y, 9.0), 'pedGA', mn), 0.4, 0.5, seed=i)
+    sph('brasa', 1.0, (1.6, 1.0, 10.0), 'fogo', b); sph('cristal', 0.9, (-2.6, 1.4, 10.4), 'celeste', b)
+    for x in (-4.6, 4.6):
+        for y in (0.4, 5.6): cone('roda%d_%d' % (x, y), 1.8, 1.8, 1.0, (x, y, 1.8), 'madeira_esc', b, rot=(0, math.pi/2, 0), seg=12)
+
 def braseiro():
     b = emp('braseiro', (0, 0, 0), root)
     for a in range(3):
@@ -1608,6 +1648,9 @@ elif WHO in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM'):
 elif WHO == 'guilda6': FRAME, MARGIN = (70, 114), 2; guilda(4)
 elif WHO == 'grandeForja': FRAME, MARGIN = (100, 88), 2; grandeForja()
 elif WHO == 'minaSelada': FRAME = (50, 44); minaSelada()
+elif WHO == 'minaAberta': FRAME = (50, 44); minaAberta()
+elif WHO == 'escora': FRAME = (18, 28); escora()
+elif WHO == 'carrinho': FRAME = (20, 16); carrinho()
 elif WHO == 'braseiro': FRAME = (16, 22); braseiro()
 elif WHO == 'bigornaG': FRAME = (24, 20); bigorna()
 elif WHO in ('muroHG', 'muroVG', 'torreG'):

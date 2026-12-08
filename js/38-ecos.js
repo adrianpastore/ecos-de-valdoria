@@ -15,7 +15,7 @@ const ECOS={
   'Não sei quem está ouvindo, nem o que querem. Fique forte, explore, enfrente os grandes. Cada um deles pode guardar uma pista. Traga o que descobrir, e juntos vamos entender o que Vorhan está tramando.'],
  rever:'Fale de novo sobre os ecos',
  // fala da Elara depois da conversa, conforme as pistas achadas
- depois:n=>n>=7?'Você juntou todas as pistas. Três cultos, um mestre caído e um silêncio que não para de crescer. Valdoria vai precisar de você mais do que imagina.':
+ depois:n=>n>=Object.keys(ECOS.p).length?'Você juntou todas as pistas. Três cultos, um mestre caído e um silêncio que não para de crescer. Valdoria vai precisar de você mais do que imagina.':
   n?`Você já trouxe ${n} ${n>1?'pistas':'pista'}. Cada uma me assusta um pouco mais. Continue.`:'Os grandes deste mundo guardam respostas. Comece pelas Encostas de Pinheiral.',
  // uma pista por chefe (pela ordem do jogo): m = mapa do chefe (dica no diário), t = título, d = de quem é o rastro, c = cor, x = texto
  p:{
@@ -49,5 +49,5 @@ function ecoPista(m){const e=ECOS.p[m.type];if(!P||!e)return;P.ped=P.ped||{};con
  P.ped[k]=1;log('Pista encontrada: '+e.t+'. '+e.x,e.c);log('Abra o diário (J), aba Os Ecos.');
  const heroi=P;setTimeout(()=>{if(P===heroi&&!P.dead)banner('Pista encontrada!',e.t);},2500);}
 function ecoDiario(){if(!P||ecoQuer())return '<p class="flav">A Mestra Elara, em Valdor, quer falar com você.</p>';
- return `<p class="flav"><b>Objetivo:</b> ${ECOS.obj}</p><p>Pistas: ${ecoN()} de 7</p>`+Object.entries(ECOS.p).map(([k,e])=>diaCard(P.ped['eco_'+k]?{t:e.t,s:e.d,p:e.x,cor:e.c}
+ return `<p class="flav"><b>Objetivo:</b> ${ECOS.obj}</p><p>Pistas: ${ecoN()} de ${Object.keys(ECOS.p).length}</p>`+Object.entries(ECOS.p).map(([k,e])=>diaCard(P.ped['eco_'+k]?{t:e.t,s:e.d,p:e.x,cor:e.c}
   :{t:'???',s:'Pista ainda não encontrada',p:'Dizem que algo se esconde em '+MAPS[e.m].n+'.',cor:'#6a6070'})).join('');}
