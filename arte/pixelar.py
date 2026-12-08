@@ -57,7 +57,22 @@ PAL = {
  'pele_af': ['#4a6a5a', '#7a9a8a', '#a8c8b8'], 'polvo': ['#4a2a6a', '#8a4ab8', '#c080f0'], 'branco_n': ['#b8c0cc', '#eef2f8', '#ffffff'],
  'gelo': ['#5aa8d8', '#a8e0ff', '#e8f8ff'], 'pedra_az': ['#4a5068', '#7a8098', '#a8b0c8'], 'pagina': ['#c8bc98', '#f0e8d0', '#fffaf0'],
  'capa_l': ['#4a1a2a', '#7a2a3a', '#a84a5a'], 'robe_az': ['#2a3448', '#3a4a6a', '#5a6a8a'], 'eco': ['#1e1030', '#3a2460', '#5a3a8a'],
- 'reboco': ['#c8b088', '#ecdcb4', '#fff4dc'], 'junta': ['#4a4640', '#5a5650', '#6a665e'], 'vidro': ['#2a4a7a', '#6aa0d8', '#c0e8ff'],
+ 'reboco': ['#c8b088', '#ecdcb4', '#fff4dc'], 'junta': ['#4a4640', '#5a5650', '#6a665e'],
+    'pedA': ['#6e695d', '#9a9484', '#b4ae9e'], 'pedB': ['#68635a', '#918b7b', '#aca696'], 'pedC': ['#736e62', '#a39d8d', '#bdb7a7'],
+    'pedD': ['#625d52', '#8a8475', '#a49e8e'], 'pedT': ['#8d8778', '#b2ac9c', '#ccc6b6'], 'pedL': ['#9a9484', '#c4beae', '#ddd8ca'], 'pedE': ['#4f4a40', '#6d685c', '#857f70'],
+    'palha': ['#8a6a2a', '#b8944a', '#dcc078'], 'palha_e': ['#5a4218', '#7a5a24', '#9a7834'], 'colmo': ['#3e2a14', '#6a4a2a', '#8a6a44'], 'colmo_e': ['#2a1a0c', '#46301a', '#5e4428'],
+    'telha_musgo': ['#2e4a1e', '#4a6e2a', '#6e9a3e'], 'telha_musgo_e': ['#1e3212', '#2e4a1e', '#46682a'], 'telha_pinho': ['#1e4a3a', '#2f6a52', '#4a8e6e'], 'telha_pinho_e': ['#123228', '#1e4a3a', '#2f6a52'],
+    'tora1': ['#4a2c16', '#7a4e2c', '#a87444'], 'tora2': ['#422814', '#6e4527', '#98663c'], 'tora_c': ['#8a6438', '#c09060', '#e8c08a'],
+    'arcA': ['#a8a294', '#d6d0c2', '#eeeadf'], 'arcB': ['#a09a8c', '#ccc6b8', '#e6e2d6'], 'arcC': ['#b0aa9c', '#dcd6c8', '#f4f0e6'], 'arcD': ['#8a8476', '#b0aa9c', '#c8c2b4'],
+    'telha_noite': ['#1c2850', '#2a3a6a', '#4a5e98'], 'telha_noite_e': ['#121a38', '#1c2850', '#2a3a6a'],
+    'arenA': ['#a8885a', '#d4b480', '#ecd4a4'], 'arenB': ['#9e7e52', '#c8a874', '#e2c898'], 'arenC': ['#b29266', '#dcbe8c', '#f2dcb0'], 'arenD': ['#8a6c44', '#b0905e', '#c8a874'],
+    'arenT': ['#b8986a', '#e0c494', '#f6e2b8'], 'arenL': ['#c8aa7a', '#ecd6a8', '#fff0cc'], 'arenE': ['#6e5434', '#8e7048', '#a8885a'],
+    'telha_mar': ['#1a5a5e', '#2a8486', '#56b4ae'], 'telha_mar_e': ['#103e42', '#1a5a5e', '#2a8486'],
+    'caiado': ['#a8b2bc', '#e4eaee', '#ffffff'], 'vela': ['#bcb29c', '#ece4d0', '#fffcf0'], 'peixe': ['#4e6e8c', '#94b4cc', '#e0eef8'],
+    'casco': ['#4a2a16', '#6e4224', '#8e5a34'], 'listra': ['#24407a', '#3a62a8', '#5a86c8'], 'rede': ['#6a5a3a', '#9a8a5a', '#c8b882'],
+    'neve': ['#9cb0c4', '#dce8f2', '#ffffff'],
+    'barro': ['#9a7046', '#c8986a', '#e2b88a'], 'cal': ['#b8ac94', '#e8e0cc', '#fffaee'], 'turq': ['#1e6a78', '#3aa0b0', '#7ad4dc'],
+    'pedGA': ['#5e5e64', '#8c8c92', '#aaaab0'], 'pedGB': ['#56565c', '#828288', '#a0a0a6'], 'pedGC': ['#66666c', '#96969c', '#b4b4ba'], 'pedGD': ['#4e4e54', '#76767c', '#909096'], 'vidro': ['#2a4a7a', '#6aa0d8', '#c0e8ff'],
  'janela_luz': ['#c88a20', '#ffd060', '#fff4b0'], 'agua': ['#2a6aa8', '#5aa8e0', '#c0ecff'], 'roxo_g': ['#3a1e5a', '#5a3a8a', '#7a5aaa'],
  'telha_r': ['#8a2a24', '#b8423a', '#d86a5a'], 'telha_r_e': ['#6a1a16', '#8a2a24', '#a8423a'],
  'telha_az': ['#244a8a', '#3a6ab8', '#6a98e0'], 'telha_az_e': ['#163468', '#244a8a', '#3a6ab8'],
@@ -68,9 +83,24 @@ PAL = {
  'telha_c2': ['#3e4a58', '#5a6a7a', '#7a8a9a'], 'telha_c2_e': ['#2a3440', '#3e4a58', '#5a6a7a'],
  'telha_roxo': ['#3a1e5a', '#5a3a8a', '#7a5aaa'], 'telha_roxo_e': ['#28123e', '#3a1e5a', '#5a3a8a'],
  'salge': ['#2e5e22', '#5a8e38', '#8cc05a'], 'salg_ve': ['#22361a', '#40582c', '#647a46'], 'manto_e': ['#1a0e24', '#2e1a3c', '#46285a'],
- 'eco_br': ['#8a6aff', '#c8a0ff', '#f0e0ff'], 'gaviao': ['#4a3420', '#8a7458', '#b8a080'],
+ 'brasa': ['#7a1a0a', '#c83a10', '#ff7a20'], 'eco_br': ['#8a6aff', '#c8a0ff', '#f0e0ff'], 'gaviao': ['#4a3420', '#8a7458', '#b8a080'],
 }
 PRIO = {'junta': 1.6, 'janela_luz': 1.5, 'vidro': 1.4, 'R_o': 5, 'R_g': 1.6, 'rubi': 4, 'estrela': 4, 'raio': 2, 'runa': 1.5, 'olho_roxo': 5, 'olho_verm': 5, 'gema': 2, 'olho': 5, 'olho_am': 5, 'ouro': 1.6, 'nariz': 3, 'esp_luz': 2, 'runa_c': 3, 'lingua': 1.5, 'dente': 2, 'geleia_br': 3, 'branco': 2, 'luz': 2, 'esp_azul': 1.5, 'vermelho': 1.5, 'amarelo': 1.3, 'olho_verde': 5, 'orbe': 2, 'flor': 1.5, 'capacete': 1.3, 'eco_br': 4, 'carang': 1.2}
+# cores livres (gente das cidades): material '#rrggbb' gera os 3 tons sozinho; '#rrggbb*' ganha prioridade (detalhes pequenos)
+def _tons(h):
+    r, g, b = (int(h[i:i+2], 16) for i in (1, 3, 5))
+    esc = (r*.62 + 10, g*.58 + 6, b*.64 + 16); cl = (r + (255-r)*.38, g + (255-g)*.36, b + (255-b)*.30)
+    f = lambda c: '#%02x%02x%02x' % tuple(int(max(0, min(255, v))) for v in c)
+    return [f(esc), h[:7], f(cl)]
+class _Pal(dict):
+    def __missing__(self, k):
+        if k.startswith('#'): v = self[k] = _tons(k); return v
+        raise KeyError(k)
+class _Prio(dict):
+    def get(self, k, d=None):
+        if k in self: return self[k]
+        return 3 if k.startswith('#') and k.endswith('*') else d
+PAL = _Pal(PAL); PRIO = _Prio(PRIO)
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 

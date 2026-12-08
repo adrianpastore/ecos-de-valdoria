@@ -65,7 +65,7 @@ const MATSHP={
  raposaAnc:[["......e.......","..e..eee..e...","....ffffff....","...fwwCCCCf...","..fwCCCCCCdf..","e.fCCCCCCCdf.e","..fCCCCCCddf..","...fCCCCddf...","....ffffff....","..e..eee..e...","......e......."],{e:'#fff0a0',f:'#e0a840'}],
  senhorOssos:[["g...g...g...g","Cc.cCc.cCc.cC","CCcCCCcCCCcCC","cCCCCCCCCCCCd","CCeCCCfCCCeCd","CCCCCCCCCCCCd","dddddddddddd."],{e:'#8a3ad0',f:'#d070ff',g:'#e8e2cc'}]};
 for(const k in LOOTM)defMat(k);
-const matIc={},matIcon=k=>matIc[k]||(matIc[k]=toURL(SPR['mat_'+k].n,4));
+const matIc={},matIcon=k=>arteIcone('mat_'+k)||matIc[k]||(matIc[k]=toURL(SPR['mat_'+k].n,4));
 function dropMat(m){if(!LOOTM[m.type])return;const n=m.boss?3:m.elite?2:R()<.4*luckMul()?1:0;if(n)dropLoot(m.x,m.y,{kind:'mat',mat:m.type,n});}
 
 // ================== ABAS DA BOLSA ==================
@@ -76,7 +76,7 @@ $('bagTabs').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{bagTab=b.d
 function dollView(v){$('bagLeft').classList.toggle('st',v==='st');document.querySelectorAll('[data-dv]').forEach(b=>b.classList.toggle('on',b.dataset.dv===v));}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>dollView(b.dataset.dv));
 function bagEntries(){const E=[];
- if(bagTab==='uso'){for(const t of['hp','mp'])if(P.pots[t]>0)E.push({key:'pot:'+t,img:iconURL('pot'+t),n:P.pots[t],name:t==='hp'?'Poção de vida':'Poção de mana'});
+ if(bagTab==='uso'){for(const t of['hp','mp'])if(P.pots[t]>0)E.push({key:'pot:'+t,img:arteIcone('pot'+t)||iconURL('pot'+t),n:P.pots[t],name:t==='hp'?'Poção de vida':'Poção de mana'});
   for(const[k,n]of TON)if(P.tons[k]>0)E.push({key:'ton:'+k,img:tonIcon(k),n:P.tons[k],name:n});consEntries(E);}
  else if(bagTab==='equip'){for(const it of P.inv)E.push({key:it.id,img:iconOf(it),n:1,name:it.name,border:RARC[it.rar],up:power(it)>power(P.equip[it.slot]),ref:it.ref});}
  else for(const k of Object.keys(P.mats).sort((a,b)=>LOOTM[a].n.localeCompare(LOOTM[b].n)))if(P.mats[k]>0)E.push({key:'mat:'+k,img:matIcon(k),n:P.mats[k],name:LOOTM[k].n});

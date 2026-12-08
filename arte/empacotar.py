@@ -3,7 +3,7 @@
 # Cada folha vira um .js com o PNG em base64 e a tabela de quadros (veja js/39-arte.js).
 import numpy as np, base64, io, json, os
 from PIL import Image, ImageDraw
-from pixelar import pixelate
+from pixelar import pixelate, PAL, TH_M
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -14,8 +14,8 @@ def quadros_anim(npz, prefixo=''):
     d = np.load(npz); mats = list(d['mats'])
     return [Image.fromarray(pixelate(d['%s%s_%d' % (prefixo, dn, f)].astype(np.float32), mats, 4)) for dn in DIRS for f in range(5)]
 
-def quadro_parado(npz, chave, sombra=None):
-    d = np.load(npz); mats = list(d['mats_' + chave])
+def quadro_parado(npz, chave, sombra=None, ren=None):
+    d = np.load(npz); mats = [ren.get(m, m) if ren else m for m in d['mats_' + chave]]
     im = Image.fromarray(pixelate(d[chave].astype(np.float32), mats, 4))
     if sombra:
         w, h = im.size; s = Image.new('RGBA', im.size, (0, 0, 0, 0))
@@ -105,19 +105,69 @@ def monstros():
         folha('monstros_' + reg, itens)
 if '--monstros' in sys.argv: monstros(); sys.exit()
 # construções e enfeites do mapa (arte/modelos/construcoes.py): uma folha por cidade; (sprite, pe = MARGIN do modelo)
+ITC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens_cores.json')))
 CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5', 1.5), ('house6', 1.5), ('casaElara', 1.5),
                      ('ferraria', 1.5), ('guilda', 2), ('torre', 1.5), ('muroH', 1.5), ('muroV', 1.5), ('banca', 1.5), ('banca2', 1.5),
-                     ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)]}
+                     ('lampiao', 1.5), ('fountain', 1.5), ('poco', 1.5)] + [('arco%s_pedra_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'pinheiral': [('tree%d_%d' % (t, v), 1.5) for t in (5, 6) for v in range(4)] + [('tree13_0', 1.5), ('tree13_1', 1.5)] + [(n, 1.5) for n in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya', 'torreM', 'paliH', 'paliV', 'alvo', 'lenha', 'varalPeles')] + [('guilda2', 2)] + [('arco%s_madeira_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'arcadia': [(n, 1.5) for n in ('arcCasa1', 'arcCasa2', 'ferrariaA', 'muroHA', 'torreA', 'paredeRuna', 'runa')] + [('guilda3', 2), ('torreMagos', 2), ('arcoH_arcana_3', 1.5), ('arcoH_arcana_4', 1.5)],
+          'sahrem': [(n, 1.5) for n in ('deserto1', 'deserto2', 'deserto3', 'ferrariaD', 'tenda1', 'tenda2', 'obelisco', 'muroHD', 'muroVD', 'torreD', 'tree11_0', 'palma2', 'tree11_1', 'tree11_2', 'tree11_3', 'colunaT')] + [('guilda4', 2), ('piramide', 2)] + [('arco%s_arenito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'porto': [(n, 1.5) for n in ('portoCasa1', 'portoCasa2', 'portoCasa3', 'ferrariaP', 'farol', 'navio', 'barco', 'naufragio', 'ancora', 'caixotes', 'redes', 'bancaPeixe')] + [('guilda5', 2)],
+          'altaforja': [(n, 1.5) for n in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM', 'minaSelada', 'braseiro', 'bigornaG', 'muroHG', 'muroVG', 'torreG')] + [('tree14_%d' % v, 1.5) for v in range(4)] + [('guilda6', 2), ('grandeForja', 2)] + [('arco%s_granito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'loot': [(n, 1.5) for n in ['chest%d' % t for t in range(1, 5)] + ['chesto%d' % t for t in range(1, 5)] + ['bag%d' % r for r in range(5)] + ['coin', 'pothp', 'potmp']],
+          **{'itens_%s%d' % (t, i + 1): [(n, 1.5) for n in L[i*36:(i + 1)*36]] for t, L in (('mat', ['mat_' + k for k in ITC['m']]), ('con', ['con_' + k for k in ITC['c']])) for i in range((len(L) + 35)//36)},
+          'campos': [(n, 1.5) for n in ('pillar', 'pillar2', 'dead', 'estalagmite', 'urna', 'colunaR', 'livros')],
+          'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
+                                            'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
 def quadro_um(npz):
     d = np.load(npz); return [Image.fromarray(pixelate(d['S_0'].astype(np.float32), list(d['mats']), 4))]
 def construcoes():
     for cid, lista in CONSTR.items():
         itens = [(n, quadro_um(R('c_%s.npz' % n)), pe, 1, 1, 1) for n, pe in lista if os.path.exists(R('c_%s.npz' % n))]
         folha('construcoes_' + cid, itens)
+# cores de cada tema, as mesmas do desenho antigo (TPAL e RPAL, no 01 e nas cidades): as árvores e pedras do cenario.npz trocam de cor
+TPAL = {2: ('#384826', '#566b36', '#7a8f4a', '#43352a', '#5e4a36'), 3: ('#7a3a1c', '#b86a2a', '#e0a040', '#4a3222', '#6a4a32'),
+        4: ('#2a1c16', '#4a3228', '#6a4a3a', '#2a1e18', '#3a2a22'), 13: ('#3a6a3a', '#6a9a48', '#a8cc6a', '#5e4428', '#8a6a42')}
+RPAL = {0: ('#6e6a63', '#a29d94', '#d0ccc4', None), 2: ('#4a4a40', '#707062', '#9c9c8a', ('#44602e', '#5f7a3c')), 3: ('#867452', '#bca87c', '#e4d4a8', None),
+        4: ('#3c2a24', '#62483e', '#8e6e5e', None), 5: ('#64605a', '#96918a', '#c8c4bc', ('#3e7a44', '#5a9a52')), 6: ('#64605a', '#96918a', '#c8c4bc', ('#3e7a44', '#5a9a52')),
+        7: ('#463a32', '#64564a', '#8a7a6a', None), 11: ('#9a7a4e', '#cfb07a', '#f0dcae', None), 13: ('#5e6464', '#8e9494', '#c4c8c8', ('#2e6a50', '#4a8a6a')),
+        14: ('#5a5e6a', '#8a8e9c', '#c8ccd8', ('#c8d4e4', '#ffffff'))}
+def clareia(h, f=1.35):
+    c = [min(255, int(int(h[i:i + 2], 16)*f)) for i in (1, 3, 5)]; return '#%02x%02x%02x' % tuple(c)
+def ren_arvore(t):
+    d, m, l, t2, t1 = TPAL[t]; PAL['folha_t%d' % t] = [d, m, l]; PAL['tronco_t%d' % t] = [t2, t1, clareia(t1)]; TH_M['folha_t%d' % t] = TH_M['folha']
+    return {'folha': 'folha_t%d' % t, 'tronco': 'tronco_t%d' % t}
+def ren_pedra(t):
+    d, m, l, g = RPAL[t]; PAL['pedra_t%d' % t] = [d, m, l]
+    PAL['musgo_t%d' % t] = [g[0], g[1], clareia(g[1], 1.25)] if g else [d, m, l]; TH_M['musgo_t%d' % t] = TH_M['musgo']
+    return {'pedra': 'pedra_t%d' % t, 'musgo': 'musgo_t%d' % t}
 def cenario():
     folha('cenario', [('tree%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36), 2.6, 1, 1, 1) for t in (0, 1) for k in range(4)] +
-                     [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)])
+                     [('rock1_%d' % k, quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42), 2.2, 1, 1, 1) for k in range(4)] +
+                     [('tree13_%d' % k, quadro_parado(R('cenario.npz'), 'arvore%d' % (k - 1), .36, ren_arvore(13)), 2.6, 1, 1, 1) for k in (2, 3)] +
+                     [('tree%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'arvore%d' % k, .36, ren_arvore(t)), 2.6, 1, 1, 1) for t in (2, 3, 4) for k in range(4)] +
+                     [])
+    # pedras de cada tema numa folha à parte (folha alta demais falha em alguns celulares)
+    folha('cenario_pedras', [('rock%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42, ren_pedra(t)), 2.2, 1, 1, 1) for t in sorted(RPAL) for k in range(4)])
+# gente das cidades (arte/modelos/gente.py): todos numa folha em grade (folha alta demais falha em alguns celulares)
+def gente():
+    nomes = sorted(f[2:-4] for f in os.listdir(os.path.join(RAIZ, 'render')) if f.startswith('g_') and f.endswith('.npz'))
+    if not nomes: return
+    ims = [quadro_um(R('g_%s.npz' % n))[0] for n in nomes]; w, h = ims[0].size; C = 10
+    atlas = Image.new('RGBA', (w*C, h*((len(ims)+C-1)//C)), (0, 0, 0, 0)); defs = {}
+    for i, (n, im) in enumerate(zip(nomes, ims)):
+        x, y = (i % C)*w, (i//C)*h; atlas.paste(im, (x, y)); defs[n] = dict(w=w, h=h, pe=3.0, base=1, d=1, f=1, x=x, y=y, c=1)
+    buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
+    url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+    with open(os.path.join(SAIDA, 'gente.js'), 'w') as fh:
+        fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/gente.py. Não edite à mão.\n')
+        fh.write("ARTE.grupo('gente','%s',%s);\n" % (url, json.dumps(defs, separators=(',', ':'))))
+    print('gente', atlas.size, '%d KB' % (len(url)//1024), len(defs))
+if '--gente' in sys.argv: gente(); sys.exit()
 if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
+if '--cenario' in sys.argv: cenario(); sys.exit()
+if '--so' in sys.argv:
+    k = sys.argv[sys.argv.index('--so') + 1]; CONSTR = {k: CONSTR[k]}; construcoes(); sys.exit()
 monstros()
-construcoes(); cenario()
+construcoes(); cenario(); gente()
 for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)

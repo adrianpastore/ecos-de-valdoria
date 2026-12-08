@@ -65,13 +65,22 @@ function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)retu
   for(const c of ord)x.drawImage(c,0,sy,out.width,a.h,0,sy,out.width,a.h);}
  for(const ck in ARTE.cache)if(ck.startsWith('heroi|'))delete ARTE.cache[ck];
  ARTE.img.heroi=out;ARTE.spr.hero={g:'heroi',w:a.w,h:a.h,pe:a.pe,base:1,d:8,f:5,x:0,y:0,c:a.c};return true;}
+// retrato do HUD: com o visual novo, o herói de frente (com o equipamento) num quadro de até 34; sem ele, volta o desenho antigo (05).
+// Chamado pelo hudExtra (04); só redesenha quando muda o equipamento ou o visual.
+function arteRetrato(){const on=ARTE.on&&arteHeroi(),k=(on?'n':'v')+lookKey;if(ARTE.retK===k)return;const c=$('portrait'),old=ARTE.retK;ARTE.retK=k;
+ if(!on){if(old&&old[0]==='n'&&SPR.hero){c.width=c.height=16;c.getContext('2d').drawImage(SPR.hero.n,HOX,HOY,16,16,0,0,16,16);}return;}
+ const q=arteQuadro(ARTE.spr.hero,0,false);if(!q){ARTE.retK='';return;}const d=q.getContext('2d').getImageData(0,0,q.width,q.height).data;let x0=q.width,y0=q.height,x1=-1,y1=-1;
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)return;const h=y1-y0+1,S=Math.min(34,h+2),L=S,cx=(x0+x1+1)/2;c.width=c.height=S;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(q,Math.round(cx-L/2),y0-1,L,L,0,0,S,S);} // em tamanho natural (o dobro de detalhe do antigo), do alto da cabeça para baixo
 // ================== CHÃO COM O DOBRO DE DETALHE (etapa 3) ==================
 // O chão continua pintado pelo genWorld (01) no mapC; aqui ele é ampliado 2× com bordas suavizadas (EPX: as diagonais
 // ficam em degrau de meio pixel) e ganha grão fino e tufinhos na grama e pedrinhas na estrada, nas cores do próprio tema.
 // Refeito só quando o mapa muda (MAPGEN); o render (99) desenha o mapC2 no lugar do mapC.
 let mapC2=null,mapGen2=-1;
 function arteChao(){if(mapGen2===MAPGEN&&mapC2)return mapC2;mapGen2=MAPGEN;
- const s=mapC.getContext('2d').getImageData(0,0,MW,MH).data,W2=MW*2,H2=MH*2;if(!mapC2)mapC2=cnv(W2,H2);
+ const RF=typeof RUNAFX!=='undefined'&&RUNAFX&&RUNAFX.gen===MAPGEN?RUNAFX:null; // runas do chão (21): parte do chão sem elas, redesenhadas depois
+ const s=(RF?RF.bak:mapC.getContext('2d').getImageData(0,0,MW,MH)).data,W2=MW*2,H2=MH*2;if(!mapC2)mapC2=cnv(W2,H2);
  const x2=mapC2.getContext('2d'),im=x2.createImageData(W2,H2),o=im.data,px=(x,y)=>{x=x<0?0:x>=MW?MW-1:x;y=y<0?0:y>=MH?MH-1:y;return (y*MW+x)*4;};
  const eq=(a,b)=>s[a]===s[b]&&s[a+1]===s[b+1]&&s[a+2]===s[b+2];let r=MAPGEN*9301+49297;const rnd=()=>(r=(r*1103515245+12345)&0x7fffffff)/0x7fffffff;
  const put=(X,Y,a)=>{const q=(Y*W2+X)*4;o[q]=s[a];o[q+1]=s[a+1];o[q+2]=s[a+2];o[q+3]=255;},setc=(X,Y,c)=>{const q=(Y*W2+X)*4;o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];};
@@ -85,4 +94,91 @@ function arteChao(){if(mapGen2===MAPGEN&&mapC2)return mapC2;mapGen2=MAPGEN;
     const t=rnd();if(t<.82){setc(X,Y,gp[t<.25?2:m===0?1:0]);continue;}
     if(X<1||X>=W2-1||Y<2)continue;const dk=gp[2],lt=gp[3];setc(X,Y,dk);setc(X-1,Y-1,dk);setc(X+1,Y-1,dk);setc(rnd()<.5?X-1:X+1,Y-2,lt);}
    else{if(!pc)continue;let m=-1;for(let j=0;j<pc.length;j++)if(o[q]===pc[j][0]&&o[q+1]===pc[j][1]&&o[q+2]===pc[j][2])m=j;if(m<0)continue;setc(X,Y,pc[rnd()<.5?0:Math.min(pc.length-1,2)]);}}}
- x2.putImageData(im,0,0);return mapC2;}
+ if(ARTE.tex.grama)chaoNovo(s,o,W2,H2);
+ x2.putImageData(im,0,0);if(RF)runas2x(x2,RF.ops);return mapC2;}
+// runas e círculos mágicos no chão 2×: traço fino de 1 pixel (o dobro de detalhe), brilho em volta das acesas e um sulco escuro nas apagadas
+function runas2x(x,ops){const d=(c,a,X,Y)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(X,Y,1,1);};
+ for(const o of ops){if(o[0]==='c'){const[,px,py,R]=o,PX=px*2,PY=py*2;
+   for(const[r,c,a]of[[R*2+3,'#1e4a70',.55],[R*2+2,'#2a6a98',1],[R*2,'#4aa8d8',1],[R*2-1,'#9fe8ff',.45],[(R-9)*2+1,'#9fe8ff',.45],[(R-9)*2,'#4aa8d8',1],[(R-9)*2-1,'#2a6a98',.8]]){
+    const n=Math.ceil(r*7);for(let k=0;k<n;k++){const t=k/n*6.2832;d(c,a,Math.round(PX+Math.cos(t)*r),Math.round(PY+Math.sin(t)*r*.8));}}
+   const m=Math.max(6,Math.round(R/5))*2;for(let k=0;k<m;k+=2){const t=(k+1)/m*6.2832,r=(R-4.5)*2;const X=Math.round(PX+Math.cos(t)*r),Y=Math.round(PY+Math.sin(t)*r*.8); // losangos entre as runas
+    d('#d8f8ff',1,X,Y);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])d('#6ad8ff',.8,X+a,Y+b);}
+   continue;}
+  const[,g,X0,Y0,c]=o,X=X0*2,Y=Y0*2,on=(i,j)=>g[j]&&g[j][i]==='#',acesa=c!=='#7a9ab8',L=[];
+  for(let j=0;j<g.length;j++)for(let i=0;i<g[j].length;i++){if(!on(i,j))continue;L.push([2*i,2*j]);if(on(i+1,j))L.push([2*i+1,2*j]);if(on(i,j+1))L.push([2*i,2*j+1]);
+   if(on(i+1,j+1)&&!on(i+1,j)&&!on(i,j+1))L.push([2*i+1,2*j+1]);if(on(i-1,j+1)&&!on(i-1,j)&&!on(i,j+1))L.push([2*i-1,2*j+1]);}
+  const k=new Set(L.map(([a,b])=>a+','+b));
+  if(acesa){for(const[a,b]of L)for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]])if(!k.has((a+e)+','+(b+f)))d('#6ad8ff',.28,X+a+e,Y+b+f);}
+  else for(const[a,b]of L)if(!k.has((a+1)+','+(b+1)))d('#4a4538',.45,X+a+1,Y+b+1);
+  for(const[a,b]of L)d(acesa?(c==='#9fe8ff'?'#d8f8ff':'#8ae4ff'):'#8aa8c4',1,X+a,Y+b);}
+ x.globalAlpha=1;}
+// ================== ÍCONES DA BOLSA (etapa 5) ==================
+// Com o visual novo, materiais e consumíveis aparecem na bolsa com o desenho novo (recortado, ampliado 2× e centrado num
+// quadro de 64, como os ícones antigos); sem ele, ou antes da folha carregar, vale o ícone antigo (matIcon do 12, conIcon do 32).
+function arteIcone(name){if(!ARTE.on)return null;const ck='ic|'+name;if(ARTE.cache[ck])return ARTE.cache[ck];
+ const a=ARTE.spr[name];if(!a||!arteOk(a.g))return null;const q=arteQuadro(a,0,false);if(!q)return null;
+ const d=q.getContext('2d').getImageData(0,0,q.width,q.height).data;let x0=q.width,y0=q.height,x1=-1,y1=-1;
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,k=Math.min(2,60/Math.max(w,h)),c=cnv(64,64),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(q,x0,y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),Math.round(w*k),Math.round(h*k));
+ return ARTE.cache[ck]=c.toDataURL();}
+// boneco da bolsa (99, renderBag): o herói de frente com o equipamento, inteiro, ampliado 3×
+function arteBoneco(){if(!ARTE.on||!arteHeroi())return null;const ck='boneco|'+lookKey;if(ARTE.cache[ck])return ARTE.cache[ck];const q=arteQuadro(ARTE.spr.hero,0,false);if(!q)return null;
+ const d=q.getContext('2d').getImageData(0,0,q.width,q.height).data;let x0=q.width,y0=q.height,x1=-1,y1=-1;
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,o=cnv(w*3,h*3),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(q,x0,y0,w,h,0,0,w*3,h*3);return ARTE.cache[ck]=o.toDataURL();}
+// equipamento na bolsa (arma, elmo, peito, botas): a própria camada do herói, com as cores da raridade, na direção em que a peça
+// aparece mais; recortada e ampliada por inteiro num quadro de 64. O anel não aparece no corpo e continua com o ícone antigo.
+function arteEquipIcone(it){if(!ARTE.on||!it||it.slot==='anel')return null;const key=arteCamKey(it.slot,it),a=ARTE.cam[key];if(!a)return null;
+ const pal=it.slot==='arma'?weapPal(it,weapArt(it)):armPal(it,armArt(it)),ck='eic|'+key+'|'+[pal.A,pal.a,pal.l,pal.g,pal.o].join();if(ARTE.cache[ck])return ARTE.cache[ck];
+ const c=arteCamada(key,pal);if(!c)return null;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width;let best=null;
+ for(let r=0;r<8;r++){let n=0,x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=r*a.h;y<(r+1)*a.h;y++)for(let x=0;x<a.w;x++)if(d[(y*W+x)*4+3]>0){n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(n&&(!best||n>best.n*1.15||(r===0&&n>=best.n*.85)))best={n,x0,y0,x1,y1};}
+ if(!best)return null;const w=best.x1-best.x0+1,h=best.y1-best.y0+1,k=Math.max(1,Math.min(3,Math.floor(60/Math.max(w,h)))),o=cnv(64,64),x=o.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(c,best.x0,best.y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),w*k,h*k);return ARTE.cache[ck]=o.toDataURL();}
+// ================== CHÃO DE VERDADE (texturas do Blender) ==================
+// arte/modelos/chao.py renderiza, visto de cima, pedaços de 4×4 tiles de grama, terra e água que se repetem sem emenda, guardando
+// em cada pixel só um tom (0 a 5, do escuro ao claro; 6 em diante, flores e pedrinhas). Aqui o chão 2× troca a grama, a terra e a
+// água do desenho antigo pela textura pintada com as cores do tema do lugar. Quem decide o que cada pixel é: a cor dele no desenho
+// antigo (assim barrancos, pontes, cachoeiras, sombras de morro e runas continuam como estão). A divisa entre grama, terra e água
+// fica ondulada (a cor é lida um pouco ao lado, com ruído), com espuma na beira da água e a terra molhada em volta.
+// Vale nos temas de fora (CHAO_T); masmorras e interiores ficam com o chão de lajes e tábuas deles. Deserto usa areia e neve usa neve.
+ARTE.tex={};const CHAO_T=new Set([0,1,2,3,4,5,6,11,13,14]);
+ARTE.texturas=function(url,N,defs){const im=new Image();im.onload=()=>{const c=cnv(N,im.height),x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,N,im.height).data;for(const k in defs){const t=new Uint8Array(N*N),y0=defs[k];for(let i=0;i<N*N;i++)t[i]=Math.round(d[((y0*N)+i)*4]/20);ARTE.tex[k]=t;}
+ ARTE.texN=N;mapGen2=-1;};im.src=url;};
+let CHAO_M=null;
+// cor antiga -> o que ela é: tema | material<<8 (1 grama, 2 terra, 3 água) | alto (platô)<<11 | sombra<<12
+function chaoMapa(){if(CHAO_M)return CHAO_M;const m=new Map(),key=c=>c[0]<<16|c[1]<<8|c[2],dk=(c,f)=>c.map(v=>v*f|0);
+ for(const z of CHAO_T){const gp=GPr[z],pc=PCr[z],w=WCr[z];if(!gp)continue;const hi=gp[0].map((c,i)=>(c+gp[3][i]*3)>>2);
+  for(const sh of[0,1]){const f=sh?.62:1;for(const c of gp)m.set(key(dk(c,f)),z|1<<8|sh<<12);m.set(key(dk(hi,f)),z|1<<8|1<<11|sh<<12);for(const c of pc)m.set(key(dk(c,f)),z|2<<8|sh<<12);}
+  for(const c of w)m.set(key(c),z|3<<8);
+  if(z<=1)for(const h of['#ffd84a','#ff6b8a','#ffffff','#b98cff','#ffe98a','#3a7a34'])m.set(key(hexRGB(h)),z|1<<8);} // flores e tufos antigos viram grama
+ return CHAO_M=m;}
+// tons de cada material no tema z
+const CHAO_R={};function chaoRampa(z,mat){const k=z*4+mat;if(CHAO_R[k])return CHAO_R[k];const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)),K0=[20,16,24],K1=[255,255,255];
+ const gp=GPr[z],pc=PCr[z],w=WCr[z],FX=['#ffd84a','#ff6b8a','#fff6e0','#7a7a74','#9a9a92','#bcbcb4'].map(hexRGB);let r;
+ if(mat===1)r=[mix(gp[2],K0,.22),gp[2],gp[0],gp[1],gp[3],mix(gp[3],K1,.18),...FX];
+ else if(mat===2)r=[mix(pc[1],K0,.3),pc[1],pc[0],pc[2],mix(pc[2],K1,.15),mix(pc[2],K1,.3),gp[0],gp[3]];
+ else r=[mix(w[0],K0,.25),w[0],w[1],mix(w[1],w[2],.45),w[2],mix(w[2],K1,.6)];
+ return CHAO_R[k]=r;}
+function chaoNovo(s,o,W2,H2){const MP=chaoMapa(),N=ARTE.texN,T={1:ARTE.tex.grama,4:ARTE.tex.grama2,2:ARTE.tex.terra,3:ARTE.tex.agua,5:ARTE.tex.areia||ARTE.tex.grama2,6:ARTE.tex.neve||ARTE.tex.grama2};
+ // ruído suave periódico para ondular as divisas (tabela 32×32, lida com interpolação)
+ let sd=MAPGEN*7919+13;const rn=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff,NT=[new Float32Array(1024),new Float32Array(1024)];for(const t of NT)for(let i=0;i<1024;i++)t[i]=rn()-.5;
+ const nz=(t,x,y)=>{const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,g=(a,b)=>t[((b&31)<<5)|(a&31)];const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  return (g(X,Y)*(1-u)+g(X+1,Y)*u)*(1-v)+(g(X,Y+1)*(1-u)+g(X+1,Y+1)*u)*v;};
+ const info=(x,y)=>{x=x<0?0:x>=MW?MW-1:x;y=y<0?0:y>=MH?MH-1:y;const q=(y*MW+x)*4,v=MP.get(s[q]<<16|s[q+1]<<8|s[q+2]);return v===undefined?-1:v;};
+ const MT=new Int32Array(W2*H2).fill(-1);
+ for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){const x=X>>1,y=Y>>1,me=info(x,y);if(me<0)continue;
+  const jx=Math.round(nz(NT[0],X/22,Y/22)*15+nz(NT[1],X/7+40,Y/7)*3),jy=Math.round(nz(NT[1],X/22,Y/22)*15+nz(NT[0],X/7,Y/7+40)*3),ot=info(x+jx,y+jy);
+  MT[Y*W2+X]=ot>=0&&(ot>>12&1)===(me>>12&1)?(ot&0xfff)|(me&0x1000):me;}
+ const mat=i=>MT[i]<0?0:MT[i]>>8&7;
+ for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){const i=Y*W2+X,v=MT[i];if(v<0)continue;const z=v&255,m=v>>8&7,hi=v>>11&1,sh=v>>12&1,ti=(Y%N)*N+(X%N);
+  let tt=m!==1?m:z===11?5:z===14?6:z>1||nz(NT[0],X/90+7,Y/90+3)<0?4:1;let tn=T[tt][ti],mm=m;
+  // borda da água: espuma de 1 a 2 pixels; em volta, a terra e a grama ficam molhadas (mais escuras)
+  if(m===3){const a=mat(i-1),b=mat(i+1),c=Y>0?mat(i-W2):3,d=Y<H2-1?mat(i+W2):3,a2=X>1?mat(i-2):3,b2=mat(i+2),c2=Y>1?mat(i-2*W2):3,d2=Y<H2-2?mat(i+2*W2):3;
+   if((a&&a!==3)||(b&&b!==3)||(c&&c!==3)||(d&&d!==3))tn=5;else if(((a2&&a2!==3)||(b2&&b2!==3)||(c2&&c2!==3)||(d2&&d2!==3))&&(X+Y)%3)tn=4;}
+  else if(m===2&&tn<6){const g=T[1][ti];if(g>=4&&g<6&&(mat(i-2)===1||mat(i+2)===1||mat(i-2*W2)===1||(Y<H2-2&&mat(i+2*W2)===1))){mm=1;tn=g;}} // grama passando por cima da beira da estrada
+  let c=chaoRampa(z,mm)[hi&&tn<5?tn+1:tn]||chaoRampa(z,mm)[2];
+  if(m!==3&&(mat(i-1)===3||mat(i+1)===3||mat(i-W2)===3||(Y<H2-1&&mat(i+W2)===3)))c=c.map(u=>u*.72|0);
+  const q=i*4,f=sh?.62:1;o[q]=c[0]*f;o[q+1]=c[1]*f;o[q+2]=c[2]*f;}}
