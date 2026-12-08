@@ -86,6 +86,7 @@ function arteChao(){if(mapGen2===MAPGEN&&mapC2)return mapC2;mapGen2=MAPGEN;
     const t=rnd();if(t<.82){setc(X,Y,gp[t<.25?2:m===0?1:0]);continue;}
     if(X<1||X>=W2-1||Y<2)continue;const dk=gp[2],lt=gp[3];setc(X,Y,dk);setc(X-1,Y-1,dk);setc(X+1,Y-1,dk);setc(rnd()<.5?X-1:X+1,Y-2,lt);}
    else{if(!pc)continue;let m=-1;for(let j=0;j<pc.length;j++)if(o[q]===pc[j][0]&&o[q+1]===pc[j][1]&&o[q+2]===pc[j][2])m=j;if(m<0)continue;setc(X,Y,pc[rnd()<.5?0:Math.min(pc.length-1,2)]);}}}
+ if(ARTE.tex.grama)chaoNovo(s,o,W2,H2);
  x2.putImageData(im,0,0);if(RF)runas2x(x2,RF.ops);return mapC2;}
 // runas e círculos mágicos no chão 2×: traço fino de 1 pixel (o dobro de detalhe), brilho em volta das acesas e um sulco escuro nas apagadas
 function runas2x(x,ops){const d=(c,a,X,Y)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(X,Y,1,1);};
@@ -113,3 +114,49 @@ function arteIcone(name){if(!ARTE.on)return null;const ck='ic|'+name;if(ARTE.cac
  if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,k=Math.min(2,60/Math.max(w,h)),c=cnv(64,64),x=c.getContext('2d');x.imageSmoothingEnabled=false;
  x.drawImage(q,x0,y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),Math.round(w*k),Math.round(h*k));
  return ARTE.cache[ck]=c.toDataURL();}
+// ================== CHÃO DE VERDADE (texturas do Blender) ==================
+// arte/modelos/chao.py renderiza, visto de cima, pedaços de 4×4 tiles de grama, terra e água que se repetem sem emenda, guardando
+// em cada pixel só um tom (0 a 5, do escuro ao claro; 6 em diante, flores e pedrinhas). Aqui o chão 2× troca a grama, a terra e a
+// água do desenho antigo pela textura pintada com as cores do tema do lugar. Quem decide o que cada pixel é: a cor dele no desenho
+// antigo (assim barrancos, pontes, cachoeiras, sombras de morro e runas continuam como estão). A divisa entre grama, terra e água
+// fica ondulada (a cor é lida um pouco ao lado, com ruído), com espuma na beira da água e a terra molhada em volta.
+// Por enquanto só nos temas de CHAO_T (o dono vê o exemplo antes de valer para todos).
+ARTE.tex={};const CHAO_T=new Set([1]);
+ARTE.texturas=function(url,N,defs){const im=new Image();im.onload=()=>{const c=cnv(N,im.height),x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,N,im.height).data;for(const k in defs){const t=new Uint8Array(N*N),y0=defs[k];for(let i=0;i<N*N;i++)t[i]=Math.round(d[((y0*N)+i)*4]/20);ARTE.tex[k]=t;}
+ ARTE.texN=N;mapGen2=-1;};im.src=url;};
+let CHAO_M=null;
+// cor antiga -> o que ela é: tema | material<<8 (1 grama, 2 terra, 3 água) | alto (platô)<<11 | sombra<<12
+function chaoMapa(){if(CHAO_M)return CHAO_M;const m=new Map(),key=c=>c[0]<<16|c[1]<<8|c[2],dk=(c,f)=>c.map(v=>v*f|0);
+ for(const z of CHAO_T){const gp=GPr[z],pc=PCr[z],w=WCr[z];if(!gp)continue;const hi=gp[0].map((c,i)=>(c+gp[3][i]*3)>>2);
+  for(const sh of[0,1]){const f=sh?.62:1;for(const c of gp)m.set(key(dk(c,f)),z|1<<8|sh<<12);m.set(key(dk(hi,f)),z|1<<8|1<<11|sh<<12);for(const c of pc)m.set(key(dk(c,f)),z|2<<8|sh<<12);}
+  for(const c of w)m.set(key(c),z|3<<8);
+  if(z<=1)for(const h of['#ffd84a','#ff6b8a','#ffffff','#b98cff','#ffe98a','#3a7a34'])m.set(key(hexRGB(h)),z|1<<8);} // flores e tufos antigos viram grama
+ return CHAO_M=m;}
+// tons de cada material no tema z
+const CHAO_R={};function chaoRampa(z,mat){const k=z*4+mat;if(CHAO_R[k])return CHAO_R[k];const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)),K0=[20,16,24],K1=[255,255,255];
+ const gp=GPr[z],pc=PCr[z],w=WCr[z],FX=['#ffd84a','#ff6b8a','#fff6e0','#7a7a74','#9a9a92','#bcbcb4'].map(hexRGB);let r;
+ if(mat===1)r=[mix(gp[2],K0,.22),gp[2],gp[0],gp[1],gp[3],mix(gp[3],K1,.18),...FX];
+ else if(mat===2)r=[mix(pc[1],K0,.3),pc[1],pc[0],pc[2],mix(pc[2],K1,.15),mix(pc[2],K1,.3),gp[0],gp[3]];
+ else r=[mix(w[0],K0,.25),w[0],w[1],mix(w[1],w[2],.45),w[2],mix(w[2],K1,.6)];
+ return CHAO_R[k]=r;}
+function chaoNovo(s,o,W2,H2){const MP=chaoMapa(),N=ARTE.texN,T={1:ARTE.tex.grama,4:ARTE.tex.grama2,2:ARTE.tex.terra,3:ARTE.tex.agua};
+ // ruído suave periódico para ondular as divisas (tabela 32×32, lida com interpolação)
+ let sd=MAPGEN*7919+13;const rn=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff,NT=[new Float32Array(1024),new Float32Array(1024)];for(const t of NT)for(let i=0;i<1024;i++)t[i]=rn()-.5;
+ const nz=(t,x,y)=>{const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,g=(a,b)=>t[((b&31)<<5)|(a&31)];const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  return (g(X,Y)*(1-u)+g(X+1,Y)*u)*(1-v)+(g(X,Y+1)*(1-u)+g(X+1,Y+1)*u)*v;};
+ const info=(x,y)=>{x=x<0?0:x>=MW?MW-1:x;y=y<0?0:y>=MH?MH-1:y;const q=(y*MW+x)*4,v=MP.get(s[q]<<16|s[q+1]<<8|s[q+2]);return v===undefined?-1:v;};
+ const MT=new Int32Array(W2*H2).fill(-1);
+ for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){const x=X>>1,y=Y>>1,me=info(x,y);if(me<0)continue;
+  const jx=Math.round(nz(NT[0],X/22,Y/22)*15+nz(NT[1],X/7+40,Y/7)*3),jy=Math.round(nz(NT[1],X/22,Y/22)*15+nz(NT[0],X/7,Y/7+40)*3),ot=info(x+jx,y+jy);
+  MT[Y*W2+X]=ot>=0&&(ot>>12&1)===(me>>12&1)?(ot&0xfff)|(me&0x1000):me;}
+ const mat=i=>MT[i]<0?0:MT[i]>>8&7;
+ for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){const i=Y*W2+X,v=MT[i];if(v<0)continue;const z=v&255,m=v>>8&7,hi=v>>11&1,sh=v>>12&1,ti=(Y%N)*N+(X%N);
+  let tt=m===1&&(z>1||nz(NT[0],X/90+7,Y/90+3)<0)?4:m;let tn=T[tt][ti],mm=m;
+  // borda da água: espuma de 1 a 2 pixels; em volta, a terra e a grama ficam molhadas (mais escuras)
+  if(m===3){const a=mat(i-1),b=mat(i+1),c=Y>0?mat(i-W2):3,d=Y<H2-1?mat(i+W2):3,a2=X>1?mat(i-2):3,b2=mat(i+2),c2=Y>1?mat(i-2*W2):3,d2=Y<H2-2?mat(i+2*W2):3;
+   if((a&&a!==3)||(b&&b!==3)||(c&&c!==3)||(d&&d!==3))tn=5;else if(((a2&&a2!==3)||(b2&&b2!==3)||(c2&&c2!==3)||(d2&&d2!==3))&&(X+Y)%3)tn=4;}
+  else if(m===2&&tn<6){const g=T[1][ti];if(g>=4&&g<6&&(mat(i-2)===1||mat(i+2)===1||mat(i-2*W2)===1||(Y<H2-2&&mat(i+2*W2)===1))){mm=1;tn=g;}} // grama passando por cima da beira da estrada
+  let c=chaoRampa(z,mm)[hi&&tn<5?tn+1:tn]||chaoRampa(z,mm)[2];
+  if(m!==3&&(mat(i-1)===3||mat(i+1)===3||mat(i-W2)===3||(Y<H2-1&&mat(i+W2)===3)))c=c.map(u=>u*.72|0);
+  const q=i*4,f=sh?.62:1;o[q]=c[0]*f;o[q+1]=c[1]*f;o[q+2]=c[2]*f;}}
