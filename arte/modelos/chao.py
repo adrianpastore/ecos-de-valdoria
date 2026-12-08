@@ -83,6 +83,34 @@ def agua(seed):
         x, y = rng.uniform(0, S), rng.uniform(0, S); l = rng.uniform(1.5, 3.5)
         wrap(lambda X, Y, l=l: sph('onda', 1, (X, Y, 0.6), 'wC', s=(l, 0.32, 0.25), rot=(0, 0, rng.uniform(-.15, .15))), x, y)
 
+def areia(seed):
+    """areia de duna: ondinhas de vento paralelas e tortas (o próprio chão ondulado), e umas pedrinhas"""
+    rng = random.Random(seed); bm = bmesh.new(); n = 160
+    vs = [[bm.verts.new((x*S/n, y*S/n, 0)) for x in range(n + 1)] for y in range(n + 1)]
+    for y in range(n):
+        for x in range(n): bm.faces.new((vs[y][x], vs[y][x + 1], vs[y + 1][x + 1], vs[y + 1][x]))
+    ph = [rng.random()*6.28 for _ in range(4)]
+    for v in bm.verts:
+        a, b = 2*math.pi*v.co.x/S, 2*math.pi*v.co.y/S
+        t = 9*b + 1.1*math.sin(a + ph[0]) + 0.6*math.sin(2*a + b + ph[1]) + 0.4*math.sin(3*a - b + ph[2])
+        w = math.sin(t); v.co.z = 0.55*(w if w > 0 else w*0.4) + 0.8*math.sin(a + 2*b + ph[3])   # crista viva, vale manso
+    ob_bm('chao', bm, 'aB')
+    for _ in range(10):
+        x, y = rng.uniform(0, S), rng.uniform(0, S); wrap(lambda X, Y: sph('seixo', rng.uniform(0.4, 0.8), (X, Y, 0.6), 'sx', s=(1.2, 1, 0.6)), x, y)
+
+def neve(seed):
+    """neve fofa: montinhos soprados, buraquinhos azulados e brilhos"""
+    rng = random.Random(seed); chao('nB', 0.6, 1, seed)
+    for _ in range(18):
+        x, y = rng.uniform(0, S), rng.uniform(0, S); r = rng.uniform(1.5, 3)
+        wrap(lambda X, Y, r=r: sph('monte', r, (X, Y, -r*0.55), 'nC', s=(1.5, 1, 0.5), rot=(0, 0, rng.uniform(-.3, .3))), x, y, m=8)
+    for _ in range(26):
+        x, y = rng.uniform(0, S), rng.uniform(0, S); wrap(lambda X, Y: sph('cova', rng.uniform(0.6, 1.2), (X, Y, -0.3), 'nA', s=(1.3, 1, 0.5)), x, y)
+    for _ in range(50):
+        x, y = rng.uniform(0, S), rng.uniform(0, S); wrap(lambda X, Y: sph('bri', 0.3, (X, Y, 0.7), 'nS', sub=1), x, y)
+    for _ in range(6):
+        x, y = rng.uniform(0, S), rng.uniform(0, S); wrap(lambda X, Y: sph('seixo', rng.uniform(0.5, 0.8), (X, Y, 0.1), 'sx', s=(1.2, 1, 0.6)), x, y)
+
 # ----- render (material + luz), câmera de cima, sol do alto à esquerda
 def render():
     meshes = [o for o in sc.objects if o.type == 'MESH']
@@ -120,8 +148,9 @@ def render():
 # tons de cada material: (tom mais escuro possível, ..., mais claro), escolhidos pela luz em quantis (a mancha clara fica clara)
 TONS = {'gB': (1, 2, 3), 'gA': (0, 1, 1), 'gC': (2, 3, 4), 'gD': (3, 4, 5), 'fy': (6, 6, 6), 'fp': (7, 7, 7), 'fw': (8, 8, 8), 'sx': (9, 10, 11),
         'dB': (1, 2, 3), 'dA': (0, 0, 1), 'dS': (3, 4, 5), 'dG': (6, 7, 7),
-        'wB': (1, 2, 2), 'wC': (3, 4, 5)}
-QUANT = {'gB': (0.3, 0.78), 'dB': (0.3, 0.8), 'wB': (0.45, 1.01)}
+        'wB': (1, 2, 2), 'wC': (3, 4, 5),
+        'aB': (1, 3, 4), 'aC': (2, 4, 5), 'nB': (3, 3, 4), 'nC': (4, 4, 5), 'nA': (0, 1, 1), 'nS': (5, 5, 5)}
+QUANT = {'aB': (0.22, 0.8), 'nB': (0.3, 0.8), 'gB': (0.3, 0.78), 'dB': (0.3, 0.8), 'wB': (0.45, 1.01)}
 def quantiza(idm, lum):
     f = UP; h = w = N; out = np.zeros((h, w), np.uint8)
     blk_id = idm.reshape(h, f, w, f).transpose(0, 2, 1, 3).reshape(h, w, f*f); blk_l = lum.reshape(h, f, w, f).transpose(0, 2, 1, 3).reshape(h, w, f*f)
@@ -141,7 +170,7 @@ def textura(nome, fn, seed, **kw):
     MATS.clear(); fn(seed, **kw); idm, lum = render(); return nome, quantiza(idm, lum)
 
 if __name__ == '__main__':
-    texs = [textura('grama', grama, 3, flores=1.0), textura('grama2', grama, 11, flores=0.0), textura('terra', terra, 5), textura('agua', agua, 7)]
+    texs = [textura('grama', grama, 3, flores=1.0), textura('grama2', grama, 11, flores=0.0), textura('terra', terra, 5), textura('agua', agua, 7), textura('areia', areia, 13), textura('neve', neve, 17)]
     defs = {}
     atlas = Image.new('L', (N, N*len(texs)))
     for k, (n, t) in enumerate(texs): atlas.paste(Image.fromarray(t*20), (0, k*N)); defs[n] = k*N   # tom × 20 (o jogo divide)
@@ -151,11 +180,12 @@ if __name__ == '__main__':
         fh.write("ARTE.texturas('%s',%d,%s);\n" % (url, N, json.dumps(defs)))
     # prévia colorida com as cores da floresta
     PV = {'g': ['#3a6a30', '#437f3a', '#4f9a45', '#57a34b', '#6cbd5a', '#86d470'], 'd': ['#8a7044', '#a88b55', '#b89a62', '#c9ad74', '#d8c08a', '#e6d0a0'],
+          'a': ['#a8864e', '#c4a064', '#d8b878', '#e2c688', '#eed8a0', '#f8eac0'], 'n': ['#8a9ab8', '#a8b8d0', '#c8d4e4', '#dce4f0', '#eef2f8', '#ffffff'],
           'w': ['#24578c', '#2f6fb0', '#3b82c4', '#6aa8dc', '#9cd0f2', '#d8f0ff']}
     FX = ['#ffd84a', '#ff6b8a', '#ffffff', '#7a7a74', '#9a9a92', '#bcbcb4']
     hx = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
     for n, t in texs:
-        p = PV['d' if n == 'terra' else 'w' if n == 'agua' else 'g']; lut = [hx(c) for c in p] + [hx(c) for c in FX]
+        p = PV['d' if n == 'terra' else 'w' if n == 'agua' else 'a' if n == 'areia' else 'n' if n == 'neve' else 'g']; lut = [hx(c) for c in p] + [hx(c) for c in FX]
         if n == 'terra': lut[6] = hx('#4f9a45'); lut[7] = hx('#6cbd5a')
         im = Image.fromarray(np.array(lut, np.uint8)[t]); big = Image.new('RGB', (N*2, N*2))
         for i in range(2):

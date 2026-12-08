@@ -120,8 +120,8 @@ function arteIcone(name){if(!ARTE.on)return null;const ck='ic|'+name;if(ARTE.cac
 // água do desenho antigo pela textura pintada com as cores do tema do lugar. Quem decide o que cada pixel é: a cor dele no desenho
 // antigo (assim barrancos, pontes, cachoeiras, sombras de morro e runas continuam como estão). A divisa entre grama, terra e água
 // fica ondulada (a cor é lida um pouco ao lado, com ruído), com espuma na beira da água e a terra molhada em volta.
-// Por enquanto só nos temas de CHAO_T (o dono vê o exemplo antes de valer para todos).
-ARTE.tex={};const CHAO_T=new Set([1]);
+// Vale nos temas de fora (CHAO_T); masmorras e interiores ficam com o chão de lajes e tábuas deles. Deserto usa areia e neve usa neve.
+ARTE.tex={};const CHAO_T=new Set([0,1,2,3,4,5,6,11,13,14]);
 ARTE.texturas=function(url,N,defs){const im=new Image();im.onload=()=>{const c=cnv(N,im.height),x=c.getContext('2d');x.drawImage(im,0,0);
  const d=x.getImageData(0,0,N,im.height).data;for(const k in defs){const t=new Uint8Array(N*N),y0=defs[k];for(let i=0;i<N*N;i++)t[i]=Math.round(d[((y0*N)+i)*4]/20);ARTE.tex[k]=t;}
  ARTE.texN=N;mapGen2=-1;};im.src=url;};
@@ -140,7 +140,7 @@ const CHAO_R={};function chaoRampa(z,mat){const k=z*4+mat;if(CHAO_R[k])return CH
  else if(mat===2)r=[mix(pc[1],K0,.3),pc[1],pc[0],pc[2],mix(pc[2],K1,.15),mix(pc[2],K1,.3),gp[0],gp[3]];
  else r=[mix(w[0],K0,.25),w[0],w[1],mix(w[1],w[2],.45),w[2],mix(w[2],K1,.6)];
  return CHAO_R[k]=r;}
-function chaoNovo(s,o,W2,H2){const MP=chaoMapa(),N=ARTE.texN,T={1:ARTE.tex.grama,4:ARTE.tex.grama2,2:ARTE.tex.terra,3:ARTE.tex.agua};
+function chaoNovo(s,o,W2,H2){const MP=chaoMapa(),N=ARTE.texN,T={1:ARTE.tex.grama,4:ARTE.tex.grama2,2:ARTE.tex.terra,3:ARTE.tex.agua,5:ARTE.tex.areia||ARTE.tex.grama2,6:ARTE.tex.neve||ARTE.tex.grama2};
  // ruído suave periódico para ondular as divisas (tabela 32×32, lida com interpolação)
  let sd=MAPGEN*7919+13;const rn=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff,NT=[new Float32Array(1024),new Float32Array(1024)];for(const t of NT)for(let i=0;i<1024;i++)t[i]=rn()-.5;
  const nz=(t,x,y)=>{const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,g=(a,b)=>t[((b&31)<<5)|(a&31)];const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
@@ -152,7 +152,7 @@ function chaoNovo(s,o,W2,H2){const MP=chaoMapa(),N=ARTE.texN,T={1:ARTE.tex.grama
   MT[Y*W2+X]=ot>=0&&(ot>>12&1)===(me>>12&1)?(ot&0xfff)|(me&0x1000):me;}
  const mat=i=>MT[i]<0?0:MT[i]>>8&7;
  for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){const i=Y*W2+X,v=MT[i];if(v<0)continue;const z=v&255,m=v>>8&7,hi=v>>11&1,sh=v>>12&1,ti=(Y%N)*N+(X%N);
-  let tt=m===1&&(z>1||nz(NT[0],X/90+7,Y/90+3)<0)?4:m;let tn=T[tt][ti],mm=m;
+  let tt=m!==1?m:z===11?5:z===14?6:z>1||nz(NT[0],X/90+7,Y/90+3)<0?4:1;let tn=T[tt][ti],mm=m;
   // borda da água: espuma de 1 a 2 pixels; em volta, a terra e a grama ficam molhadas (mais escuras)
   if(m===3){const a=mat(i-1),b=mat(i+1),c=Y>0?mat(i-W2):3,d=Y<H2-1?mat(i+W2):3,a2=X>1?mat(i-2):3,b2=mat(i+2),c2=Y>1?mat(i-2*W2):3,d2=Y<H2-2?mat(i+2*W2):3;
    if((a&&a!==3)||(b&&b!==3)||(c&&c!==3)||(d&&d!==3))tn=5;else if(((a2&&a2!==3)||(b2&&b2!==3)||(c2&&c2!==3)||(d2&&d2!==3))&&(X+Y)%3)tn=4;}
