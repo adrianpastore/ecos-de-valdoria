@@ -65,6 +65,14 @@ function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)retu
   for(const c of ord)x.drawImage(c,0,sy,out.width,a.h,0,sy,out.width,a.h);}
  for(const ck in ARTE.cache)if(ck.startsWith('heroi|'))delete ARTE.cache[ck];
  ARTE.img.heroi=out;ARTE.spr.hero={g:'heroi',w:a.w,h:a.h,pe:a.pe,base:1,d:8,f:5,x:0,y:0,c:a.c};return true;}
+// retrato do HUD: com o visual novo, o herói de frente (com o equipamento) num quadro de até 34; sem ele, volta o desenho antigo (05).
+// Chamado pelo hudExtra (04); só redesenha quando muda o equipamento ou o visual.
+function arteRetrato(){const on=ARTE.on&&arteHeroi(),k=(on?'n':'v')+lookKey;if(ARTE.retK===k)return;const c=$('portrait'),old=ARTE.retK;ARTE.retK=k;
+ if(!on){if(old&&old[0]==='n'&&SPR.hero){c.width=c.height=16;c.getContext('2d').drawImage(SPR.hero.n,HOX,HOY,16,16,0,0,16,16);}return;}
+ const q=arteQuadro(ARTE.spr.hero,0,false);if(!q){ARTE.retK='';return;}const d=q.getContext('2d').getImageData(0,0,q.width,q.height).data;let x0=q.width,y0=q.height,x1=-1,y1=-1;
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)return;const h=y1-y0+1,S=Math.min(34,h+2),L=S,cx=(x0+x1+1)/2;c.width=c.height=S;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(q,Math.round(cx-L/2),y0-1,L,L,0,0,S,S);} // em tamanho natural (o dobro de detalhe do antigo), do alto da cabeça para baixo
 // ================== CHÃO COM O DOBRO DE DETALHE (etapa 3) ==================
 // O chão continua pintado pelo genWorld (01) no mapC; aqui ele é ampliado 2× com bordas suavizadas (EPX: as diagonais
 // ficam em degrau de meio pixel) e ganha grão fino e tufinhos na grama e pedrinhas na estrada, nas cores do próprio tema.
@@ -114,6 +122,20 @@ function arteIcone(name){if(!ARTE.on)return null;const ck='ic|'+name;if(ARTE.cac
  if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,k=Math.min(2,60/Math.max(w,h)),c=cnv(64,64),x=c.getContext('2d');x.imageSmoothingEnabled=false;
  x.drawImage(q,x0,y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),Math.round(w*k),Math.round(h*k));
  return ARTE.cache[ck]=c.toDataURL();}
+// boneco da bolsa (99, renderBag): o herói de frente com o equipamento, inteiro, ampliado 3×
+function arteBoneco(){if(!ARTE.on||!arteHeroi())return null;const ck='boneco|'+lookKey;if(ARTE.cache[ck])return ARTE.cache[ck];const q=arteQuadro(ARTE.spr.hero,0,false);if(!q)return null;
+ const d=q.getContext('2d').getImageData(0,0,q.width,q.height).data;let x0=q.width,y0=q.height,x1=-1,y1=-1;
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,o=cnv(w*3,h*3),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(q,x0,y0,w,h,0,0,w*3,h*3);return ARTE.cache[ck]=o.toDataURL();}
+// equipamento na bolsa (arma, elmo, peito, botas): a própria camada do herói, com as cores da raridade, na direção em que a peça
+// aparece mais; recortada e ampliada por inteiro num quadro de 64. O anel não aparece no corpo e continua com o ícone antigo.
+function arteEquipIcone(it){if(!ARTE.on||!it||it.slot==='anel')return null;const key=arteCamKey(it.slot,it),a=ARTE.cam[key];if(!a)return null;
+ const pal=it.slot==='arma'?weapPal(it,weapArt(it)):armPal(it,armArt(it)),ck='eic|'+key+'|'+[pal.A,pal.a,pal.l,pal.g,pal.o].join();if(ARTE.cache[ck])return ARTE.cache[ck];
+ const c=arteCamada(key,pal);if(!c)return null;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width;let best=null;
+ for(let r=0;r<8;r++){let n=0,x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=r*a.h;y<(r+1)*a.h;y++)for(let x=0;x<a.w;x++)if(d[(y*W+x)*4+3]>0){n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(n&&(!best||n>best.n*1.15||(r===0&&n>=best.n*.85)))best={n,x0,y0,x1,y1};}
+ if(!best)return null;const w=best.x1-best.x0+1,h=best.y1-best.y0+1,k=Math.max(1,Math.min(3,Math.floor(60/Math.max(w,h)))),o=cnv(64,64),x=o.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(c,best.x0,best.y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),w*k,h*k);return ARTE.cache[ck]=o.toDataURL();}
 // ================== CHÃO DE VERDADE (texturas do Blender) ==================
 // arte/modelos/chao.py renderiza, visto de cima, pedaços de 4×4 tiles de grama, terra e água que se repetem sem emenda, guardando
 // em cada pixel só um tom (0 a 5, do escuro ao claro; 6 em diante, flores e pedrinhas). Aqui o chão 2× troca a grama, a terra e a
