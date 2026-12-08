@@ -6,11 +6,12 @@
 //   w,h = tamanho de um quadro (pixels do dobro de detalhe), pe = pixels do mundo entre os pés e a borda de baixo,
 //   base = escala do MDEF em que o desenho foi medido, d = direções (1 ou 8), f = quadros (1 ou 5: parado + 4 andando),
 //   x,y = canto da primeira célula na folha, c = colunas por linha (quadro i = direção*f + passo).
-// Por enquanto o visual novo é uma opção (ajuda ❓ → Visual), guardada no aparelho em valdoria_arte; ?arte liga só na hora.
+// Desde 08/12/2026 o visual novo é o padrão; o clássico continua como opção (ajuda ❓ → Visual), guardada no aparelho em valdoria_arte.
+// ?arte liga o novo só na hora e ?classico liga o clássico só na hora (usado pelo teste de fumaça).
 // Se faltar o desenho novo de alguma coisa, o drawS (99) usa o desenho antigo do SPR, então nada some.
 const AKEY='valdoria_arte',ARTE_DIRS=['S','SE','E','NE','N','NO','O','SO'];
-let artePref='antigo';try{artePref=localStorage.getItem(AKEY)||'antigo';}catch(e){}
-const ARTE={on:artePref==='novo'||/[?&]arte\b/.test(location.search),spr:{},img:{},cache:{},
+let artePref='novo';try{artePref=localStorage.getItem(AKEY)||'novo';}catch(e){}
+const ARTE={on:/[?&]classico\b/.test(location.search)?false:artePref==='novo'||/[?&]arte\b/.test(location.search),spr:{},img:{},cache:{},
  grupo(g,url,defs){const im=new Image();im.src=url;ARTE.img[g]=im;for(const k in defs)ARTE.spr[k]=Object.assign({g},defs[k]);}};
 let ART_E=null; // entidade sendo desenhada agora (o render do 99 marca antes de cada drawS)
 function setArte(p){artePref=p;try{localStorage.setItem(AKEY,p);}catch(e){}ARTE.on=p==='novo';arteBtns();}

@@ -87,9 +87,11 @@ COMUNS = {'valdor': [('slime', 2), ('esporinho', 2), ('esporov', 2), ('esquilo',
            'porto': [('caranguejo', 3), ('gaivota', 2), ('aguaviva', 2), ('corsario', 2.2), ('polvo', 3)],
            'altaforja': [('cabra', 2.5), ('loboN', 2.5), ('ursoB', 2.5), ('gaviao', 2), ('nevasca', 2)],
            'arquivo': [('grimorio', 2), ('fagulha', 1.5), ('sentinelaR', 2.4), ('aprendiz', 2.2), ('ecoF', 2)],
+           'gruta': [('enguia', 5), ('marujoF', 2.2), ('coralV', 2.4), ('eremita', 4.5)],
+           'mina': [('ratazana', 2.5), ('mineiroA', 2.2), ('besouroP', 3.5), ('escoria', 2), ('sentinelaF', 2.4)],
            # chefes: (sprite, pe, base = escala do MDEF, render); o clone do Mestre usa o mesmo desenho
            'chefes': [('mestreMasc', 3, 1.3), ('mascaraClone', 3, 1.3, 'mestreMasc'), ('totemAnciao', 3, 1.25),
-                      ('reiSethkar', 3, 1.5), ('ozren', 3, 1.5)]}
+                      ('reiSethkar', 3, 1.5), ('ozren', 3, 1.5), ('korvath', 9, 1.6), ('morvane', 3, 1.5)]}
 def monstros():
     folha('monstros', [
     ('lobo', quadros_anim(R('lobo.npz')), 3.6, 1, 8, 5),
@@ -112,11 +114,11 @@ CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5
           'pinheiral': [('tree%d_%d' % (t, v), 1.5) for t in (5, 6) for v in range(4)] + [('tree13_0', 1.5), ('tree13_1', 1.5)] + [(n, 1.5) for n in ('cabana1', 'cabana2', 'ferrariaR', 'cabanaKaya', 'torreM', 'paliH', 'paliV', 'alvo', 'lenha', 'varalPeles')] + [('guilda2', 2)] + [('arco%s_madeira_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
           'arcadia': [(n, 1.5) for n in ('arcCasa1', 'arcCasa2', 'ferrariaA', 'muroHA', 'torreA', 'paredeRuna', 'runa')] + [('guilda3', 2), ('torreMagos', 2), ('arcoH_arcana_3', 1.5), ('arcoH_arcana_4', 1.5)],
           'sahrem': [(n, 1.5) for n in ('deserto1', 'deserto2', 'deserto3', 'ferrariaD', 'tenda1', 'tenda2', 'obelisco', 'muroHD', 'muroVD', 'torreD', 'tree11_0', 'palma2', 'tree11_1', 'tree11_2', 'tree11_3', 'colunaT')] + [('guilda4', 2), ('piramide', 2)] + [('arco%s_arenito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
-          'porto': [(n, 1.5) for n in ('portoCasa1', 'portoCasa2', 'portoCasa3', 'ferrariaP', 'farol', 'navio', 'barco', 'naufragio', 'ancora', 'caixotes', 'redes', 'bancaPeixe')] + [('guilda5', 2)],
-          'altaforja': [(n, 1.5) for n in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM', 'minaSelada', 'braseiro', 'bigornaG', 'muroHG', 'muroVG', 'torreG')] + [('tree14_%d' % v, 1.5) for v in range(4)] + [('guilda6', 2), ('grandeForja', 2)] + [('arco%s_granito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
+          'porto': [(n, 1.5) for n in ('portoCasa1', 'portoCasa2', 'portoCasa3', 'ferrariaP', 'farol', 'navio', 'barco', 'naufragio', 'ancora', 'caixotes', 'redes', 'bancaPeixe', 'grutaMar')] + [('guilda5', 2)],
+          'altaforja': [(n, 1.5) for n in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM', 'minaSelada', 'minaAberta', 'braseiro', 'bigornaG', 'muroHG', 'muroVG', 'torreG')] + [('tree14_%d' % v, 1.5) for v in range(4)] + [('guilda6', 2), ('grandeForja', 2)] + [('arco%s_granito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
           'loot': [(n, 1.5) for n in ['chest%d' % t for t in range(1, 5)] + ['chesto%d' % t for t in range(1, 5)] + ['bag%d' % r for r in range(5)] + ['coin', 'pothp', 'potmp']],
           **{'itens_%s%d' % (t, i + 1): [(n, 1.5) for n in L[i*36:(i + 1)*36]] for t, L in (('mat', ['mat_' + k for k in ITC['m']]), ('con', ['con_' + k for k in ITC['c']])) for i in range((len(L) + 35)//36)},
-          'campos': [(n, 1.5) for n in ('pillar', 'pillar2', 'dead', 'estalagmite', 'urna', 'colunaR', 'livros')],
+          'campos': [(n, 1.5) for n in ('pillar', 'pillar2', 'dead', 'estalagmite', 'urna', 'colunaR', 'livros', 'escora', 'carrinho', 'coral', 'destrocos')],
           'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
                                             'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
 def quadro_um(npz):

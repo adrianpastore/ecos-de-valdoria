@@ -147,6 +147,37 @@
    switchMapNow('torreArcadia','arcadia');openSelo();seloAction('entregar');if(P.ped.selo!==3||P.gold!==g0+SELO.g||P.inv.length!==i0+1||P.inv.at(-1).rar<3)throw 'recompensa errada';
    if(seloQuer()||!diaFeitas().some(e=>e.t===SELO.t))throw 'missão entregue continua aberta';seloTick();if(!GENTE.find(g=>g.id==='selene').f.includes(SELO.f[0]))throw 'a Selene não ganhou falas novas';
    info('Ozren nv '+b.lvl+', '+b.maxHp+' de vida');});
+  t('Mina Selada: fechada até o nível 44 em Altaforja; 3 andares escuros; Korvath martela, chove escória, ergue escórias e abre fendas',()=>{const mina=['ratazana','mineiroA','besouroP','escoria','sentinelaF'];
+   for(const id of['mina1','mina2','mina3']){const M=MAPS[id];if(!M.dark||M.mask!==minaMask||M.theme!==16)throw id+' não é andar escuro da mina';for(const[tp]of M.mons)if(!mina.includes(tp))throw id+' tem '+tp;
+    switchMapNow(id,null);const c={};for(const r of objRows)for(const o of r)c[o.spr]=(c[o.spr]||0)+1;if(!M.caveObj.some(k=>c[k]))throw id+' sem carrinhos nem escoras';
+    for(const to in M.portals){const p=portalPt(to),j=Math.floor(p.y/TILE)*W+Math.floor(p.x/TILE);if(solid[j]||!REACH[j])throw id+': escada para '+to+' sem passagem';}}
+   for(const k of mina)if(!CONS[k]||!LOOTM[k]||!SPR['con_'+k])throw k+' sem material ou consumível';
+   switchMapNow('altaforja',null);cura();P.lvl=43;const p=portalPt('mina1'),j=Math.floor(p.y/TILE)*W+Math.floor(p.x/TILE);if(solid[j]||!REACH[j])throw 'a porta da mina fica sem passagem';
+   P.x=p.x;P.y=p.y;P.portalCD=0;loading=false;portalTick(.05);if(loading)throw 'entrou na mina antes do nível 44';
+   P.lvl=44;if(minaFecha('mina1'))throw 'a mina não abriu no 44';switchMapNow('altaforja',null);if(!objRows.some(r=>r.some(o=>o.spr==='minaAberta')))throw 'a boca da mina continua fechada com tábuas';
+   switchMapNow('mina3',null);const b=mons.find(ehChefe);if(!b||b.type!=='korvath')throw 'o chefe não apareceu';const jb=Math.floor(b.y/TILE)*W+Math.floor(b.x/TILE);if(solid[jb]||!REACH[jb])throw 'Korvath nasceu em lugar bloqueado';
+   const vai=()=>{cura();P.stealth=0;b.state='chase';b.sx=b.x;b.sy=b.y;update(.05);};
+   P.x=b.x+40;P.y=b.y;teles.length=0;b.ai.marte=0;b.ai.escor=99;b.ai.desp=99;vai();if(!teles.some(t=>t.ring&&t.m===b))throw 'sem o Martelo Sísmico';
+   teles.length=0;b.ai.escor=0;vai();if(!teles.some(t=>t.fire&&t.m===b))throw 'sem a Chuva de Escória';
+   b.ai.desp=0;vai();const sv=mons.filter(c=>c.owner===b&&!c.dead);if(!sv.length||sv.some(c=>c.type!=='escoria'))throw 'não ergueu as escórias';
+   b.hp=b.maxHp*.4;teles.length=0;b.ai.fenda=0;vai();vai();if(!b.ai.rage||teles.filter(t=>t.fire&&t.m===b).length<6)throw 'sem a Fenda de Brasa abaixo da metade';teles.length=0;
+   const pd=P.ped,e0=pd.eco_korvath;delete pd.eco_korvath;killMonster(b);if(mons.some(c=>c.owner===b&&!c.dead))throw 'as escórias não sumiram';if(!P.ped.eco_korvath)throw 'Korvath não deixou a pista dos Ecos';
+   if(!MISS.some(q=>q.map==='mina1'))throw 'sem missões da mina';info('Korvath nv '+b.lvl+', '+b.maxHp+' de vida');switchMapNow('altaforja',null);});
+  t('Gruta do Silente: fechada até o nível 33 nos Rochedos; 3 andares escuros; Morvane dispara canhões, lança a âncora, chama a tripulação e ergue a maré',()=>{const gru=['enguia','marujoF','coralV','eremita','corsario'];
+   for(const id of['gruta1','gruta2','gruta3']){const M=MAPS[id];if(!M.dark||M.theme!==17)throw id+' não é andar escuro da gruta';for(const[tp]of M.mons)if(!gru.includes(tp))throw id+' tem '+tp;
+    switchMapNow(id,null);const c={};for(const r of objRows)for(const o of r)c[o.spr]=(c[o.spr]||0)+1;if(!M.caveObj.some(k=>c[k]))throw id+' sem destroços nem corais';
+    for(const to in M.portals){const p=portalPt(to),j=Math.floor(p.y/TILE)*W+Math.floor(p.x/TILE);if(solid[j]||!REACH[j])throw id+': escada para '+to+' sem passagem';}}
+   for(const k of gru)if(!CONS[k]||!LOOTM[k]||!SPR['con_'+k])throw k+' sem material ou consumível';
+   switchMapNow('rochedos',null);cura();if(!objRows.some(r=>r.some(o=>o.spr==='grutaMar')))throw 'sem a boca da gruta';P.lvl=32;const p=portalPt('gruta1'),j=Math.floor(p.y/TILE)*W+Math.floor(p.x/TILE);if(solid[j]||!REACH[j])throw 'a boca da gruta fica sem passagem';
+   P.x=p.x;P.y=p.y;P.portalCD=0;loading=false;portalTick(.05);if(loading)throw 'entrou na gruta antes do nível 33';P.lvl=33;if(grutaFecha('gruta1'))throw 'a gruta não abriu no 33';
+   switchMapNow('gruta3',null);const b=mons.find(ehChefe);if(!b||b.type!=='morvane')throw 'o chefe não apareceu';const jb=Math.floor(b.y/TILE)*W+Math.floor(b.x/TILE);if(solid[jb]||!REACH[jb])throw 'Morvane nasceu em lugar bloqueado';
+   const vai=()=>{cura();P.stealth=0;b.state='chase';b.sx=b.x;b.sy=b.y;update(.05);};
+   P.x=b.x+40;P.y=b.y;teles.length=0;b.ai.salva=0;b.ai.ancora=99;b.ai.trip=99;vai();if(!teles.some(t=>t.fire&&t.m===b))throw 'sem a Salva de Canhões';
+   teles.length=0;b.ai.ancora=0;vai();if(!teles.some(t=>t.r>=38&&t.m===b))throw 'sem a Âncora';
+   b.ai.trip=0;vai();const sv=mons.filter(c=>c.owner===b&&!c.dead);if(!sv.length||sv.some(c=>c.type!=='marujoF'))throw 'não chamou a tripulação';
+   b.hp=b.maxHp*.4;teles.length=0;b.ai.onda=0;b.ai.salva=99;b.ai.ancora=99;vai();vai();if(!b.ai.rage||teles.filter(t=>t.m===b).length<7)throw 'sem a Maré Silente abaixo da metade';teles.length=0;
+   delete P.ped.eco_morvane;killMonster(b);if(mons.some(c=>c.owner===b&&!c.dead))throw 'a tripulação não sumiu';if(!P.ped.eco_morvane)throw 'Morvane não deixou a pista dos Ecos';
+   if(!MISS.some(q=>q.map==='gruta1'))throw 'sem missões da gruta';info('Morvane nv '+b.lvl+', '+b.maxHp+' de vida');switchMapNow('porto',null);});
   t('Os Ecos: a Elara conta o objetivo e os chefes deixam pistas',()=>{const ped0=P.ped,tab0=diaTab,w0=MENT_W,timer0=setTimeout,pend=[];
    try{for(const M of Object.values(MAPS))if(M.boss&&!ECOS.p[M.boss])throw 'chefe sem pista: '+M.boss;
     for(const[k,e]of Object.entries(ECOS.p))if(!MAPS[e.m]||MAPS[e.m].boss!==k)throw 'mapa da pista errado: '+k;
@@ -161,9 +192,9 @@
     if(P.ped.eco_mestreMasc!==1||ecoN()!==1)throw 'chefe não deixou pista';killMonster(b);ecoPista(b);
     if(ecoN()!==1||pend.length!==1||pend[0][1]!==2500)throw 'pista ou banner duplicado';const morto=P.dead;cura();pend[0][0]();if($('bT').textContent!=='Pista encontrada!')throw 'sem banner da pista (morto antes: '+morto+')';
     const heroi=P;try{P=null;pend[0][0]();}finally{P=heroi;}
-    renderDiario();if(!$('diarioTabs').textContent.includes('1/7')||!$('diarioBody').textContent.includes('???')||!$('diarioBody').textContent.includes(ECOS.obj))throw 'aba Os Ecos incompleta';
+    renderDiario();if(!$('diarioTabs').textContent.includes('1/'+Object.keys(ECOS.p).length)||!$('diarioBody').textContent.includes('???')||!$('diarioBody').textContent.includes(ECOS.obj))throw 'aba Os Ecos incompleta';
    }finally{setTimeout=timer0;P.ped=ped0;diaTab=tab0;MENT_W=w0;ecoPasso=0;ecoRever=false;closeAll();}});
-  t('Os Ecos: save antigo, resets da Elara, sete pistas e outras mestras',()=>{const p0=P,ped0=P.ped,tab0=diaTab,w0=MENT_W,passo0=ecoPasso,rever0=ecoRever,map0=CUR,estado0={...P},aliados0=allies.slice(),cam0=[cam.x,cam.y],aviso0=ecoAvisou,hint0=hinted10;
+  t('Os Ecos: save antigo, resets da Elara, nove pistas e outras mestras',()=>{const p0=P,ped0=P.ped,tab0=diaTab,w0=MENT_W,passo0=ecoPasso,rever0=ecoRever,map0=CUR,estado0={...P},aliados0=allies.slice(),cam0=[cam.x,cam.y],aviso0=ecoAvisou,hint0=hinted10;
    try{const b={v:3,name:'Velho dos Ecos',cls:P.cls,lvl:1,xp:0,gold:10,inv:[],equip:{},pots:{hp:2,mp:1},x:(TC.x+.5)*TILE,y:(TC.y+2.5)*TILE,map:'valdor'};
     enter(b);if(!ecoQuer())throw 'save antigo carregado por enter não chama a Elara';openMentor('elara');
     if(!$('mentorBody').textContent.includes(ECOS.intro[0]))throw 'save antigo não abriu a conversa';
@@ -174,11 +205,11 @@
     if(P.ped.ecoIntro!==1||ecoQuer())throw 'save antigo não concluiu a conversa';openMentor('elara');
     if(hasTree(P.cls)&&!$('mentorBody').querySelector('[data-act="respec"]'))throw 'Elara perdeu o reset da árvore após a conversa';
     if(!$('mentorBody').querySelector('[data-act="attrReset"]'))throw 'Elara perdeu o reset de atributos após a conversa';
-    if(Object.keys(ECOS.p).length!==7)throw 'esperadas sete pistas';for(const k of Object.keys(ECOS.p))P.ped['eco_'+k]=1;
-    diaTab='ecos';renderDiario();if(!$('diarioTabs').querySelector('[data-d="ecos"]').textContent.includes('7/7'))throw 'aba não contou sete pistas';
+    if(Object.keys(ECOS.p).length!==9)throw 'esperadas nove pistas';for(const k of Object.keys(ECOS.p))P.ped['eco_'+k]=1;
+    diaTab='ecos';renderDiario();if(!$('diarioTabs').querySelector('[data-d="ecos"]').textContent.includes('9/9'))throw 'aba não contou nove pistas';
     if($('diarioBody').textContent.includes('???'))throw 'pista desconhecida após encontrar todas';
     for(const e of Object.values(ECOS.p))if(!$('diarioBody').textContent.includes(e.x))throw 'pista completa ausente: '+e.t;
-    openMentor('elara');if(!$('mentorBody').textContent.includes(ECOS.depois(7)))throw 'Elara não reconheceu as sete pistas';
+    openMentor('elara');if(!$('mentorBody').textContent.includes(ECOS.depois(9)))throw 'Elara não reconheceu as sete pistas';
     P.ped={};for(const w of ['selene','kaya']){if(!ecoQuer())throw 'pré-condição: conversa ainda não feita';openMentor(w);
      if($('mentorBody').querySelector('[data-act="ecoAvanca"],[data-act="ecoRever"]'))throw w+' mostrou botão dos Ecos';
      if(ECOS.intro.some(f=>$('mentorBody').textContent.includes(f)))throw w+' contou a introdução da Elara';}
@@ -196,14 +227,14 @@
    for(const y0 of MAPS.porto.cais){const x=MAPS.porto.beira[y0]+8;if(!REACH[y0*W+x])throw 'o cais da linha '+y0+' não se alcança a pé';}
    const y=MAPS.porto.quebraMar;if(!REACH[y*W+MAPS.porto.beira[y]+8])throw 'o quebra-mar não se alcança a pé';
    for(const id of['naufragios','rochedos']){switchMapNow(id,null);let a=0,m=0;for(let i=0;i<W*H;i++){if(zoneMap[i]===11)a++;if(ground[i]===G.WATER&&zoneMap[i]===13)m++;}if(a<120||m<400)throw id+': praia '+a+', mar '+m;}
-   const ms=MISS.filter(q=>q.city==='porto');if(ms.length<5)throw 'só '+ms.length+' missões no Porto';for(const q of ms)if(!lit.includes(q.mat))throw q.id+' pede material de fora';info(ms.length+' missões no Porto');});
+   const ms=MISS.filter(q=>q.city==='porto');if(ms.length<5)throw 'só '+ms.length+' missões no Porto';for(const q of ms)if(!lit.includes(q.mat)&&!['enguia','marujoF','coralV','eremita'].includes(q.mat))throw q.id+' pede material de fora';info(ms.length+' missões no Porto');});
   t('Altaforja: muralha de granito, a Grande Forja e a mina selada; Passo da Serra pelo norte do Covil; Picos e Geleira com monstros da neve',()=>{const nev=['cabra','loboN','ursoB','gaviao','nevasca'];
    if(!MAPS.covil.portals.passo||!MAPS.passo.portals.covil)throw 'o Covil não leva ao Passo da Serra';
    for(const id of['passo','picos','geleira']){for(const[tp]of MAPS[id].mons)if(!nev.includes(tp))throw id+' tem '+tp;if(MAPS[id].theme!==14)throw id+' sem neve';}
    switchMapNow('altaforja',null);if(MAPS.altaforja.wallStyle!=='granito')throw 'sem muralha de granito';const sp={};for(const r of objRows)for(const o of r)sp[o.spr]=(sp[o.spr]||0)+1;
-   for(const k of['grandeForja','minaSelada','torreG','muroHG'])if(!sp[k])throw 'falta '+k;const[fx,fy]=MAPS.altaforja.forja;if(!REACH[(fy+1)*W+fx])throw 'a frente da Grande Forja não se alcança';
+   for(const k of['grandeForja','torreG','muroHG'])if(!sp[k])throw 'falta '+k;if(!sp.minaSelada&&!sp.minaAberta)throw 'falta a mina';const[fx,fy]=MAPS.altaforja.forja;if(!REACH[(fy+1)*W+fx])throw 'a frente da Grande Forja não se alcança';
    const L=mundoPos().pos;if(L.altaforja[0]<=L.arcadia[0]||L.altaforja[1]>=L.covil[1])throw 'Altaforja devia ficar acima do Covil e à direita de Arcádia';
-   const ms=MISS.filter(q=>q.city==='altaforja');if(ms.length<5)throw 'só '+ms.length+' missões em Altaforja';for(const q of ms)if(!nev.includes(q.mat))throw q.id+' pede material de fora';info(ms.length+' missões em Altaforja');});
+   const ms=MISS.filter(q=>q.city==='altaforja');if(ms.length<5)throw 'só '+ms.length+' missões em Altaforja';for(const q of ms)if(!nev.includes(q.mat)&&!['ratazana','mineiroA','besouroP','escoria','sentinelaF'].includes(q.mat))throw q.id+' pede material de fora';info(ms.length+' missões em Altaforja');});
   t('Teleporte do menu de testes (?dev): apelidos achados e chegada na praça das cidades',()=>{for(const a in TPA)if(!MAPS[TPA[a]])throw a+' leva a um mapa que não existe';
    for(const[q,id]of[['sahrem','sahrem'],['sahrem_dungeon01','tumba1'],['sahrem_field04','dunasS'],['pinheiral_field07','encosta7'],['@x',null],['Pântano','pantano'],['torreArcadia','torreArcadia'],['porto_field02','naufragios'],['altaforja_field03','geleira']])if(tpFind(q)!==id)throw q+' achou '+tpFind(q);
    for(const c in TPREG){switchMapNow(c,'@centro');const j=Math.floor(P.y/TILE)*W+Math.floor(P.x/TILE);if(solid[j]||!REACH[j])throw 'em '+c+' o herói chega em lugar bloqueado';}
@@ -483,7 +514,7 @@
    missAction('entregar',m.id);P.ped[r.id]=2;diaTab='feitas';renderDiario();if(!tx().includes(m.t)||!tx().includes(r.t)||!tx().includes('1 vez'))throw 'faltou o que foi concluído';
    diaTab='abertas';P.miss=JSON.parse(JSON.stringify({on:[],cd:{}}));renderDiario();closeAll();info('diário: '+diaAbertas().length+' abertas, '+diaFeitas().length+' concluídas');});
   t('mapa do mundo: abre no M, todo mapa de fora tem um quadro e o herói aparece no lugar certo',()=>{const L=mundoPos(),cel={};
-   for(const id in MAPS){const M=MAPS[id];if(M.interior||!(M.town||M.lv))continue;if(id.startsWith('tumba')||id.startsWith('arquivo'))continue;if(!L.pos[id])throw id+' fora do mapa do mundo';const k=L.pos[id]+'';if(cel[k])throw id+' no mesmo quadro de '+cel[k];cel[k]=id;}
+   for(const id in MAPS){const M=MAPS[id];if(M.interior||!(M.town||M.lv))continue;if(id.startsWith('tumba')||id.startsWith('arquivo')||id.startsWith('mina')||id.startsWith('gruta'))continue;if(!L.pos[id])throw id+' fora do mapa do mundo';const k=L.pos[id]+'';if(cel[k])throw id+' no mesmo quadro de '+cel[k];cel[k]=id;}
    switchMapNow('tumba2',null);if(mundoOnde()[0]!=='sahrem')throw 'na tumba, o herói devia aparecer em Sahrem';
    const gi=Object.keys(MAPS).find(k=>MAPS[k].interior&&MAPS[k].city==='pinheiral');if(gi){switchMapNow(gi,null);if(mundoOnde()[0]!=='pinheiral')throw 'num interior de Pinheiral, o herói devia aparecer em Pinheiral';}
    switchMapNow('orla',null);delete MUNDO_TH.orla;dispatchEvent(new KeyboardEvent('keydown',{key:'m'}));if($('mundo').classList.contains('hidden'))throw 'M não abriu o mapa do mundo';

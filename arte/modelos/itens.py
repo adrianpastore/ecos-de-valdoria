@@ -616,6 +616,73 @@ def K_hidromel(b):
     box('rotulo', (4.8, 0.4, 3.0), (0, -3.4, 3.6), '#f4ecd8', G('rot', b), bevel=0.2); box('abelha', (1.4, 0.4, 1.0), (0, -3.65, 3.7), '#3a2a1a', G('ab', b), bevel=0)
     brilho(b, -1.9, 6.2, 0.6, -3.3)
 
+# a Mina Selada de Altaforja (js/41, 08/12/2026)
+def M_ratazana(b):
+    r = G('rabo', b); P = espiral(0.4, 5.6, 4.8, 1.0, -150, 200, 12)
+    for i in range(len(P) - 1): rr = 1.3 - i*0.09; seg('r%d' % i, P[i], P[i + 1], rr, max(0.25, rr - 0.09), CM('ratazana'), r, n=8)
+    sph('toco', 1.5, (P[0][0], 0, P[0][1]), '#6a5e58', G('pelo', b), lumpy=0.3, seed=1)
+def M_mineiroA(b):
+    l = G('lamp', b); box('base', (6.0, 4.4, 1.4), (0, 0, 1.2), '#3a3e48', l, bevel=0.3)
+    cone('vidro', 2.6, 2.6, 6.0, (0, 0, 5.2), '#a8e8e0', l, seg=10); box('teto', (5.6, 4.2, 1.2), (0, 0, 8.8), '#3a3e48', l, bevel=0.3)
+    for k in (-1, 1): seg('grade%d' % k, (k*2.6, -1.8, 2.0), (k*2.6, -1.8, 8.4), 0.3, 0.3, '#3a3e48', l, n=4)
+    seg('alca', (-2.2, 0, 9.6), (2.2, 0, 9.6), 0.35, 0.35, '#5a5e6a', l, n=4); chama(G('fogo', b), base='#7ab0a8', miolo='#e8fff8', H=4.4, R=1.4)
+def M_besouroP(b):
+    m = G('mand', b)
+    for k in (-1, 1): chapa('mand%d' % k, perfil(10, 3.2, 0.2, k*0.18, 8), 1.6, CM('besouroP'), m, off=(k*2.6, 1.0), ang=k*-14, bev=0.4)
+    sph('ponta_l', 0.7, (-3.6, -0.8, 10.4), '#ff9a3a', G('lasca', b))
+def M_escoria(b):
+    e = G('escoria', b); sph('bloco', 1, (0, 0, 4.0), '#5a3a2a', e, s=(5.4, 3.6, 3.8), lumpy=0.8, seed=4)
+    for i, (x, z) in enumerate(((-1.8, 5.4), (1.4, 3.0), (2.6, 5.8))): sph('veio%d' % i, 0.9, (x, -2.6, z), CM('escoria'), e, s=(1.6, 0.5, 0.6))
+    brilho(b, -1.0, 6.8, 0.7, -3.2)
+def M_sentinelaF(b):
+    g = G('eng', b); cone('roda', 4.6, 4.6, 1.8, (0, 0, 5.6), CM('sentinelaF'), g, rot=(math.pi/2, 0, 0), seg=10)
+    for i in range(8): a = i*math.pi/4; box('dente%d' % i, (1.6, 1.6, 1.6), (5.2*math.cos(a), 0, 5.6 + 5.2*math.sin(a)), CM('sentinelaF'), g, bevel=0.2, rot=(0, -a, 0))
+    cone('eixo', 1.4, 1.4, 2.4, (0, 0, 5.6), '#2a2a30', G('eixoG', b), rot=(math.pi/2, 0, 0), seg=8)
+def M_korvath(b):
+    l = G('lingote', b); box('lingote', (10, 4.0, 5.4), (0, 0, 3.4), CM('korvath'), l, bevel=0.6)
+    cone('circulo', 2.0, 2.0, 0.5, (0, -2.1, 3.6), '#8a4ad8', G('circ', b), rot=(math.pi/2, 0, 0), seg=16)
+    cone('vazio', 1.3, 1.3, 0.6, (0, -2.25, 3.6), 'void', G('vaz', b), rot=(math.pi/2, 0, 0), seg=16)
+def K_ratazana(b):
+    q = G('queijo', b); chapa('queijo', [(-5.2, 0.5), (5.2, 0.5), (5.2, 5.6), (-5.2, 8.4)], 4.0, CK('ratazana'), q, bev=0.4)
+    for i, (x, z) in enumerate(((-2.4, 3.0), (1.8, 4.2), (3.6, 2.0))): sph('furo%d' % i, 0.8, (x, -2.0, z), '#a8862a', G('furos', b), s=(1, 0.4, 1))
+    sph('mordida', 1.8, (5.2, 0, 5.4), '#a8862a', G('mord', b), s=(1, 1.2, 1))
+def K_mineiroA(b): frasco(b, CK('mineiroA'), larg=1.0, vidro='#d8e8c0')
+def K_besouroP(b):
+    e = G('casca', b); sph('casca', 1, (0, 0, 5.4), CK('besouroP'), e, s=(5.0, 2.6, 5.4), cut=lambda v: v.y > 0.3)
+    cone('broca', 1.4, 0.1, 4.0, (0, -1.2, 11.6), '#c8d0dc', G('broca', b), seg=8); brilho(b, -2.2, 7.8, 0.9, -2.4)
+def K_escoria(b): frasco(b, CK('escoria'), alto=True, larg=1.1)
+def K_sentinelaF(b):
+    m = G('mola', b); P = [(math.cos(t*0.9)*3.2, 1.6 + t*0.55) for t in range(18)]
+    for i in range(len(P) - 1): seg('m%d' % i, (P[i][0], -math.sin(i*0.9)*1.2, P[i][1]), (P[i + 1][0], -math.sin((i + 1)*0.9)*1.2, P[i + 1][1]), 0.5, 0.5, CK('sentinelaF'), m, n=6)
+
+# a Gruta do Silente, no Porto (js/42, 08/12/2026)
+def M_enguia(b):
+    e = G('pele', b); P = espiral(0, 5.6, 4.6, 1.4, -160, 160, 12)
+    for i in range(len(P) - 1): seg('p%d' % i, P[i], P[i + 1], 1.4 - i*0.08, 1.3 - i*0.08, CM('enguia'), e, n=8)
+    for i in range(3): sph('fa%d' % i, 0.5, (P[i*3 + 1][0], -1.4, P[i*3 + 1][1]), '#7ae8ff', G('faiscas', b))
+def M_marujoF(b):
+    a = G('brinco', b); cone('aro', 3.4, 3.4, 0.8, (0, 0, 6.0), CM('marujoF'), a, rot=(math.pi/2, 0, 0), seg=16)
+    cone('furo', 2.4, 2.4, 1.0, (0, 0, 6.0), 'void', G('furo', b), rot=(math.pi/2, 0, 0), seg=16); brilho(b, -2.2, 8.0, 0.6, -1.0)
+def M_coralV(b):
+    g = G('coral', b)
+    for i, (x, h, r) in enumerate(((-2.4, 9, -0.3), (0.4, 11, 0.1), (2.8, 8, 0.4))):
+        seg('r%d' % i, (x*0.4, 0, 1.0), (x, 0, h), 0.9, 0.5, CM('coralV'), g, n=6); sph('pt%d' % i, 0.7, (x, 0, h), '#ffb0b0', g)
+def M_eremita(b):
+    c = G('concha', b)
+    for i in range(6): a = i*1.1; r = 3.4 - i*0.45; sph('v%d' % i, r, (math.cos(a)*1.2, 0, 4.0 + i*1.1 + math.sin(a)*0.8), CM('eremita') if i % 2 else '#a8986a', c)
+def M_morvane(b):
+    l = G('lant', b); box('corpo', (5.2, 4.0, 6.4), (0, 0, 4.6), '#3a3e48', l, bevel=0.4)
+    sph('luz', 1.6, (0, -1.8, 4.6), CM('morvane'), G('luzG', b), s=(1, 0.5, 1.3))
+    cone('teto', 3.4, 0.6, 2.2, (0, 0, 8.8), '#3a3e48', l, seg=8); seg('alca', (-1.6, 0, 10), (1.6, 0, 10), 0.35, 0.35, '#8ab0b0', l, n=4)
+def K_enguia(b): frasco(b, CK('enguia'), alto=True, larg=1.0)
+def K_marujoF(b): frasco(b, CK('marujoF'), larg=1.2, vidro='#c89a5a')
+def K_coralV(b):
+    g = G('coral', b)
+    for i, (x, h) in enumerate(((-2.2, 8), (0.6, 10), (2.6, 7))): seg('r%d' % i, (x*0.4, 0, 1.0), (x, 0, h), 0.9, 0.5, CK('coralV'), g, n=6); sph('pt%d' % i, 0.7, (x, 0, h), '#ffb0b0', g)
+def K_eremita(b):
+    c = G('concha', b); sph('c', 1, (0, 0, 5.0), CK('eremita'), c, s=(5.0, 2.4, 4.6), cut=lambda v: v.y > 0.3)
+    for i in range(4): box('raia%d' % i, (0.4, 0.4, 7.0), (-2.4 + i*1.6, -2.3, 5.0), '#a8986a', G('raias', b), bevel=0, rot=(0, (i - 1.5)*0.2, 0))
+
 ITENS = {}
 for _k in list(globals()):
     if _k.startswith('M_'): ITENS['mat_' + _k[2:]] = globals()[_k]

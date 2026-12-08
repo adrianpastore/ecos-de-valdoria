@@ -339,6 +339,8 @@ function genWorld(id){const M=MAPS[id],z=M.theme||0,rng=mulberry32(M.seed);const
     if(z===10){const row=Math.floor(Y/8),seam=Y%8===0||(X+(row%2)*8)%16===0;col=seam?gp[2]:(X>>4)%2^row%2?gp[0]:gp[1];if(!seam&&rng()<.05)col=gp[3];} // lajes de pedra (Torre de Arcádia, 21)
     if(z===15){const row=Math.floor(Y/8),seam=Y%8===0||(X+(row%2)*8)%16===0;col=seam?gp[2]:(X>>4)%2^row%2?gp[0]:gp[1];if((tx*73+ty*151)%17===0&&((px===8&&py>3&&py<12)||(py===6&&px>5&&px<11)||(px-py===2&&px>7&&px<12)))col=[74,140,190];} // lajes azuladas com runas apagadas (Arquivo Selado, 37)
     if(z===12){const row=Math.floor(Y/8),seam=Y%8===0||(X+(row%2)*8)%16===0;col=seam?gp[2]:(X*3+Y*5)%37===0?gp[3]:row%3===1?gp[1]:gp[0];} // lajes de arenito (tumba de Sahrem, 25)
+    if(z===17){const w=n2(tx+px/16,ty+py/16);if(w<.3)col=w<.27?[42,92,110]:[60,120,136];if(w<.27&&(tx*13+ty*7+px*3+py)%41===0)col=[180,230,240];} // pedra molhada com poças da maré (Gruta do Silente, 42)
+    if(z===16){const w=n2(tx+px/16,ty+py/16);if(Math.abs(w-.5)<.006)col=[232,120,40];else if(Math.abs(w-.5)<.014)col=[110,60,36];else if((tx*31+ty*17+px*5+py*3)%61===0)col=gp[3];} // terra batida com veios de brasa (Mina Selada, 41)
     if(z===4){const w=n2(tx+px/16,ty+py/16);if(Math.abs(w-.5)<.016)col=[255,110,30];else if(Math.abs(w-.5)<.03)col=[150,48,20];}}
    else if(g===G.PATH&&BRG[i])col=bridgeCol(i,px,py,z,gp);
    else if(g===G.PATH){const p=PCr[z];const r=rng();col=r<.12?p[1]:r<.18?p[2]:p[0];const e=edge(tx,ty,px,py,g);if(e<3&&rng()<(3-e)/4)col=gp[0];}

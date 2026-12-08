@@ -28,7 +28,7 @@ function diaFeitas(){const L=[],D=P.miss.done||{};
 const diaCard=e=>`<div class="mcard${e.ok?' pronta':''}" style="border-left:5px solid ${e.cor}"><div class="mt"><b>${e.t}</b><small>${e.s}</small></div><p>${e.p}</p>`+
  (e.prog||[]).map(([n,a,b])=>`<div class="mr"><span>${n}</span><span>${Math.min(a,b)}/${b}${a>=b?' ✔':''}</span></div><div class="dbar"><i style="width:${Math.min(100,a/b*100)}%"></i></div>`).join('')+`</div>`;
 function renderDiario(){const B=$('diarioBody'),A=diaAbertas(),F=diaFeitas(),nv=diaNovos();
- $('diarioTabs').innerHTML=[['abertas','Em andamento',A.length],['feitas','Concluídas',F.length],['ecos','Os Ecos',ecoN()+'/7']].map(([k,n,c])=>`<button class="btn sm tab${diaTab===k?' on':''}" data-d="${k}">${n} (${c})</button>`).join('');
+ $('diarioTabs').innerHTML=[['abertas','Em andamento',A.length],['feitas','Concluídas',F.length],['ecos','Os Ecos',ecoN()+'/'+Object.keys(ECOS.p).length]].map(([k,n,c])=>`<button class="btn sm tab${diaTab===k?' on':''}" data-d="${k}">${n} (${c})</button>`).join('');
  $('diarioTabs').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diaTab=b.dataset.d;renderDiario();});
  B.innerHTML=diaTab==='ecos'?ecoDiario():diaTab==='abertas'?(A.length?A.map(diaCard).join(''):`<p class="flav">Nenhuma tarefa em andamento. O mural da Guilda de cada cidade sempre tem trabalho, e quem tem um "!" em cima pede ajuda.</p>`)+(nv?`<h3 class="dsub">Quem precisa de ajuda</h3><ul class="dnov">${nv}</ul>`:'')
   :F.length?F.map(diaCard).join(''):`<p class="flav">Nada concluído ainda. Toda grande história começa com uma tarefa pequena.</p>`;}
