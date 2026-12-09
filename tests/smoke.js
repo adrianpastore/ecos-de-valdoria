@@ -522,7 +522,7 @@
    const pin=$('mundoPin').style;if(!pin.left||!pin.top)throw 'sem a marca do herói';closeAll();info('mapa do mundo: '+L.ids.length+' quadros, '+L.cols+'×'+L.rows);});
   t('música (43): temas montados, notas válidas, tema por mapa e botão de som',()=>{for(const k in TEMAS){const T=TEMAS[k];if(!T.len)throw k+' sem notas';
    for(const s of T.ordem){const S=T.sec[s];let L=null;for(const i in S){if(!MUSV[i])throw k+'/'+s+': instrumento '+i+' sem volume';const f=faixa(S[i]);if(L===null)L=f.length;else if(f.length!==L)throw k+'/'+s+'/'+i+': '+f.length+' passos, esperado '+L;
-    for(const x of f)if(x&&i!=='tb'&&!nFreq(x[0]))throw k+'/'+s+'/'+i+': nota inválida '+x[0];}}}
+    for(const x of f)if(x&&i!=='tb'&&x[0].split('+').some(n=>!nFreq(n)))throw k+'/'+s+'/'+i+': nota inválida '+x[0];}}}
    if(temaDe('valdor')!=='valdor')throw 'Valdor sem música';const gi=Object.keys(MAPS).find(id=>MAPS[id].interior&&MAPS[id].city==='valdor');if(gi&&temaDe(gi)!=='valdor')throw 'interior de Valdor sem a música da vila';
    if(temaDe('floresta')!==null&&!TEMAS[temaDe('floresta')])throw 'tema da floresta não existe';
    const ant=localStorage.getItem(SOMKEY),on=SOM.on;try{setSom(false);if(JSON.parse(localStorage.getItem(SOMKEY)).on!==false)throw 'não guardou desligado';if($('somBtn').textContent.indexOf('🔇')<0)throw 'botão não mostrou 🔇';setSom(true);if($('somBtn').textContent.indexOf('🔊')<0)throw 'botão não mostrou 🔊';}

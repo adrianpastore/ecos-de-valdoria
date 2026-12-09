@@ -1,6 +1,6 @@
 // ===== Música (09/12/2026, pedido do dono: "feita no código") =====
 // Tudo é tocado na hora pelo navegador (Web Audio): sem arquivo de som e sem direitos autorais.
-// MUSI = instrumentos (flauta, harpa, baixo, tambor), MUSC = acordes, TEMAS = músicas.
+// MUSI = instrumentos (flauta, harpa, baixo, cordas de fundo, tambor), MUSC = acordes, TEMAS = músicas.
 // Cada tema tem seções (compassos de 6 colcheias, como uma balada de taverna em 6/8) e a ordem delas.
 // Notação de uma faixa: notas separadas por espaço, "D5*2" dura 2 colcheias, "." é pausa de 1, "|" é só para ler.
 // temaDe(id) diz que música toca num mapa (null = silêncio); a troca de mapa faz uma sumir e a outra entrar.
@@ -14,6 +14,7 @@ function nFreq(n){const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);if(!m)return 0;const s
 const MUSC={D:[['D2','A2'],['D3','A3','D4','F#4']],G:[['G2','D3'],['G2','D3','G3','B3']],Em:[['E2','B2'],['E3','B3','E4','G4']],
  A:[['A2','E2'],['A2','E3','A3','C#4']],C:[['C2','G2'],['C3','G3','C4','E4']],Am:[['A2','E2'],['A2','E3','A3','C4']],Bm:[['B2','F#2'],['B2','F#3','B3','D4']]};
 function harpaDe(cs){return cs.map(c=>{const a=MUSC[c][1];return [a[0],a[1],a[2],a[3],a[2],a[1]].join(' ');}).join(' | ');}
+function fundoDe(cs){return cs.map(c=>MUSC[c][1].slice(1).join('+')+'*6').join(' | ');}// cordas de fundo: o acorde inteiro no compasso
 function baixoDe(cs){return cs.map(c=>{const b=MUSC[c][0];return b[0]+'*3 '+b[1]+'*3';}).join(' | ');}
 // ---- Tema de Valdor: "A Praça ao Entardecer" (original; clima de balada de marinheiro, flauta e harpa) ----
 const VALDOR_C={A1:['D','G','Em','A','D','C','Em','A'],A2:['D','G','Em','A','D','C','A','D'],B1:['D','Em','C','Am','D','G','C','A'],B2:['D','Em','C','Am','D','G','A','D']};
@@ -24,9 +25,9 @@ const TEMAS={valdor:{bpm:100,passo:3,ordem:['A1','A2','B1','B2'],sec:{
   tb:'K . k K . k | K . k K . k | K . k K . k | K . k K k k | K . k K . k | K . k K . k | K . k K . k | K . . K k k'},
  B2:{fl:'F#5*2 E5 D5*2 F#5 | G5*2 F#5 E5*3 | D5*2 C5 B4*2 D5 | A4*4 B4 C5 | D5*2 F#5 A5*2 F#5 | G5 F#5 E5 D5*2 B4 | E5*2 F#5 E5 D5 C#5 | D5*6',
   tb:'K . k K . k | K . k K . k | K . k K . k | K . k K k k | K . k K . k | K . k K . k | K . k K . k | K . . . . .'}}}};
-for(const s in VALDOR_C){const S=TEMAS.valdor.sec[s];S.hp=harpaDe(VALDOR_C[s]);S.bx=baixoDe(VALDOR_C[s]);}
+for(const s in VALDOR_C){const S=TEMAS.valdor.sec[s];S.hp=harpaDe(VALDOR_C[s]);S.bx=baixoDe(VALDOR_C[s]);S.pd=fundoDe(VALDOR_C[s]);}
 // volume de cada instrumento
-const MUSV={fl:.30,hp:.20,bx:.30,tb:.42};
+const MUSV={fl:.30,hp:.34,bx:.42,tb:.32,pd:.075};
 // ---- monta a lista de notas de um tema: ev[passo] = [[instrumento, notas, duração em passos, força]] ----
 function faixa(txt){const out=[];for(const tk of txt.split(/\s+/)){if(!tk||tk==='|')continue;if(tk==='.'){out.push(null);continue;}
  const [n,d]=tk.split('*'),k=+d||1;out.push([n,k]);for(let i=1;i<k;i++)out.push(0);}return out;}
@@ -36,29 +37,64 @@ function montaTema(T){const ev=[];let base=0;for(const s of T.ordem){const S=T.s
 for(const k in TEMAS)montaTema(TEMAS[k]);
 function temaDe(id){const M=MAPS[id];if(!M)return null;const c=M.city||id;return TEMAS[c]?c:null;}
 // ---- instrumentos (ac = contexto de áudio, d = destino, t = início, f = frequência, du = duração em s, v = força) ----
-function env(ac,t,a,v,du,rel){const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,du-rel));g.gain.linearRampToValueAtTime(0,t+du);return g;}
+// 09/12/2026, pedido do dono ("8bit demais"): cordas simuladas de verdade (Karplus-Strong: um ruído curto que ecoa
+// num laço do tamanho da onda e vai perdendo o brilho, como uma corda beliscada), flauta com sopro, cordas de fundo.
+const SOMC=new WeakMap();// cache por contexto: cordas já calculadas, forma de onda da flauta e ruído
+function somC(ac){let c=SOMC.get(ac);if(!c){c={corda:{},ruido:null,onda:null};SOMC.set(ac,c);}return c;}
+// corda beliscada: f = frequência, seg = duração do buffer, bri = brilho do belisco (0 a 1), t60 = tempo para sumir
+function corda(ac,f,seg,bri,t60){const C=somC(ac),key=f.toFixed(2)+'/'+bri+'/'+t60;if(C.corda[key])return C.corda[key];
+ const sr=ac.sampleRate,n=sr*seg|0,b=ac.createBuffer(1,n,sr),y=b.getChannelData(0),D=sr/f-.5,P=Math.ceil(D)+2,rho=Math.pow(.001,1/(sr*t60));
+ let s=Math.round(f*7)|1;const r=()=>(s=(s*16807)%2147483647)/2147483647*2-1;
+ const x=new Float32Array(P);let lp=0;for(let i=0;i<P;i++){lp+=(r()-lp)*bri;x[i]=lp;}// belisco: ruído, mais escuro com bri baixo
+ const pk=Math.max(1,Math.round(D*.14));for(let i=P-1;i>=pk;i--)x[i]-=x[i-pk]*.9;// ponto do belisco (perto da ponta da corda)
+ const rd=p=>{if(p<0)return 0;const i0=p|0,fr=p-i0;return y[i0]*(1-fr)+(y[i0+1]||0)*fr;};let pico=0;
+ for(let i=0;i<n;i++){const v=(i<P?x[i]:0)+rho*.5*(rd(i-D)+rd(i-D-1));y[i]=v;const a=Math.abs(v);if(a>pico)pico=a;}
+ const fim=Math.min(n,sr*.08|0);for(let i=0;i<n;i++){y[i]/=pico||1;if(i>n-fim)y[i]*=(n-i)/fim;}return C.corda[key]=b;}
+function ruido(ac){const C=somC(ac);if(C.ruido)return C.ruido;const n=ac.sampleRate*2|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
+ let s=99;for(let i=0;i<n;i++)x[i]=(s=(s*16807)%2147483647)/2147483647*2-1;return C.ruido=b;}
+function ondaFl(ac){const C=somC(ac);if(!C.onda){const re=new Float32Array([0,0,0,0,0,0]),im=new Float32Array([0,1,.42,.16,.07,.03]);C.onda=ac.createPeriodicWave(re,im);}return C.onda;}
+const MUSP={fl:.18,hp:-.28,bx:0,tb:.1,pd:0};// posição de cada instrumento entre os dois lados
+function saida(ac,d,ins){if(!ac.createStereoPanner||!MUSP[ins])return d;const p=ac.createStereoPanner();p.pan.value=MUSP[ins];p.connect(d);return p;}
+function toca(ac,buf,t,ate,g,d){const b=ac.createBufferSource();b.buffer=buf;b.connect(g);g.connect(d);b.start(t);if(ate)b.stop(ate);}
 const MUSI={
- fl(ac,d,t,f,du,v){const o=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain(),lp=ac.createBiquadFilter();
-  o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.18;lf.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+Math.min(.35,du));
-  lf.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);lp.type='lowpass';lp.frequency.value=2600;const e=env(ac,t,.05,v,du+.06,.1);
-  o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(e);e.connect(d);for(const x of[o,o2,lf]){x.start(t);x.stop(t+du+.1);}},
- hp(ac,d,t,f,du,v){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.002;
-  lp.type='lowpass';lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(700,t+.6);const L=1.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+L);
-  const g2=ac.createGain();g2.gain.value=.25;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(d);o.start(t);o2.start(t);o.stop(t+L);o2.stop(t+L);},
- bx(ac,d,t,f,du,v){const o=ac.createOscillator(),lp=ac.createBiquadFilter();o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=600;
-  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(v*.35,t+du*.8);g.gain.linearRampToValueAtTime(0,t+du+.05);
-  o.connect(lp);lp.connect(g);g.connect(d);o.start(t);o.stop(t+du+.08);},
- tb(ac,d,t,n,du,v){const forte=n==='K',o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(forte?130:190,t);o.frequency.exponentialRampToValueAtTime(forte?55:90,t+.14);
-  const vv=v*(forte?1:.35);g.gain.setValueAtTime(vv,t);g.gain.exponentialRampToValueAtTime(.001,t+(forte?.32:.14));o.connect(g);g.connect(d);o.start(t);o.stop(t+.35);
-  const nb=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.05|0,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
-  nb.buffer=b;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=forte?900:1800;const ng=ac.createGain();ng.gain.value=vv*.25;nb.connect(bp);bp.connect(ng);ng.connect(d);nb.start(t);}};
-function eco(ac){const c=ac.createConvolver(),n=ac.sampleRate*1.8|0,b=ac.createBuffer(2,n,ac.sampleRate);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647*2-1;
- for(let ch=0;ch<2;ch++){const x=b.getChannelData(ch);for(let i=0;i<n;i++)x[i]=r()*Math.pow(1-i/n,3);}c.buffer=b;return c;}
+ // flauta de madeira: onda suave, entrada com sopro ("chiff"), sopro baixinho por baixo e vibrato que chega devagar
+ fl(ac,d,t,f,du,v){d=saida(ac,d,'fl');const o=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),lp=ac.createBiquadFilter(),e=ac.createGain(),L=du+.12;
+  o.setPeriodicWave(ondaFl(ac));o.frequency.setValueAtTime(f*.988,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);
+  lf.frequency.value=4.6+Math.random()*.6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+Math.min(.22,du*.5));lg.gain.linearRampToValueAtTime(f*.0045,t+Math.min(.7,du));lf.connect(lg);lg.connect(o.frequency);
+  lp.type='lowpass';lp.frequency.value=3800;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.07);e.gain.linearRampToValueAtTime(v*.85,t+Math.max(.08,du*.6));e.gain.linearRampToValueAtTime(0,t+L);
+  o.connect(lp);lp.connect(e);e.connect(d);o.start(t);lf.start(t);o.stop(t+L+.02);lf.stop(t+L+.02);
+  const bp=ac.createBiquadFilter(),bg=ac.createGain();bp.type='bandpass';bp.frequency.value=f*1.6;bp.Q.value=1.4;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(v*.5,t+.03);bg.gain.linearRampToValueAtTime(v*.07,t+.12);bg.gain.linearRampToValueAtTime(0,t+L);
+  const nb=ac.createBufferSource();nb.buffer=ruido(ac);nb.connect(bp);bp.connect(bg);bg.connect(d);nb.start(t,Math.random()*1.5);nb.stop(t+L+.02);},
+ // harpa: corda beliscada que soa até sumir
+ hp(ac,d,t,f,du,v){d=saida(ac,d,'hp');const g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;g.gain.value=v;g.connect(lp);lp.connect(d);
+  toca(ac,corda(ac,f,2.6,.55,2.6),t,0,ac.createGain(),g);},
+ // baixo de cordas (dedilhado grave, como um contrabaixo de taverna), abafado ao fim da nota
+ bx(ac,d,t,f,du,v){d=saida(ac,d,'bx');const g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+du);g.gain.linearRampToValueAtTime(0,t+du+.18);g.connect(lp);lp.connect(d);
+  toca(ac,corda(ac,f,1.8,.3,1.6),t,t+du+.2,ac.createGain(),g);
+  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.value=f;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(v*.35,t+.02);og.gain.exponentialRampToValueAtTime(v*.08,t+du);og.gain.linearRampToValueAtTime(0,t+du+.18);
+  o.connect(og);og.connect(d);o.start(t);o.stop(t+du+.2);},
+ // cordas de fundo: acorde de serras levemente desafinadas, abafadas, que entram e saem devagar (f = lista de frequências)
+ pd(ac,d,t,fs,du,v){d=saida(ac,d,'pd');const lp=ac.createBiquadFilter(),e=ac.createGain(),L=du+.9;lp.type='lowpass';lp.frequency.value=1150;lp.Q.value=.4;
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.55);e.gain.setValueAtTime(v,t+du);e.gain.linearRampToValueAtTime(0,t+L);lp.connect(e);e.connect(d);
+  const k=1/fs.length;for(const f of fs)for(const c of[-7,6]){const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=c+Math.random()*3;og.gain.value=k*.5;o.connect(og);og.connect(lp);o.start(t);o.stop(t+L+.05);}},
+ // tambor de pele (bodhrán): batida grave com pele e um toque leve na borda
+ tb(ac,d,t,n,du,v){d=saida(ac,d,'tb');const forte=n==='K',vv=v*(forte?1:.4);
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(forte?115:210,t);o.frequency.exponentialRampToValueAtTime(forte?58:120,t+.18);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vv,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+(forte?.45:.16));o.connect(g);g.connect(d);o.start(t);o.stop(t+.5);
+  const nb=ac.createBufferSource(),f2=ac.createBiquadFilter(),ng=ac.createGain();nb.buffer=ruido(ac);f2.type=forte?'lowpass':'bandpass';f2.frequency.value=forte?500:1400;f2.Q.value=forte?.7:1.2;
+  ng.gain.setValueAtTime(vv*(forte?.5:.6),t);ng.gain.exponentialRampToValueAtTime(.001,t+(forte?.12:.07));nb.connect(f2);f2.connect(ng);ng.connect(d);nb.start(t,Math.random()*1.5);nb.stop(t+.15);}};
+// sala: eco de ~2,8 s que vai escurecendo, com um respiro de 25 ms antes
+function eco(ac){const c=ac.createConvolver(),sr=ac.sampleRate,n=sr*2.8|0,pre=sr*.025|0,b=ac.createBuffer(2,n,sr);
+ for(let ch=0;ch<2;ch++){let s=7+ch*13;const r=()=>(s=(s*16807)%2147483647)/2147483647*2-1,x=b.getChannelData(ch);let lp=0;
+  for(let i=pre;i<n;i++){const q=(i-pre)/(n-pre);lp+=(r()-lp)*(.9-.75*q);x[i]=lp*Math.pow(1-q,2.4)*(i<pre+sr*.01?(i-pre)/(sr*.01):1);}}c.buffer=b;return c;}
 // toca o passo i do tema T no instante t (usado ao vivo e pela prévia)
 function tocaPasso(ac,d,T,i,t){const sp=60/T.bpm/T.passo,evs=T.ev[i%T.len];if(!evs)return;
- for(const [ins,n,k] of evs){const v=MUSV[ins]*(.88+Math.random()*.24);if(ins==='tb')MUSI.tb(ac,d,t,n,sp,v);else{const f=nFreq(n);if(f)MUSI[ins](ac,d,t,f,k*sp*.95,v);}}}
+ for(const [ins,n,k] of evs){const v=MUSV[ins]*(.88+Math.random()*.24);if(ins==='tb'){MUSI.tb(ac,d,t,n,sp,v);continue;}const tt=t+Math.random()*.012;// um tiquinho fora do tempo, como gente tocando
+  if(ins==='pd'){const fs=n.split('+').map(nFreq).filter(x=>x);if(fs.length)MUSI.pd(ac,d,tt,fs,k*sp,v);}else{const f=nFreq(n);if(f)MUSI[ins](ac,d,tt,f,k*sp*.95,v);}}}
 // liga as saídas: tudo → mistura (com eco) → volume do tema (para trocar de música) → volume geral
-function mesa(ac,out){const mix=ac.createGain(),ec=eco(ac),wet=ac.createGain();wet.gain.value=.22;mix.connect(out);mix.connect(ec);ec.connect(wet);wet.connect(out);return mix;}
+function mesa(ac,out){const mix=ac.createGain(),ec=eco(ac),wet=ac.createGain(),cp=ac.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=3;cp.attack.value=.02;cp.release.value=.3;
+ cp.connect(out);wet.gain.value=.34;mix.connect(cp);mix.connect(ec);ec.connect(wet);wet.connect(cp);return mix;}
 // ---- ao vivo ----
 const MUS={ac:null,master:null,tocando:null,ger:null,mix:null,passo:0,prox:0,tm:0};
 function somVol(){return SOM.on?SOM.vol*.55:0;}
