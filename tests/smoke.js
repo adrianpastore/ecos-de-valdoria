@@ -520,6 +520,14 @@
    switchMapNow('orla',null);delete MUNDO_TH.orla;dispatchEvent(new KeyboardEvent('keydown',{key:'m'}));if($('mundo').classList.contains('hidden'))throw 'M não abriu o mapa do mundo';
    if(!MUNDO_TH.orla)throw 'não guardou a miniatura do lugar atual';if(!$('mundoInfo').textContent.includes('você está aqui'))throw 'faltou "você está aqui"';
    const pin=$('mundoPin').style;if(!pin.left||!pin.top)throw 'sem a marca do herói';closeAll();info('mapa do mundo: '+L.ids.length+' quadros, '+L.cols+'×'+L.rows);});
+  t('música (43): temas montados, notas válidas, tema por mapa e botão de som',()=>{for(const k in TEMAS){const T=TEMAS[k];if(!T.len)throw k+' sem notas';
+   for(const s of T.ordem){const S=T.sec[s];let L=null;for(const i in S){if(!MUSV[i])throw k+'/'+s+': instrumento '+i+' sem volume';const f=faixa(S[i]);if(L===null)L=f.length;else if(f.length!==L)throw k+'/'+s+'/'+i+': '+f.length+' passos, esperado '+L;
+    for(const x of f)if(x&&i!=='tb'&&!nFreq(x[0]))throw k+'/'+s+'/'+i+': nota inválida '+x[0];}}}
+   if(temaDe('valdor')!=='valdor')throw 'Valdor sem música';const gi=Object.keys(MAPS).find(id=>MAPS[id].interior&&MAPS[id].city==='valdor');if(gi&&temaDe(gi)!=='valdor')throw 'interior de Valdor sem a música da vila';
+   if(temaDe('floresta')!==null&&!TEMAS[temaDe('floresta')])throw 'tema da floresta não existe';
+   const ant=localStorage.getItem(SOMKEY),on=SOM.on;try{setSom(false);if(JSON.parse(localStorage.getItem(SOMKEY)).on!==false)throw 'não guardou desligado';if($('somBtn').textContent.indexOf('🔇')<0)throw 'botão não mostrou 🔇';setSom(true);if($('somBtn').textContent.indexOf('🔊')<0)throw 'botão não mostrou 🔊';}
+   finally{SOM.on=on;if(ant===null)localStorage.removeItem(SOMKEY);else localStorage.setItem(SOMKEY,ant);somBtns();}
+   info('música: '+Object.keys(TEMAS).length+' tema(s), Valdor com '+(TEMAS.valdor.len*60/TEMAS.valdor.bpm/TEMAS.valdor.passo).toFixed(0)+' s');});
   t('visual novo (Blender): todo desenho novo substitui um existente e desenha sem erro',()=>{const ant=ARTE.on;
    for(const k in ARTE.spr){const ar=/^arco([HV])_(\w+)_(\d)$/.exec(k);if(ar&&!SPR[k])reg(k,ar[1]==='H'?genArchH(+ar[3],ar[2]):genArchV(+ar[3],ar[2]==='madeira',ar[2])); // arcos dos portões: gerados com o mapa (14)
     if(!SPR[k])throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
