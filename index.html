@@ -36,6 +36,7 @@
   <button class="frame ib" id="attrBtn" aria-label="Atributos">📊<small>P</small><b id="attrBadge" class="badge"></b></button>
   <button class="frame ib" id="diaBtn" aria-label="Diário de missões">📜<small>J</small><b id="diaBadge" class="badge"></b></button>
   <button class="frame ib" id="mundoBtn" aria-label="Mapa do mundo">🗺<small>M</small></button>
+  <button class="frame ib" id="somBtn" aria-label="Ligar ou desligar a música">🔊<small>N</small></button>
   <button class="frame ib" id="helpBtn" aria-label="Ajuda">❓</button></div>
  <div id="banner"><b id="bT"></b><span id="bS"></span></div>
  <div id="tip" class="frame hidden"></div>
@@ -81,7 +82,7 @@
   <li>Na <b>Guilda de Valdor</b>, o mural tem missões: traga materiais dos monstros e ganhe ouro e XP</li>
   <li>No bar da Guilda, a <b>taverneira</b> vende tônicos: +5 num atributo por 10 minutos</li>
   <li>A bolsa tem 3 abas e um limite de <b>peso</b>: acima de 50% você não regenera, acima de 90% não luta</li>
-  <li><kbd>T</kbd> árvore de habilidades • <kbd>P</kbd> atributos • <kbd>I</kbd> bolsa • <kbd>J</kbd> diário de missões • <kbd>M</kbd> mapa do mundo • <kbd>Esc</kbd> fecha janelas</li>
+  <li><kbd>T</kbd> árvore de habilidades • <kbd>P</kbd> atributos • <kbd>I</kbd> bolsa • <kbd>J</kbd> diário de missões • <kbd>M</kbd> mapa do mundo • <kbd>N</kbd> liga e desliga a música • <kbd>Esc</kbd> fecha janelas</li>
   <li>Dois níveis: o de <b>Base</b> dá pontos de atributo (P) e o de <b>Classe</b> dá pontos de habilidade (T)</li>
  </ul>
  <p>Quanto mais longe da vila, mais fortes os monstros e melhores os baús. Os baús dourados no minimapa guardam saque. Cuidado: alguns baús mordem. No canto nordeste dorme o Wyrm Carmesim.</p>
@@ -92,6 +93,7 @@
  <p><button class="btn sm gold hidden" data-inst>📲 Instalar o jogo</button></p>
  <div class="ctlrow"><b>Seu herói</b><button class="btn sm gold" id="copiaBtn">💾 Guardar ou trazer uma cópia</button></div>
  <div class="ctlrow"><b>Qualidade</b><button class="btn sm" data-qual="auto">Automática</button><button class="btn sm" data-qual="alta">Alta</button><button class="btn sm" data-qual="leve">Leve (celular simples)</button></div>
+ <div class="ctlrow"><b>Música</b><button class="btn sm" data-som="on">Ligada</button><button class="btn sm" data-som="off">Desligada</button><input type="range" id="somVol" min="0" max="100" step="5" aria-label="Volume da música"></div>
  <div class="ctlrow"><b>Visual</b><button class="btn sm" data-arte="novo">Novo</button><button class="btn sm" data-arte="antigo">Clássico</button></div>
 </div>
 <div id="girar" class="overlay"><div><b>↻</b>Gire o celular para jogar deitado</div></div>
@@ -160,6 +162,7 @@
 <script src="js/40-servicos.js"></script>
 <script src="js/41-mina.js"></script>
 <script src="js/42-gruta.js"></script>
+<script src="js/43-musica.js"></script>
 <script src="img/arte/monstros.js"></script>
 <script src="img/arte/monstros_valdor.js"></script>
 <script src="img/arte/monstros_pinheiral.js"></script>
