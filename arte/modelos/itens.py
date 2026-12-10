@@ -683,7 +683,35 @@ def K_eremita(b):
     c = G('concha', b); sph('c', 1, (0, 0, 5.0), CK('eremita'), c, s=(5.0, 2.4, 4.6), cut=lambda v: v.y > 0.3)
     for i in range(4): box('raia%d' % i, (0.4, 0.4, 7.0), (-2.4 + i*1.6, -2.3, 5.0), '#a8986a', G('raias', b), bevel=0, rot=(0, (i - 1.5)*0.2, 0))
 
+# anéis (10/12/2026): o equipamento do slot anel, que não aparece no corpo. Um por anel-base (BASES.anel, pelo tierOf) e os 2 lendários (LEG.anel).
+# A pedra é R_o: o jogo pinta com a cor da raridade (RARC), como a gema das armas e dos elmos.
+def aro(par, cor, R=3.6, r=0.8, Z=4.6):
+    a = G('aro', par); tubo('aro', arco(0, Z, R, 0, 360, 24), r, r, cor, a, n=8); a.rotation_euler = (0, 0, math.radians(38)); return a
+def A_0(b): aro(b, '#c87a46', R=3.4, r=0.7); sph('pedra', 1.35, (0, -0.2, 8.5), 'R_o', G('pedraG', b))
+def A_1(b):
+    aro(b, 'prata', R=3.5, r=0.75); cone('engaste', 1.5, 1.1, 1.0, (0, 0, 8.3), 'prata', G('engaste', b), seg=12)
+    gema('pedra', 1.6, (0, 0, 9.8), 'R_o', G('pedraG', b), seg_=8)
+def A_2(b):
+    aro(b, 'ouro', R=3.5, r=0.95); e = G('engaste', b); cone('base', 1.6, 1.2, 0.9, (0, 0, 8.4), 'ouro', e, seg=12)
+    for i in range(4): a = math.radians(45 + i*90); seg('garra%d' % i, (math.cos(a)*1.3, math.sin(a)*1.3, 8.6), (math.cos(a)*1.5, math.sin(a)*1.5, 10.4), 0.3, 0.2, 'ouro', e, n=4)
+    gema('pedra', 1.7, (0, 0, 10.0), 'R_o', G('pedraG', b), seg_=8)
+    for s in (-1, 1): sph('bola%d' % s, 0.5, (s*2.3, -0.4, 7.6), 'ouro', e)
+def A_3(b):
+    aro(b, '#e8e4d8', R=3.6, r=0.85); e = G('engaste', b); cone('base', 1.9, 1.4, 1.0, (0, 0, 8.5), '#e8e4d8', e, seg=12)
+    gema('pedra', 2.0, (0, 0, 10.4), 'R_o', G('pedraG', b), seg_=8)
+    for s in (-1, 1): sph('safira%d' % s, 0.7, (s*2.5, -0.5, 7.9), '#3a6ad8', G('safiras', b))
+def A_4(b):
+    aro(b, 'ouro', R=3.1, r=0.9, Z=4.2); r = G('raios', b)
+    for i in range(10): a = math.radians(i*36); seg('raio%d' % i, (math.cos(a)*1.6, -0.6, 8.9 + math.sin(a)*1.6), (math.cos(a)*3.0, -0.6, 8.9 + math.sin(a)*3.0), 0.65, 0.05, 'ouro', r, n=4)
+    sph('pedra', 1.5, (0, -1.0, 8.9), 'R_o', G('pedraG', b))
+def A_5(b):
+    aro(b, '#3a3448', R=3.4, r=1.0); s = G('selo', b)
+    cone('disco', 2.9, 2.9, 0.9, (0, -0.6, 9.6), '#18141e', s, rot=(math.pi/2, 0, 0), seg=20)
+    tubo('halo', arco(0, 9.6, 2.9, 0, 360, 20, y=-1.2), 0.42, 0.42, 'R_o', G('haloG', b), n=6)
+    tubo('lua', arco(0.9, 9.6, 1.5, 120, 240, 6, y=-1.3), 0.35, 0.35, 'prata', G('luaG', b), n=5)
+
 ITENS = {}
 for _k in list(globals()):
     if _k.startswith('M_'): ITENS['mat_' + _k[2:]] = globals()[_k]
     if _k.startswith('K_'): ITENS['con_' + _k[2:]] = globals()[_k]
+    if _k.startswith('A_'): ITENS['anel_' + _k[2:]] = globals()[_k]

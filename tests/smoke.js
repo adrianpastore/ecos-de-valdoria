@@ -75,7 +75,9 @@
      const eq={};eq[slot]=it;const g=composeHero(cls,eq).getContext('2d').getImageData(0,0,HGW,HGH).data.join(','),ic=armIcon(it);
      if(vistos.has(g))throw cls+' '+slot+' '+k+': igual a outra no corpo';if(ics.has(ic))throw cls+' '+slot+' '+k+': ícone repetido';vistos.add(g);ics.add(ic);}}
    const ref={cls:'mago',ilvl:19,rar:4,slot:'peito',name:LEG.peito[1]+' +2',base:LEG.peito[1]};if(armKind(ref)!==5)throw 'lendária refinada perdeu o desenho';
-   for(const s of['elmo','peito','botas','anel'])if(!iconOf(genItem(8,0,s)).startsWith('data:image'))throw 'ícone de '+s;});
+   for(const s of['elmo','peito','botas','anel'])if(!iconOf(genItem(8,0,s)).startsWith('data:image'))throw 'ícone de '+s;
+   const ks=new Set();for(let k=0;k<6;k++){const it={cls:'mago',ilvl:Math.min(k,3)*6+1,rar:k<4?1:4,slot:'anel',name:k<4?'anel':LEG.anel[k-4]};ks.add(armKind(it));if(!ARTE.spr['anel_'+armKind(it)])throw 'anel '+k+' sem desenho novo';}
+   if(ks.size!==6)throw 'anéis repetem desenho';});
   t('armas: cada arma tem desenho próprio na mão e na bolsa (4 de cada classe e as 2 lendárias)',()=>{for(const cls of Object.keys(CL)){const vistos=new Set(),ics=new Set();
    if(WART[cls].length!==6)throw cls+': '+WART[cls].length+' desenhos';
    for(let k=0;k<6;k++){const t=Math.min(k,3),rar=k<4?1:4,name=k<4?CL[cls].weapons[t]:LEG.arma[cls][k-4],it={cls,ilvl:t*6+1,rar,slot:'arma',name};
@@ -530,7 +532,7 @@
    info('música: '+Object.keys(TEMAS).length+' tema(s), Valdor com '+(TEMAS.valdor.len*60/TEMAS.valdor.bpm/TEMAS.valdor.passo).toFixed(0)+' s');});
   t('visual novo (Blender): todo desenho novo substitui um existente e desenha sem erro',()=>{const ant=ARTE.on;
    for(const k in ARTE.spr){const ar=/^arco([HV])_(\w+)_(\d)$/.exec(k);if(ar&&!SPR[k])reg(k,ar[1]==='H'?genArchH(+ar[3],ar[2]):genArchV(+ar[3],ar[2]==='madeira',ar[2])); // arcos dos portões: gerados com o mapa (14)
-    if(!SPR[k])throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
+    if(!SPR[k]&&!k.startsWith('anel_'))throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
     if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
    ARTE.on=true;try{switchMapNow('floresta',null);cura();for(let i=0;i<30;i++){update(1/60);render();}
     const prontas=Object.keys(ARTE.img).every(arteOk);if(prontas){for(const k in ARTE.spr)if(!artDraw(k,100,100,1,1))throw k+' não desenhou';if(!artDraw('wyrm',100,100,-1,1.6,true))throw 'wyrm não piscou';}else info('visual novo: folhas ainda abrindo, desenho não conferido');}

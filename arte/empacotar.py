@@ -118,6 +118,7 @@ CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5
           'altaforja': [(n, 1.5) for n in ('forjaCasa1', 'forjaCasa2', 'forjaCasa3', 'ferrariaM', 'minaSelada', 'minaAberta', 'braseiro', 'bigornaG', 'muroHG', 'muroVG', 'torreG')] + [('tree14_%d' % v, 1.5) for v in range(4)] + [('guilda6', 2), ('grandeForja', 2)] + [('arco%s_granito_%d' % (o, n), 1.5) for o, ns in (('H', (3, 4)), ('V', (3, 4, 5))) for n in ns],
           'loot': [(n, 1.5) for n in ['chest%d' % t for t in range(1, 5)] + ['chesto%d' % t for t in range(1, 5)] + ['bag%d' % r for r in range(5)] + ['coin', 'pothp', 'potmp']],
           **{'itens_%s%d' % (t, i + 1): [(n, 1.5) for n in L[i*36:(i + 1)*36]] for t, L in (('mat', ['mat_' + k for k in ITC['m']]), ('con', ['con_' + k for k in ITC['c']])) for i in range((len(L) + 35)//36)},
+          'itens_aneis': [('anel_%d' % i, 1.5) for i in range(6)],
           'campos': [(n, 1.5) for n in ('pillar', 'pillar2', 'dead', 'estalagmite', 'urna', 'colunaR', 'livros', 'escora', 'carrinho', 'coral', 'destrocos')],
           'interiores': [(n, 1.5) for n in ('barril', 'mesa', 'mural', 'prateleira', 'balcao', 'estante', 'mesaCristal', 'bigorna', 'forja',
                                             'cristal', 'armeiro', 'lareira', 'mesaFlechas')]}
