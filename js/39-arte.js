@@ -13,7 +13,8 @@ const AKEY='valdoria_arte',ARTE_DIRS=['S','SE','E','NE','N','NO','O','SO'];
 let artePref='novo';try{artePref=localStorage.getItem(AKEY)||'novo';}catch(e){}
 const ARTE={on:/[?&]classico\b/.test(location.search)?false:artePref==='novo'||/[?&]arte\b/.test(location.search),spr:{},img:{},cache:{},
  grupo(g,url,defs){const im=new Image();im.src=url;ARTE.img[g]=im;for(const k in defs)ARTE.spr[k]=Object.assign({g},defs[k]);}};
-let ART_E=null; // entidade sendo desenhada agora (o render do 99 marca antes de cada drawS)
+let ART_E=null,ART_A=null; // entidade sendo desenhada agora e a ação dela (a1, a2, h, d1, d2; 44), marcadas pelo render do 99 antes de cada drawS
+const ARTE_AQ={a1:5,a2:6,h:7,d1:8,d2:9}; // quadro de cada ação nas folhas com 10 quadros por direção (arte/modelos/acoes.py)
 function setArte(p){artePref=p;try{localStorage.setItem(AKEY,p);}catch(e){}ARTE.on=p==='novo';arteBtns();}
 function arteBtns(){document.querySelectorAll('[data-arte]').forEach(b=>b.classList.toggle('on',b.dataset.arte===(ARTE.on?'novo':'antigo')));}
 document.querySelectorAll('[data-arte]').forEach(b=>b.onclick=()=>setArte(b.dataset.arte));arteBtns();
@@ -32,7 +33,7 @@ function arteQuadro(a,i,white){const k=a.g+'|'+a.x+'|'+a.y+'|'+i+(white?'w':'');
 // chamado no começo do drawS (99): devolve true se desenhou com o visual novo
 function artDraw(name,x,y,face,sc,white,sy){if(name==='hero'&&!arteHeroi())return false;const a=ARTE.spr[name];if(!a||!arteOk(a.g))return false;
  const e=ART_E,o=e&&e.x!==undefined&&(e.type===name||e.disguise===name||(name==='hero'&&e===P))?e:null,d=a.d>1?arteDir(o,face):0;
- const step=a.f>1&&o&&o.moving?1+Math.floor((o.animT||0)*8)%4:0,i=d*a.f+Math.min(step,a.f-1);
+ const step=ART_A&&a.f>=10?ARTE_AQ[ART_A]:a.f>1&&o&&o.moving?1+Math.floor((o.animT||0)*8)%4:0,i=d*a.f+Math.min(step,a.f-1);
  const img=arteQuadro(a,i,white);if(!img)return false;
  const k=(sc||1)/(a.base||1)/2,w=a.w*k,h=a.h*k*(sy||1);
  ctx.drawImage(img,Math.round(x-w/2),Math.round(y+a.pe*(sc||1)/(a.base||1)-h),Math.round(w),Math.round(h));return true;}
@@ -65,7 +66,7 @@ function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)retu
   if(arma&&arma[2].tr&&arma[2].tr[d])ord.push(arma[1]);for(const l of L)if(l[0]!=='arma')ord.push(l[1]);if(arma&&!(arma[2].tr&&arma[2].tr[d]))ord.push(arma[1]);
   for(const c of ord)x.drawImage(c,0,sy,out.width,a.h,0,sy,out.width,a.h);}
  for(const ck in ARTE.cache)if(ck.startsWith('heroi|'))delete ARTE.cache[ck];
- ARTE.img.heroi=out;ARTE.spr.hero={g:'heroi',w:a.w,h:a.h,pe:a.pe,base:1,d:8,f:5,x:0,y:0,c:a.c};return true;}
+ ARTE.img.heroi=out;ARTE.spr.hero={g:'heroi',w:a.w,h:a.h,pe:a.pe,base:1,d:8,f:a.f||5,x:0,y:0,c:a.c};return true;}
 // retrato do HUD: com o visual novo, o herói de frente (com o equipamento) num quadro de até 34; sem ele, volta o desenho antigo (05).
 // Chamado pelo hudExtra (04); só redesenha quando muda o equipamento ou o visual.
 function arteRetrato(){const on=ARTE.on&&arteHeroi(),k=(on?'n':'v')+lookKey;if(ARTE.retK===k)return;const c=$('portrait'),old=ARTE.retK;ARTE.retK=k;
