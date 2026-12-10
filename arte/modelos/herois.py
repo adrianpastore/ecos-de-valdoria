@@ -485,10 +485,25 @@ def rr(path):
     img = bpy.data.images.load(path); a = np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)[::-1]
     bpy.data.images.remove(img); os.remove(path); return a
 
-def pose(t):
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica
+root['E'] = ELEV; root['MG'] = 3.0  # câmera e pés a 3 px da borda de baixo (look, abaixo)
+# braços em cada ação (giro do ombro para a frente; 1 = braço da arma, -1 = o outro / o do arco), por classe
+GOLPE = {'guerreiro': {'A1': {1: -2.6, -1: -0.5}, 'A2': {1: -1.1, -1: 0.4}},      # arma erguida sobre o ombro e o golpe de cima para baixo
+         'mago': {'A1': {1: -2.2, -1: -1.2}, 'A2': {1: -1.4, -1: -1.5}},           # ergue o cajado e aponta para o alvo
+         'arqueira': {'A1': {1: -1.3, -1: -1.45}, 'A2': {1: -0.9, -1: -1.6}}}[CLS]  # arco à frente, a mão da corda puxa para trás
+# mão (pulso) em cada ação: mantém a arma de pé quando o braço sobe (giro somado ao da mão parada)
+PULSO = {'guerreiro': {'A1': (1.9, 0), 'A2': (0.2, 0)}, 'mago': {'A1': (2.2, 0), 'A2': (0.6, 0)},
+         'arqueira': {'A1': (0, 1.45), 'A2': (0, 1.6)}}[CLS]
+HAND0 = tuple(hand.rotation_euler); HANDB0 = tuple(hand_b.rotation_euler)
+BR = {'H': {1: 0.5, -1: 0.5}, 'D1': {1: -0.7, -1: -0.4}, 'D2': {1: -2.9, -1: -2.9}}
+def pose(t, ac=None):
     for hip, s in hips: hip.rotation_euler = (0 if t is None else 0.55*math.sin(t + (0 if s < 0 else math.pi)), 0, 0)
     for s, sh in arms.items():
-        sh.rotation_euler = (0 if t is None else 0.45*math.sin(t + (math.pi if s < 0 else 0))*(0.5 if s > 0 else 1), s*0.18, 0)
+        a = (GOLPE.get(ac) or BR.get(ac) or {}).get(s)
+        sh.rotation_euler = (a if a is not None else 0 if t is None else 0.45*math.sin(t + (math.pi if s < 0 else 0))*(0.5 if s > 0 else 1), s*0.18, 0)
+    pa, pb = PULSO.get(ac, (0, 0))
+    hand.rotation_euler = (HAND0[0] + pa, HAND0[1], HAND0[2]); hand_b.rotation_euler = (HANDB0[0] + pb, HANDB0[1], HANDB0[2])
+    if ac in ('A1', 'A2') and CLS == 'arqueira': arms[1].rotation_euler = (arms[1].rotation_euler[0], 0.18, 0.5 if ac == 'A2' else 0.2)
     cape_e.rotation_euler = (0.08 + (0 if t is None else 0.18 + 0.08*math.sin(t*2)), 0, 0)
     body.location.z = 0 if t is None else 0.35*abs(math.sin(t))
 
@@ -510,10 +525,10 @@ if so: PECAS = [p for p in PECAS if any(p.startswith(x) for x in so)]
 for p in PECAS:
     camada(p)
     for di, dn in enumerate(DIRS):
-        root.rotation_euler = (0, 0, math.radians(45*di))
-        for f in range(-1, 4):
-            pose(None if f < 0 else f/4*2*math.pi)
-            setp('id'); A = rr('/tmp/_id.exr'); setp('luz'); B = rr('/tmp/_luz.exr')
+        for f in range(-1, 4 + len(ACOES)):
+            ac = ACOES[f-4] if f >= 4 else None
+            pose(None if f < 0 or ac else f/4*2*math.pi, ac); aplica(root, math.radians(45*di), ac)
+            setp('id'); A = rr('/tmp/_id_%s.exr' % CLS); setp('luz'); B = rr('/tmp/_luz_%s.exr' % CLS)
             idm = np.where(A[..., 3] > .5, np.rint(A[..., 0]*64-1), -1); gm = np.where(A[..., 3] > .5, np.rint(A[..., 1]*128-1), -1)
             res['%s|%s_%d' % (p, dn, f+1)] = np.stack([idm, B[..., 0], A[..., 3], gm, A[..., 2]*100], -1).astype(np.float16)
     print('camada', p, flush=True)
