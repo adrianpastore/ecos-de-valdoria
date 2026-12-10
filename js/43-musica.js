@@ -85,6 +85,42 @@ const TEMAS={
  B2:{fl:'D5*3 F5*2 D5 | C5*3 A4*3 | G4*2 C5 E5*3 | D5*6 | G5*3 D5*2 Bb4 | C#5*2 E5 A5*3 | F5*2 E5 D5*3 | D5*6',
   tb:'K . . K . . | K . . K . . | K . . K . . | K . . K . k | K . . K . . | K . . K . . | K . . K . . | K . . . . .',
   bg:'X . . . . . | X . . . . . | X . . . . . | X . . . . . | X . . . . . | X . . . . . | X . . X . . | X . . . . .'}}}};
+// ---- temas dos campos e das masmorras (10/12/2026): um por região, e a música continua igual ao passar de um campo a outro da mesma região ----
+Object.assign(TEMAS,{
+ // campos claros (floresta, estrada, encostas, planalto): "Trilha do Aventureiro"
+ campos:{bpm:92,passo:3,ordem:['A','B'],arp:[0,1,2,3,2,1],bx:'balada',c:{A:['G','D','Em','C','G','D','C','D'],B:['Em','C','G','D','Em','C','D','G']},sec:{
+  A:{fl:'D5*2 G5 B5*2 G5 | A5*3 F#5*3 | G5*2 E5 B4*2 E5 | E5*4 D5 C5 | B4*2 D5 G5*2 B5 | A5*2 F#5 D5*2 F#5 | E5*2 G5 C6*2 B5 | A5*6'},
+  B:{fl:'B5*3 G5*2 E5 | E5*2 G5 C6*3 | B5*2 A5 G5*2 D5 | F#5*3 A5*3 | G5*2 F#5 E5*2 B4 | C5*2 E5 G5*3 | F#5*2 E5 D5*2 A4 | G4*6',
+   tb:'K . . K . k | K . . K . k | K . . K . k | K . . K k k | K . . K . k | K . . K . k | K . . K . k | K . . K . .'}}},
+ // terras sombrias (pântano, ruínas, covil): "Terras Sombrias"
+ sombrio:{bpm:76,passo:3,ordem:['A','B'],arp:[0,'.',1,2,'.',1],bx:'longo',c:{A:['Dm','Dm','Bb','A','Dm','Gm','A','Dm'],B:['Gm','Dm','Bb','A','Gm','Dm','A','A']},sec:{
+  A:{tp:'D4*3 A3*3 | F4*2 E4 D4*3 | F4*3 D4*3 | E4*4 C#4*2 | A4*3 F4*2 D4 | Bb4*2 A4 G4*3 | A4*2 G4 E4*3 | D4*6',
+   tb:'K . . . . . | . . . K . . | K . . . . . | . . . K . k | K . . . . . | . . . K . . | K . . . . . | . . . K . k'},
+  B:{sn:'Bb5*3 D6*3 | A5*3 F5*3 | D6*3 F5*3 | E5*3 C#6*3 | G5*2 Bb5 D6*3 | F5*2 E5 D5*3 | C#5*3 E5*3 | A5*6',
+   tb:'K . . . . . | . . . K . . | K . . . . . | . . . K . k | K . . . . . | . . . K . . | K . . . . . | . . . K . k'}}},
+ // dunas: "Areias Sem Fim"
+ dunas:{bpm:88,passo:3,ordem:['A','B'],arp:[0,2,1,3,2,1],bx:'caravana',c:{A:['Am','Am','Bb','Am','Dm','Bb','E','Am'],B:['Dm','Am','Bb','Am','Dm','Bb','E','E']},sec:{
+  A:{ld:'A4*2 Bb4 C5*2 A4 | E5*3 D5 C5 Bb4 | D5*2 C5 Bb4*2 A4 | A4*6 | F5*2 E5 D5*2 A4 | Bb4*2 C5 D5*3 | E5*2 D5 C5 B4 G#4 | A4*6',
+   tb:'K . . K k . | K . . K k . | K . . K k . | K . . K k k | K . . K k . | K . . K k . | K . . K k . | K . . K k k'},
+  B:{fl:'A5*3 F5*2 D5 | E5*3 C5*3 | D5*2 F5 Bb5*3 | A5*6 | F5*2 E5 D5*2 C5 | Bb4*2 D5 F5*3 | E5*2 F5 G#5*3 | E5*6',
+   tb:'K . . K k . | K . . K k . | K . . K k . | K . . K k k | K . . K k . | K . . K k . | K . . K k . | K k k K k k'}}},
+ // litoral: "Brisa da Costa"
+ litoral:{bpm:96,passo:3,ordem:['A','B'],arp:[0,1,2,3,2,1],bx:'balada',c:{A:['Am','F','C','G','Am','F','G','Am'],B:['F','C','G','Am','F','C','G','G']},sec:{
+  A:{fl:'E5*2 A5 C6*2 B5 | A5*3 F5*3 | G5*2 E5 C5*2 E5 | D5*4 B4*2 | C5*2 E5 A5*2 G5 | F5*2 E5 C5*2 A4 | B4*2 D5 G5*3 | A5*6'},
+  B:{fl:'C6*3 A5*3 | G5*2 E5 C5*3 | D5*2 G5 B5*3 | A5*2 G5 E5*3 | F5*2 A5 C6*3 | E6*2 D6 C6*3 | B5*2 A5 G5*2 D5 | D5*6',
+   tb:'K . k . . k | K . k . . k | K . k . . k | K . k . k k | K . k . . k | K . k . . k | K . k . . k | K . k K k k'}}},
+ // neve: "Picos Brancos"
+ neve:{bpm:64,passo:3,ordem:['A','B'],arp:[0,1,2,3,2,1],bx:'longo',c:{A:['Dm','Bb','F','C','Dm','Bb','C','C'],B:['Gm','Dm','Bb','C','Gm','Dm','A','Dm']},sec:{
+  A:{sn:'A5*3 D6*3 | F5*3 D5*3 | C6*3 A5*3 | G5*6 | F5*2 E5 D5*3 | D5*2 F5 Bb5*3 | C6*3 G5*3 | E5*6'},
+  B:{fl:'G5*3 Bb5*2 A5 | F5*3 D5*3 | D5*2 F5 Bb5*3 | C6*3 G5*3 | Bb5*2 A5 G5*3 | F5*2 E5 D5*3 | E5*2 C#5 A4*3 | D5*6'}}},
+ // masmorras (cavernas, tumba, arquivo, mina, gruta): "Profundezas" (pouca melodia, coração batendo)
+ masmorra:{bpm:60,passo:3,ordem:['A','B'],arp:[0,'.','.',2,'.','.'],bx:'longo',c:{A:['Am','Am','Bb','Am','Am','Am','Bb','E'],B:['Dm','Am','Bb','Am','Dm','Bb','E','Am']},sec:{
+  A:{sn:'. . . . . . | . . . E6*3 | . . . . . . | . . . F5*3 | . . . . . . | . . . C6*3 | . . . . . . | . . . G#5*3',
+   tb:'K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . .'},
+  B:{ld:'D4*3 F4*3 | E4*6 | F4*3 D4*3 | C4*2 B3 A3*3 | A4*3 F4*3 | D4*2 F4 Bb3*3 | G#3*3 B3*3 | A3*6',
+   tb:'K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . . | K . k . . .'}}}});
+// região de cada mapa de fora, pelo tema do chão; masmorras (cave ou escuras) pela região "masmorra"
+const MUSG={0:'campos',1:'campos',5:'campos',2:'sombrio',3:'sombrio',4:'sombrio',11:'dunas',13:'litoral',14:'neve'};
 for(const k in TEMAS){const T=TEMAS[k];for(const s in T.c){const S=T.sec[s],cs=T.c[s];S.hp=harpaDe(cs,T.arp);S.bx=baixoDe(cs,T.bx);S.pd=fundoDe(cs);}}
 // volume de cada instrumento; MUSPC = os de percussão (sem nota)
 const MUSV={fl:.30,hp:.34,bx:.42,tb:.32,pd:.075,ld:.40,sn:.16,tp:.22,bg:.10};
@@ -96,7 +132,8 @@ function montaTema(T){const ev=[];let base=0;for(const s of T.ordem){const S=T.s
  for(const ins in S){const f=faixa(S[ins]);len=Math.max(len,f.length);f.forEach((x,i)=>{if(!x)return;(ev[base+i]=ev[base+i]||[]).push([ins,x[0],x[1]]);});}base+=len;}
  T.len=base;T.ev=ev;return T;}
 for(const k in TEMAS)montaTema(TEMAS[k]);
-function temaDe(id){const M=MAPS[id];if(!M)return null;const c=M.city||id;return TEMAS[c]?c:null;}
+function temaDe(id){const M=MAPS[id];if(!M)return null;const c=M.city||id;if(TEMAS[c])return c;if(M.interior)return null;
+ const g=M.cave||M.dark?'masmorra':MUSG[M.theme];return g&&TEMAS[g]?g:null;}
 // ---- instrumentos (ac = contexto de áudio, d = destino, t = início, f = frequência, du = duração em s, v = força) ----
 // 09/12/2026, pedido do dono ("8bit demais"): cordas simuladas de verdade (Karplus-Strong: um ruído curto que ecoa
 // num laço do tamanho da onda e vai perdendo o brilho, como uma corda beliscada), flauta com sopro, cordas de fundo.
