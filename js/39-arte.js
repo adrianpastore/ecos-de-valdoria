@@ -129,14 +129,23 @@ function arteBoneco(){if(!ARTE.on||!arteHeroi())return null;const ck='boneco|'+l
  for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++)if(d[(y*q.width+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
  if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,o=cnv(w*3,h*3),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(q,x0,y0,w,h,0,0,w*3,h*3);return ARTE.cache[ck]=o.toDataURL();}
 // equipamento na bolsa (arma, elmo, peito, botas): a própria camada do herói, com as cores da raridade, na direção em que a peça
-// aparece mais; recortada e ampliada por inteiro num quadro de 64. O anel não aparece no corpo e continua com o ícone antigo.
-function arteEquipIcone(it){if(!ARTE.on||!it||it.slot==='anel')return null;const key=arteCamKey(it.slot,it),a=ARTE.cam[key];if(!a)return null;
+// aparece mais; recortada e ampliada por inteiro num quadro de 64. O anel não aparece no corpo: tem desenho próprio (arteAnel).
+function arteEquipIcone(it){if(!ARTE.on||!it)return null;if(it.slot==='anel')return arteAnel(it);const key=arteCamKey(it.slot,it),a=ARTE.cam[key];if(!a)return null;
  const pal=it.slot==='arma'?weapPal(it,weapArt(it)):armPal(it,armArt(it)),ck='eic|'+key+'|'+[pal.A,pal.a,pal.l,pal.g,pal.o].join();if(ARTE.cache[ck])return ARTE.cache[ck];
  const c=arteCamada(key,pal);if(!c)return null;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width;let best=null;
  for(let r=0;r<8;r++){let n=0,x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=r*a.h;y<(r+1)*a.h;y++)for(let x=0;x<a.w;x++)if(d[(y*W+x)*4+3]>0){n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(n&&(!best||n>best.n*1.15||(r===0&&n>=best.n*.85)))best={n,x0,y0,x1,y1};}
  if(!best)return null;const w=best.x1-best.x0+1,h=best.y1-best.y0+1,k=Math.max(1,Math.min(3,Math.floor(60/Math.max(w,h)))),o=cnv(64,64),x=o.getContext('2d');x.imageSmoothingEnabled=false;
  x.drawImage(c,best.x0,best.y0,w,h,Math.round(32-w*k/2),Math.round(32-h*k/2),w*k,h*k);return ARTE.cache[ck]=o.toDataURL();}
+// anel na bolsa (10/12/2026): um desenho por anel-base e pelos 2 lendários (anel_0..5, pelo armKind do 05; folha construcoes_itens_aneis),
+// com a pedra (cor-chave R_o) pintada na cor da raridade, como a gema das armas
+function arteAnel(it){const k=armKind(it),n='anel_'+k,ck='anel|'+k+'|'+it.rar;if(ARTE.cache[ck])return ARTE.cache[ck];
+ const a=ARTE.spr[n];if(!a||!arteOk(a.g))return null;const q=arteQuadro(a,0,false);if(!q)return null;const W=q.width,H=q.height,t=cnv(W,H),tx=t.getContext('2d');tx.drawImage(q,0,0);
+ const d=tx.getImageData(0,0,W,H),p=d.data,o=arteHex(RARC[it.rar]),M={30:arteMix(o,[0,0,0],.35),31:o,32:arteMix(o,[255,255,255],.55)};let x0=W,y0=H,x1=-1,y1=-1;
+ for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const j=i/4,x=j%W,y=(j-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  if(p[i]===255&&p[i+1]===0){const m=M[p[i+2]];if(m){p[i]=m[0];p[i+1]=m[1];p[i+2]=m[2];}}}
+ if(x1<0)return null;tx.putImageData(d,0,0);const w=x1-x0+1,h=y1-y0+1,s=Math.max(1,Math.min(3,Math.floor(60/Math.max(w,h)))),c=cnv(64,64),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(t,x0,y0,w,h,Math.round(32-w*s/2),Math.round(32-h*s/2),w*s,h*s);return ARTE.cache[ck]=c.toDataURL();}
 // ================== CHÃO DE VERDADE (texturas do Blender) ==================
 // arte/modelos/chao.py renderiza, visto de cima, pedaços de 4×4 tiles de grama, terra e água que se repetem sem emenda, guardando
 // em cada pixel só um tom (0 a 5, do escuro ao claro; 6 em diante, flores e pedrinhas). Aqui o chão 2× troca a grama, a terra e a

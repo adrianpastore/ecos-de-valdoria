@@ -1623,9 +1623,9 @@ def mesaFlechas():
     for k in range(3): sph('peninha%d' % k, 0.5, (9.4 + k*0.6, 6.4, 12.2 + k*0.3), 'vermelho', o, s=(0.5, 0.5, 1.5))
 
 # materiais, itens de pedido e consumíveis (etapa 5) ficam no itens.py, que usa as peças daqui
-if WHO.startswith(('mat_', 'con_')): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens.py')).read())
+if WHO.startswith(('mat_', 'con_', 'anel_')): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens.py')).read())
 ELEV, MARGIN = 25, 1.5
-if WHO.startswith(('mat_', 'con_')): FRAME = (18, 18); _it = emp('item', (0, 0, 0), root); _it.scale = (1.22, 1.22, 1.22); ITENS[WHO](_it)
+if WHO.startswith(('mat_', 'con_', 'anel_')): FRAME = (18, 18); _it = emp('item', (0, 0, 0), root); _it.scale = (1.22, 1.22, 1.22); ITENS[WHO](_it)
 elif WHO.startswith('house') or WHO in ('casaElara', 'ferraria'):
     FRAME = (34, 42)
     T = {'house0': 'telha_r', 'house1': 'telha_az', 'house2': 'telha_v', 'house3': 'telha_ard', 'house4': 'telha_m', 'house5': 'telha_c',
