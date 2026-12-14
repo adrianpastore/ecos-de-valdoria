@@ -9,7 +9,7 @@ Enquanto a troca acontece, o visual novo é uma opção (ajuda ❓ → Visual: C
 - **Luz** de sol do alto à esquerda (a mesma dos desenhos antigos) e luz ambiente cinza.
 - **3 tons por material** (paletas em `PAL`, no `pixelar.py`), sem degradê. Material novo = 3 cores novas em `PAL`.
 - **Contorno escuro `#1b1320`** por fora e linhas internas onde uma peça fica na frente de outra.
-- **8 direções** (S, SE, E, NE, N, NO, O, SO) para quem anda, com 5 quadros cada (parado + 4 passos). Cenário: 1 direção, 1 quadro, com sombra no chão.
+- **8 direções** (S, SE, E, NE, N, NO, O, SO) para quem anda, com 10 quadros cada (parado + 4 passos + as 5 ações de combate de `modelos/acoes.py`: prepara, golpe, apanha, caindo, caído). Os quadros têm folga em volta (o golpe e a queda não podem sair do quadro: o roteiro avisa `AVISO borda`). Cenário: 1 direção, 1 quadro, com sombra no chão.
 - **Tamanho na tela** igual ao do desenho antigo (chefes medidos na `scale` do `MDEF`).
 
 ## Como gerar (na nuvem: `pip install bpy pillow numpy`)

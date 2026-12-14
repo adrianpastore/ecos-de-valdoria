@@ -1260,7 +1260,7 @@ d = nt.nodes.new('ShaderNodeBsdfDiffuse'); o = nt.nodes.new('ShaderNodeOutputMat
 EM = {}; meshes = [o for o in sc.objects if o.type == 'MESH']
 assert len(MATS) < 32 and len(GRPS) < 64
 
-W, H = FRAME; E = math.radians(ELEV)
+W, H = FRAME[0] + 10, FRAME[1] + 8; E = math.radians(ELEV)  # folga para os quadros de ação (golpe e queda); os pés continuam a MARGIN da borda de baixo
 cam_d = bpy.data.cameras.new('cam'); cam_d.type = 'ORTHO'; cam_d.ortho_scale = W; cam_d.sensor_fit = 'HORIZONTAL'; cam_d.clip_end = 1000
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
 look = Vector((0, 0, (H/2 - MARGIN)/math.cos(E)))
@@ -1291,17 +1291,21 @@ def rr(path):
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']; res = {}
 tmp = '/tmp/_m_%s_' % WHO
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica, bracos, ombros_de
+for fn in ANIM: fn(None)
+OMB = ombros_de(sc); RS = root.scale[0]
+root['E'] = E; root['MG'] = MARGIN
 for di, dn in enumerate(DIRS):
-    root.rotation_euler = (0, 0, math.radians(45*di))
-    for f in (-1, 0, 1, 2, 3):
-        t = None if f < 0 else f/4*2*math.pi
+    for f in (-1, 0, 1, 2, 3) + tuple(range(4, 4 + len(ACOES))):
+        ac = ACOES[f-4] if f >= 4 else None
+        t = None if f < 0 or ac else f/4*2*math.pi
         for fn in ANIM: fn(t)
+        bracos(OMB, ac); aplica(root, math.radians(45*di), ac, RS)
         setp('id'); a = rr(tmp + 'id.exr'); setp('luz'); b = rr(tmp + 'luz.exr')
         idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*64-1), -1)
         res['%s_%d' % (dn, f+1)] = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100], -1).astype(np.float32)
 # borda: avisa se o desenho encosta na borda do quadro (precisa de quadro maior)
-for k, v in res.items():
-    m = v[..., 2] > .5
-    if m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any(): print('AVISO borda', WHO, k); break
+bd = [k for k, v in res.items() if (lambda m: m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any())(v[..., 2] > .5)]
+if bd: print('AVISO borda', WHO, ' '.join(sorted(bd)))
 np.savez_compressed(os.path.join(OUT, WHO + '.npz'), mats=np.array(MATS), **res)
 print('OK', WHO, MATS, len(GRPS))

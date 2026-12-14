@@ -35,13 +35,13 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  const L=[];const r0=Math.max(0,Math.floor(CY/TILE)-1),r1=Math.min(H-1,Math.ceil((CY+vh)/TILE)+2);
  for(let r=r0;r<=r1;r++)for(const o of objRows[r])if(inView(o.px,o.py))L.push({y:o.py,t:0,o});
  for(const m of mons)if(inView(m.x,m.y))L.push({y:m.y,t:1,o:m});for(const c of chests)if(inView(c.x,c.y))L.push({y:c.y,t:2,o:c});
- for(const l of loots)if(inView(l.x,l.y))L.push({y:l.y,t:3,o:l});L.push({y:NPC.y,t:4,o:NPC});L.push({y:MENTOR.y,t:7,o:MENTOR});for(const a of allies)if(inView(a.x,a.y))L.push({y:a.y,t:6,o:a});for(const n of nascs)if(inView(n.x,n.y))L.push({y:n.y-4,t:8,o:n});for(const c of COL)if(inView(c.x,c.y))L.push({y:c.y,t:9,o:c});if(P)L.push({y:P.y,t:5,o:P});
+ for(const l of loots)if(inView(l.x,l.y))L.push({y:l.y,t:3,o:l});L.push({y:NPC.y,t:4,o:NPC});L.push({y:MENTOR.y,t:7,o:MENTOR});for(const a of allies)if(inView(a.x,a.y))L.push({y:a.y,t:6,o:a});for(const n of nascs)if(inView(n.x,n.y))L.push({y:n.y-4,t:8,o:n});for(const c of COL)if(inView(c.x,c.y))L.push({y:c.y,t:9,o:c});if(P)L.push({y:P.y,t:5,o:P});for(const c of CORPOS)if(inView(c.x,c.y))L.push({y:c.y-1,t:11,o:c});
  L.sort((a,b)=>a.y-b.y);
- for(const e of L){const o=e.o;ART_E=o;
+ for(const e of L){const o=e.o;ART_E=o;ART_A=null;
   if(e.t===0){const f=copaFade(o);if(f<.99){ctx.globalAlpha=f;drawS(o.spr,o.px,o.py);ctx.globalAlpha=1;}else drawS(o.spr,o.px,o.py);}
   else if(e.t===1){const m=o,bob=m.type==='slime'?1:1,sy=m.type==='slime'?1+Math.sin(m.animT*6)*.08:1;shadow(m.x,m.y,m.r*1.1);
    if(m.elite||m.boss||m.d.clone){ctx.fillStyle=`rgba(255,${m.boss||m.d.clone?80:200},40,${.25+Math.sin(tt*5)*.1})`;ctx.beginPath();ctx.ellipse(m.x,m.y,m.r*1.6,m.r*.7,0,0,6.29);ctx.fill();}
-   const yy=m.y-(m.moving&&m.type!=='slime'&&Math.floor(m.animT*8)%2?1:0);drawS(m.disguise||m.type,m.x+(m.lunge>0?m.face*3:0),yy-(m.d.fly||m.d.hover?4+Math.sin(m.animT*3)*2:0),m.face,m.sc,m.hitT>0,sy*bob);
+   const yy=m.y-(m.moving&&m.type!=='slime'&&Math.floor(m.animT*8)%2?1:0);ART_A=acaoMon(m);drawS(m.disguise||m.type,m.x+(m.lunge>0?m.face*3:0),yy-(m.d.fly||m.d.hover?4+Math.sin(m.animT*3)*2:0),m.face,m.sc,m.hitT>0,sy*bob);
    drawStatus(m,tt);if(m.slowT>0){ctx.globalAlpha=.35;ctx.fillStyle='#9fe8ff';ctx.fillRect(m.x-m.r,m.y-mh(m),m.r*2,mh(m));ctx.globalAlpha=1;}}
   else if(e.t===2){const c=o;if(c.tier>=3&&!c.open){ctx.fillStyle=`rgba(255,220,80,${.18+Math.sin(tt*4)*.1})`;ctx.beginPath();ctx.ellipse(c.x,c.y-1,12,5,0,0,6.29);ctx.fill();}
    ctx.globalAlpha=c.open?Math.max(0,1-Math.max(0,c.openT-4)/2):1;drawS((c.open?'chesto':'chest')+(c.mimic?2:c.tier),c.x,c.y);ctx.globalAlpha=1;
@@ -52,9 +52,10 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
    else if(l.kind==='mat'){shadow(l.x,l.y,3);drawS('mat_'+l.mat,l.x,y+1);}
    else if(l.kind==='con'){ctx.fillStyle=`rgba(160,255,170,${.16+Math.sin(tt*4+l.x)*.08})`;ctx.beginPath();ctx.ellipse(l.x,l.y-1,9,4,0,0,6.29);ctx.fill();shadow(l.x,l.y,3);drawS('con_'+l.con,l.x,y+1);}
    else{shadow(l.x,l.y,3);drawS('pot'+l.pot,l.x,y+2,1,.65);}}
+  else if(e.t===11)drawCorpo(o);
   else if(e.t>=6)drawExtra(e,tt);
   else if(e.t===4){shadow(o.x,o.y,6);drawS(cidP().merc[1],o.x,o.y);drawS('coin',o.x,o.y-20+Math.sin(tt*3)*1.5);}
-  else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?.35:P.stealth?.35:1;drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
+  else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
  // projéteis e efeitos
  drawMProj();for(const p of projs){if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}
   else{ctx.globalAlpha=.4;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size+2,0,6.29);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.29);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.size*.45,0,6.29);ctx.fill();}}

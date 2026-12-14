@@ -9,10 +9,13 @@ DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(RAIZ, '..', 'img', 'arte')
 
+def nquadros(d, prefixo=''):
+    """5 (parado + 4 andando) ou 10 (mais as ações de arte/modelos/acoes.py: preparar, golpe, golpe sofrido, caindo, caído)"""
+    return 10 if '%sS_9' % prefixo in d.files else 5
 def quadros_anim(npz, prefixo=''):
-    """8 direções x 5 quadros (parado + 4 andando), na ordem direção*5 + passo"""
-    d = np.load(npz); mats = list(d['mats'])
-    return [Image.fromarray(pixelate(d['%s%s_%d' % (prefixo, dn, f)].astype(np.float32), mats, 4)) for dn in DIRS for f in range(5)]
+    """8 direções x 5 ou 10 quadros, na ordem direção*f + quadro"""
+    d = np.load(npz); mats = list(d['mats']); nf = nquadros(d, prefixo)
+    return [Image.fromarray(pixelate(d['%s%s_%d' % (prefixo, dn, f)].astype(np.float32), mats, 4)) for dn in DIRS for f in range(nf)]
 
 def quadro_parado(npz, chave, sombra=None, ren=None):
     d = np.load(npz); mats = [ren.get(m, m) if ren else m for m in d['mats_' + chave]]
@@ -46,24 +49,24 @@ def folha_herois(cls):
     """corpo e peças da classe, cada um em 8 direções x 5 quadros -> img/arte/herois_<cls>.js (ARTE.camadas)"""
     npz = R('herois_%s.npz' % cls)
     if not os.path.exists(npz): return
-    d = np.load(npz); mats = list(d['mats']); pecas = list(d['pecas'])
+    d = np.load(npz); mats = list(d['mats']); pecas = list(d['pecas']); nf = nquadros(d, 'corpo|')
     blocos = {}
     for p in pecas:
-        blocos[p] = [pixelate(d['%s|%s_%d' % (p, dn, f)].astype(np.float32), mats, 4) for dn in DIRS for f in range(5)]
-    h, w = blocos[pecas[0]][0].shape[:2]; PC = 4; cw, ch = w*5, h*8
+        blocos[p] = [pixelate(d['%s|%s_%d' % (p, dn, f)].astype(np.float32), mats, 4) for dn in DIRS for f in range(nf)]
+    h, w = blocos[pecas[0]][0].shape[:2]; PC = 4; cw, ch = w*nf, h*8
     rows = (len(pecas)+PC-1)//PC; atlas = Image.new('RGBA', (cw*PC, ch*rows), (0, 0, 0, 0)); defs = {}
     def prof(p, dn):  # profundidade mediana do que aparece (para saber se a arma fica atrás do corpo)
         a = d['%s|%s_0' % (p, dn)].astype(np.float32); m = a[..., 2] > .5
         return float(np.median(a[..., 4][m])) if m.any() else 0
     for n, p in enumerate(pecas):
         ox, oy = (n % PC)*cw, (n//PC)*ch
-        for i, q in enumerate(blocos[p]): atlas.paste(Image.fromarray(q), (ox + (i % 5)*w, oy + (i//5)*h))
+        for i, q in enumerate(blocos[p]): atlas.paste(Image.fromarray(q), (ox + (i % nf)*w, oy + (i//nf)*h))
         key = 'corpo:'+cls if p == 'corpo' else p
         defs[key] = dict(x=ox, y=oy)
         if p.startswith('arma:'): defs[key]['tr'] = [1 if prof(p, dn) > prof('corpo', dn) + 0.4 else 0 for dn in DIRS]
     buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
     url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
-    info = dict(w=w, h=h, c=5, pe=3.0)
+    info = dict(w=w, h=h, c=nf, f=nf, pe=3.0)
     with open(os.path.join(SAIDA, 'herois_%s.js' % cls), 'w') as fh:
         fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/herois.py. Não edite à mão.\n')
         fh.write("ARTE.camadas('herois_%s','%s',%s,%s);\n" % (cls, url, json.dumps(info), json.dumps(defs, separators=(',', ':'))))
@@ -92,19 +95,24 @@ COMUNS = {'valdor': [('slime', 2), ('esporinho', 2), ('esporov', 2), ('esquilo',
            # chefes: (sprite, pe, base = escala do MDEF, render); o clone do Mestre usa o mesmo desenho
            'chefes': [('mestreMasc', 3, 1.3), ('mascaraClone', 3, 1.3, 'mestreMasc'), ('totemAnciao', 3, 1.25),
                       ('reiSethkar', 3, 1.5), ('ozren', 3, 1.5), ('korvath', 9, 1.6), ('morvane', 3, 1.5)]}
+ALTMAX = 4600
 def monstros():
-    folha('monstros', [
-    ('lobo', quadros_anim(R('lobo.npz')), 3.6, 1, 8, 5),
-    ('wyrm', quadros_anim(R('wyrm.npz')), 20*1.15, 1.6, 8, 5),
-    ('senhorOssos', quadros_anim(R('ossos.npz')), 4*1.35, 1.7, 8, 5),
-    ('raposaAnc', quadros_anim(R('raposa.npz')), 5*1.25, 1.5, 8, 5),
-    ])
+    def um(n, arq, pe, base):
+        q = quadros_anim(R(arq)); return (n, q, pe, base, 8, len(q)//8)
+    folha('monstros', [um('lobo', 'lobo.npz', 3.6, 1), um('wyrm', 'wyrm.npz', 20*1.15, 1.6),
+                       um('senhorOssos', 'ossos.npz', 4*1.35, 1.7), um('raposaAnc', 'raposa.npz', 5*1.25, 1.5)])
     for reg, lista in COMUNS.items():
         itens = []
         for e in lista:
             n, pe = e[0], e[1]; base = e[2] if len(e) > 2 else 1; arq = R((e[3] if len(e) > 3 else n) + '.npz')
-            if os.path.exists(arq): itens.append((n, quadros_anim(arq), pe, base, 8, 5))
-        folha('monstros_' + reg, itens)
+            if os.path.exists(arq): q = quadros_anim(arq); itens.append((n, q, pe, base, 8, len(q)//8))
+        # folha alta demais falha em alguns celulares: passou de ALTMAX, continua em monstros_<região>2, 3…
+        partes, alt = [[]], 0
+        for it in itens:
+            h = it[1][0].size[1]*8
+            if partes[-1] and alt + h > ALTMAX: partes.append([]); alt = 0
+            partes[-1].append(it); alt += h
+        for i, pt in enumerate(partes): folha('monstros_' + reg + (str(i + 1) if i else ''), pt)
 if '--monstros' in sys.argv: monstros(); sys.exit()
 # construções e enfeites do mapa (arte/modelos/construcoes.py): uma folha por cidade; (sprite, pe = MARGIN do modelo)
 ITC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens_cores.json')))

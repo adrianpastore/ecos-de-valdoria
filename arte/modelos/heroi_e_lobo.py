@@ -146,7 +146,7 @@ def set_pass(p):
     sun.hide_render = (p == 'id')
 
 # ----- câmera ortográfica, luz do alto à esquerda, mundo cinza (sombra não fica preta)
-W, H = FRAME
+W, H = FRAME[0] + 10, FRAME[1] + 8  # folga para os quadros de ação (golpe e queda)
 cam_d = bpy.data.cameras.new('cam'); cam_d.type = 'ORTHO'; cam_d.ortho_scale = W
 cam = bpy.data.objects.new('cam', cam_d); sc.collection.objects.link(cam); sc.camera = cam
 vc = H/2 - (2.2 if WHO == 'hero' else 3.6)  # pés a 1,6 px da borda de baixo
@@ -185,12 +185,14 @@ def render_arr(path):
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 res = {}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica
+root['E'] = ELEV; root['MG'] = 2.2 if WHO == 'hero' else 3.6
 for di, dn in enumerate(DIRS):
-    root.rotation_euler = (0, 0, math.radians(45*di))
-    for f in (-1, 0, 1, 2, 3):
-        pose(f)
-        set_pass('id'); a = render_arr('/tmp/_id.exr')
-        set_pass('luz'); b = render_arr('/tmp/_luz.exr')
+    for f in (-1, 0, 1, 2, 3) + tuple(range(4, 4 + len(ACOES))):
+        ac = ACOES[f-4] if f >= 4 else None
+        pose(-1 if ac else f); aplica(root, math.radians(45*di), ac)
+        set_pass('id'); a = render_arr('/tmp/_id_%s.exr' % WHO)
+        set_pass('luz'); b = render_arr('/tmp/_luz_%s.exr' % WHO)
         idm = np.where(a[..., 3] > 0.5, np.rint(a[..., 0]*32 - 1), -1).astype(np.int16)
         gm = np.where(a[..., 3] > 0.5, np.rint(a[..., 1]*32 - 1), -1).astype(np.float32)
         res['%s_%d' % (dn, f+1)] = np.stack([idm.astype(np.float32), b[..., 0], a[..., 3], gm, a[..., 2]*100], -1)

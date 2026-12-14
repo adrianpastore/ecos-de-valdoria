@@ -541,6 +541,16 @@
     for(let k=0;k<6;k++){if(!ARTE.cam['arma:'+cls+':'+k])falta.push('arma '+k);for(const sl of['elmo','peito','botas']){const key=sl+':'+(k>=4?'L':sl==='botas'?'any':st)+':'+(k>=4?k-4:k);if(!ARTE.cam[key])falta.push(key);}}
     if(falta.length)throw 'herói '+cls+' sem camada: '+falta.join(', ');}
   info('visual novo: '+Object.keys(ARTE.spr).length+' desenhos em '+Object.keys(ARTE.img).length+' folhas');});
+  t('animações de combate (44): heróis, monstros e chefes com preparar, golpe, golpe sofrido, caindo e caído; o corpo some aos poucos',()=>{const ant=ARTE.on,falta=[];
+   for(const k in MDEF)if(ARTE.spr[k]&&!animOk(k))falta.push(k);for(const c in CL)if(ARTE.cam['corpo:'+c]&&!(ARTE.cam['corpo:'+c].f>=10))falta.push('herói '+c);if(falta.length)throw 'sem os quadros de ação: '+falta.join(', ');
+   for(const vis of[true,false]){ARTE.on=vis;ARTE.heroKey='';try{switchMapNow('floresta',null);cura();cam.x=P.x-100;cam.y=P.y-80;
+    const m=makeMon('orc',P.x+12,P.y,5);mons.push(m);m.state='chase';m.atkT=.1;if(acaoMon(m)!=='a1')throw 'orc não prepara o golpe';m.lunge=.1;if(acaoMon(m)!=='a2')throw 'orc não golpeia';m.lunge=0;m.atkT=5;m.hitT=.1;if(acaoMon(m)!=='h')throw 'orc não recua';
+    P.target=m;P.swingT=.18;if(acaoHeroi()!=='a1')throw 'herói não prepara';P.swingT=.05;if(acaoHeroi()!=='a2')throw 'herói não golpeia';P.swingT=-1;P.hitT=.1;if(acaoHeroi()!=='h')throw 'herói não recua';P.hitT=0;
+    for(let i=0;i<5;i++){update(1/60);render(1/60,1);}const n=CORPOS.length;killMonster(m);if(CORPOS.length!==n+1)throw 'sem corpo';for(let i=0;i<20;i++){update(1/60);render(1/60,1);}
+    if(vis&&animOk('orc')&&!artDraw('orc',100,100,1,1))throw 'orc caído não desenhou';
+    for(let i=0;i<120;i++){update(1/60);render(1/60,1);}if(CORPOS.some(c=>c.type==='orc'&&c.x===m.x&&c.y===m.y))throw 'o corpo não sumiu';
+    switchMapNow('floresta',null);if(CORPOS.length)throw 'corpos não somem ao trocar de mapa';}finally{ART_A=null;}}
+   ARTE.on=ant;ARTE.heroKey='';});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
