@@ -514,6 +514,7 @@ def pose(t, ac=None):
     if hand_b.parent != arms[-1]: hand_b.parent = arms[-1]
     body.rotation_euler = (0, 0, 0); head.rotation_euler = (0, 0, 0)
     if ac in ('A1', 'A2') and CLS == 'arqueira': mira(ac)
+    if ac in ('A1', 'A2') and CLS == 'mago': conjura(ac)
     cape_e.rotation_euler = (0.08 + (0 if t is None else 0.18 + 0.08*math.sin(t*2)), 0, 0)
     body.location.z = 0 if t is None else 0.35*abs(math.sin(t))
 
@@ -547,6 +548,17 @@ def mira(ac):
                   'pena': (mao + d.normalized()*0.2, mao + d.normalized()*1.4)}[nm]
         p0, p1 = seg_em; v = p1 - p0
         o.location = p0; o.rotation_euler = Vector((0, 0, 1)).rotation_difference(v.normalized()).to_euler(); o.scale = (1, 1, v.length)
+
+def conjura(ac):
+    """Mago: no A1 ergue o cajado bem alto, de pé, com a outra mão aberta para a frente (carregando a magia);
+    no A2 estende o cajado com força para o alvo, a ponta à frente, e a outra mão vai para trás"""
+    a1 = ac == 'A1'; th = 0.35 if a1 else -0.25
+    body.rotation_euler = (0.12 if a1 else -0.1, 0, th); head.rotation_euler = (0, 0, -0.6*th)
+    aponta(arms[1], (0.25, -0.35, 1) if a1 else (-0.1, -1, 0.55))
+    aponta(arms[-1], (-0.2, -1, 0.35) if a1 else (-0.5, 0.5, -0.8))
+    vl = bpy.context.view_layer; vl.update()
+    d = Vector((0.05, -0.12, 1) if a1 else (0, -0.75, 1)).normalized()
+    M = rel(arms[1]).to_3x3().normalized(); hand.rotation_euler = (M.inverted() @ d.to_track_quat('Z', 'Y').to_matrix()).to_euler()
 
 def camada(p):
     """liga a peça p; o corpo vira holdout (esconde o que fica atrás dele, sem aparecer)"""
