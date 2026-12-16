@@ -569,6 +569,13 @@
     if(efFx({k:'ring',x:0,y:0},.1))throw 'o anel devia continuar no código';if(!EFC['ef_orbe|#c060ff'])throw 'a cor da habilidade não pintou o orbe';
     ARTE.on=false;if(efProj({x:1,y:1,vx:1,vy:0},'#fff',2)||efFx({k:'boom',x:1,y:1,r:9,color:'#fff'},.2))throw 'no clássico devia usar o desenho antigo';}
    finally{ARTE.on=ant;ARTE.img.efeitos=im;for(const k in EFC)delete EFC[k];ctx.globalAlpha=1;}});
+  t('luz (47): cor, nuvens e clima de cada região no visual novo; nada no clássico',()=>{
+   for(const z of[0,1,2,3,4,5,6,11,13,14])if(!LUZ[z]||!LUZ[z].c||!LUZ[z].a)throw 'tema '+z+' sem luz ou clima';
+   const ant=ARTE.on,lv=QUAL.leve,el=$('luz');try{ARTE.on=true;luzKey='';QUAL.leve=false;luzTela(x=>x,y=>y,10);luzTela(x=>x,y=>y,10.03);
+    if(!el||el.style.background.indexOf('gradient')<0)throw 'a camada de cor não foi pintada';const L=luzDe();if(L.a&&!AMB.length)throw 'sem partículas do clima';
+    const n=AMB.length;QUAL.leve=true;luzTela(x=>x,y=>y,10.06);if(L.a&&AMB.length>=n&&n>1)throw 'o modo leve não reduziu o clima';
+    ARTE.on=false;luzKey='';luzTela(x=>x,y=>y,10.1);if(el.style.background!=='none')throw 'no clássico a cor devia sumir';}
+   finally{ARTE.on=ant;QUAL.leve=lv;luzKey='';ctx.globalAlpha=1;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

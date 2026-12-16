@@ -216,6 +216,8 @@ body.toque .phead{margin-bottom:4px}
 }
 /* desempenho (18): vinheta e tom da região numa camada por cima do canvas, abaixo do HUD */
 #vinheta{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* luz de cada região no visual novo (47): cor da luz, multiplicada pela tela, por baixo da vinheta */
+#luz{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:multiply}
 /* bolsa no celular: a coluna do boneco mostra "Equipados" ou "Status" (12), um de cada vez */
 .dollTabs{display:none}
 body.toque .dollTabs{display:flex;justify-content:center}

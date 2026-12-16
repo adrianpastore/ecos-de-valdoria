@@ -20,5 +20,5 @@ function capParts(){const m=maxParts();if(parts.length>m)parts.splice(0,parts.le
 // Vinheta (bordas escuras) e tom de cada região: antes eram pintados no canvas a cada quadro (a vinheta sozinha
 // custava ~70% do quadro); agora são o fundo de uma camada por cima do canvas, que o navegador compõe de graça.
 let vigKey='';
-function vignette(z){const k=z+'|'+VW+'x'+VH;if(k===vigKey)return;vigKey=k;const a=Math.round(Math.min(VW,VH)*.35),b=Math.round(Math.max(VW,VH)*.75),t=TINT[z];
+function vignette(z){const k=z+'|'+VW+'x'+VH+ARTE.on;if(k===vigKey)return;vigKey=k;const a=Math.round(Math.min(VW,VH)*.35),b=Math.round(Math.max(VW,VH)*.75),t=ARTE.on?null:TINT[z];
  const el=$('vinheta');if(el)el.style.background=`radial-gradient(circle at 50% 50%,rgba(0,0,0,0) ${a}px,rgba(0,0,0,.45) ${b}px)`+(t?`,linear-gradient(${t},${t})`:'');}
