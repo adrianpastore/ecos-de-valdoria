@@ -5,7 +5,7 @@
 # Materiais R_a / R_g / R_o saem em cores-chave e o jogo pinta com a cor da raridade (MATS e RARC do 05).
 # Uso (a partir de arte/):  python3 modelos/herois.py --cls guerreiro
 import bpy, bmesh, math, sys, os, numpy as np
-from mathutils import Vector, Euler, noise
+from mathutils import Vector, Euler, Matrix, noise
 
 args = sys.argv[sys.argv.index('--cls')+1:] if '--cls' in sys.argv else ['guerreiro']
 CLS = args[0]
@@ -373,6 +373,7 @@ for s in (-1, 1): seg('manga%d' % s, (0, 0, 0.3), (0, 0, -2.4), 0.98, 0.9, 'R_a'
 capa('capa', 'R_a')
 aljava('aljava')
 
+ARCOS = {}
 # ================= arcos da Arqueira (mão esquerda; o arco fica de lado, curvo para fora)
 def arco(nome, mat, R=4.0, ang=60, pontas=None, grip=None, corda='corda'):
     pts = []
@@ -380,7 +381,7 @@ def arco(nome, mat, R=4.0, ang=60, pontas=None, grip=None, corda='corda'):
         a = math.radians(-ang + k*ang/4); pts.append((-R*(1 - math.cos(a)), 0, R*math.sin(a)))
     pts = [(x - 1.0, y - 0.3, z + 1.6) for (x, y, z) in pts]
     chain(nome, pts, [0.32, 0.36, 0.4, 0.45, 0.5, 0.45, 0.4, 0.36, 0.3], mat, hand_b)
-    seg(nome+'_corda', pts[0], pts[-1], 0.1, 0.1, corda, hand_b, sg=6)
+    seg(nome+'_corda', pts[0], pts[-1], 0.1, 0.1, corda, hand_b, sg=6)['nao'] = 'A1'
     if grip: seg(nome+'_cabo', (pts[4][0], 0, -0.8), (pts[4][0], 0, 0.8), 0.6, 0.6, grip, hand_b)
     if pontas:
         for p in (pts[0], pts[-1]): sph(nome+'_ponta%d' % p[2], 0.5, p, pontas, hand_b)
@@ -397,6 +398,13 @@ for k, (cfg) in enumerate([dict(mat='madeira', R=3.6, ang=55), dict(mat='madeira
         for p in (pts[0], pts[-1]): chain('pena%d' % p[2], [p, (p[0] - 1.2, 0, p[2]*1.15)], [0.4, 0.1], 'asa_br', hand_b)
     if k == 5:
         for p in (pts[0], pts[-1]): sph('lua%d' % p[2], 0.55, p, 'estrela', hand_b)
+    # corda puxada e flecha (só no quadro de preparar o tiro): peças de comprimento 1, postas no lugar a cada quadro (puxa)
+    ARCOS[PECA] = (Vector(pts[0]), Vector(pts[-1]), Vector(pts[4]))
+    for nm, mt, r in (('cordaA', cfg.get('corda', 'corda'), 0.1), ('cordaB', cfg.get('corda', 'corda'), 0.1),
+                      ('haste', 'madeira_cl', 0.14), ('ponta', 'ferro_esc', 0.42), ('pena', 'asa_br', 0.38)):
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r, radius2=(0.02 if nm == 'ponta' else r), depth=1)
+        for v in bm.verts: v.co.z += 0.5
+        o = ob_bm(nm, bm, mt, hand_b, grp='arco'); o['so'] = 'A1'
 
 # ================= peças lendárias (de qualquer classe)
 PECA = 'elmo:L:0'  # Coroa do Rei Caído
@@ -494,7 +502,7 @@ GOLPE = {'guerreiro': {'A1': {1: -2.6, -1: -0.5}, 'A2': {1: -1.1, -1: 0.4}},    
 # mão (pulso) em cada ação: mantém a arma de pé quando o braço sobe (giro somado ao da mão parada)
 PULSO = {'guerreiro': {'A1': (1.9, 0), 'A2': (0.2, 0)}, 'mago': {'A1': (2.2, 0), 'A2': (0.6, 0)},
          'arqueira': {'A1': (0, 1.45), 'A2': (0, 1.6)}}[CLS]
-HAND0 = tuple(hand.rotation_euler); HANDB0 = tuple(hand_b.rotation_euler)
+YAW = 0; HAND0 = tuple(hand.rotation_euler); HANDB0 = tuple(hand_b.rotation_euler); HANDBL = hand_b.location.copy()
 BR = {'H': {1: 0.5, -1: 0.5}, 'D1': {1: -0.7, -1: -0.4}, 'D2': {1: -2.9, -1: -2.9}}
 def pose(t, ac=None):
     for hip, s in hips: hip.rotation_euler = (0 if t is None else 0.55*math.sin(t + (0 if s < 0 else math.pi)), 0, 0)
@@ -502,10 +510,55 @@ def pose(t, ac=None):
         a = (GOLPE.get(ac) or BR.get(ac) or {}).get(s)
         sh.rotation_euler = (a if a is not None else 0 if t is None else 0.45*math.sin(t + (math.pi if s < 0 else 0))*(0.5 if s > 0 else 1), s*0.18, 0)
     pa, pb = PULSO.get(ac, (0, 0))
-    hand.rotation_euler = (HAND0[0] + pa, HAND0[1], HAND0[2]); hand_b.rotation_euler = (HANDB0[0] + pb, HANDB0[1], HANDB0[2])
-    if ac in ('A1', 'A2') and CLS == 'arqueira': arms[1].rotation_euler = (arms[1].rotation_euler[0], 0.18, 0.5 if ac == 'A2' else 0.2)
+    hand.rotation_euler = (HAND0[0] + pa, HAND0[1], HAND0[2]); hand_b.rotation_euler = (HANDB0[0] + pb, HANDB0[1], HANDB0[2]); hand_b.location = HANDBL
+    if hand_b.parent != arms[-1]: hand_b.parent = arms[-1]
+    body.rotation_euler = (0, 0, 0); head.rotation_euler = (0, 0, 0)
+    if ac in ('A1', 'A2') and CLS == 'arqueira': mira(ac)
+    if ac in ('A1', 'A2') and CLS == 'mago': conjura(ac)
     cape_e.rotation_euler = (0.08 + (0 if t is None else 0.18 + 0.08*math.sin(t*2)), 0, 0)
     body.location.z = 0 if t is None else 0.35*abs(math.sin(t))
+
+def aponta(sh, d):
+    """gira o ombro sh (no corpo) para o braço apontar na direção d (no referencial da raiz)"""
+    db = Euler((0, 0, -body.rotation_euler[2])).to_matrix() @ Vector(d).normalized()
+    sh.rotation_euler = Vector((0, 0, -1)).rotation_difference(db).to_euler()
+def rel(o): return root.matrix_world.inverted() @ o.matrix_world
+def mira(ac):
+    """Arqueira de lado para o alvo: braço do arco esticado para a frente, a outra mão puxa a corda até o queixo (A1)
+    e, ao soltar (A2), a mão vai um pouco para trás e a corda volta reta"""
+    # virada para a direita da tela (sin do giro > 0), ela ficaria de costas: troca as mãos (o arco vai na outra)
+    s = 1 if math.sin(YAW) > 0.01 else -1; ab, ap = arms[s], arms[-s]
+    if hand_b.parent != ab: hand_b.parent = ab
+    th = -0.8*s; body.rotation_euler = (0, 0, th); head.rotation_euler = (0, 0, 0.65*s)
+    aponta(ab, (-0.42*s, -1, 0.06))
+    vl = bpy.context.view_layer; vl.update()
+    shR = rel(ap).translation; gr = rel(ab) @ Vector((0, 0, -3.2))
+    alvo = Vector((gr.x - 1.8*s, shR.y - 1.4, gr.z + 1.6)) if ac == 'A2' else Vector((gr.x, shR.y - 3.0, gr.z + 0.9))
+    aponta(ap, alvo - shR); vl.update()
+    f = gr - rel(ap) @ Vector((0, 0, -3.2)); f.z = 0; f.normalize(); y = Vector((0, 0, 1)).cross(f)
+    M = rel(ab).to_3x3().normalized(); T = Matrix((f, y, (0, 0, 1))).transposed()  # colunas: x para o alvo, z para cima
+    R = M.inverted() @ T; hand_b.rotation_euler = R.to_euler()
+    hand_b.location = Vector((0, 0, -3.2)) - R @ ARCOS['arma:arqueira:1'][2]; vl.update()  # o cabo do arco na mão
+    if ac != 'A1': return
+    inv = rel(hand_b).inverted(); mao = inv @ (rel(ap) @ Vector((0, 0, -3.2)))
+    for o in meshes:
+        if o.get('so') != 'A1': continue
+        a, b, g = ARCOS[o['peca']]; nm = o.name.split('.')[-1]; d = g - mao
+        seg_em = {'cordaA': (mao, a), 'cordaB': (mao, b), 'haste': (mao, mao + d*1.12), 'ponta': (mao + d*1.12, mao + d*1.12 + d.normalized()*1.1),
+                  'pena': (mao + d.normalized()*0.2, mao + d.normalized()*1.4)}[nm]
+        p0, p1 = seg_em; v = p1 - p0
+        o.location = p0; o.rotation_euler = Vector((0, 0, 1)).rotation_difference(v.normalized()).to_euler(); o.scale = (1, 1, v.length)
+
+def conjura(ac):
+    """Mago: no A1 ergue o cajado bem alto, de pé, com a outra mão aberta para a frente (carregando a magia);
+    no A2 estende o cajado com força para o alvo, a ponta à frente, e a outra mão vai para trás"""
+    a1 = ac == 'A1'; th = 0.35 if a1 else -0.25
+    body.rotation_euler = (0.12 if a1 else -0.1, 0, th); head.rotation_euler = (0, 0, -0.6*th)
+    aponta(arms[1], (0.25, -0.35, 1) if a1 else (-0.1, -1, 0.55))
+    aponta(arms[-1], (-0.2, -1, 0.35) if a1 else (-0.5, 0.5, -0.8))
+    vl = bpy.context.view_layer; vl.update()
+    d = Vector((0.05, -0.12, 1) if a1 else (0, -0.75, 1)).normalized()
+    M = rel(arms[1]).to_3x3().normalized(); hand.rotation_euler = (M.inverted() @ d.to_track_quat('Z', 'Y').to_matrix()).to_euler()
 
 def camada(p):
     """liga a peça p; o corpo vira holdout (esconde o que fica atrás dele, sem aparecer)"""
@@ -527,7 +580,9 @@ for p in PECAS:
     for di, dn in enumerate(DIRS):
         for f in range(-1, 4 + len(ACOES)):
             ac = ACOES[f-4] if f >= 4 else None
-            pose(None if f < 0 or ac else f/4*2*math.pi, ac); aplica(root, math.radians(45*di), ac)
+            YAW = math.radians(45*di); pose(None if f < 0 or ac else f/4*2*math.pi, ac); aplica(root, math.radians(45*di), ac)
+            for o in meshes:
+                if o.get('so') or o.get('nao'): o.hide_render = o['peca'] != p or (o.get('so', ac) != ac) or (o.get('nao') == ac)
             setp('id'); A = rr('/tmp/_id_%s.exr' % CLS); setp('luz'); B = rr('/tmp/_luz_%s.exr' % CLS)
             idm = np.where(A[..., 3] > .5, np.rint(A[..., 0]*64-1), -1); gm = np.where(A[..., 3] > .5, np.rint(A[..., 1]*128-1), -1)
             res['%s|%s_%d' % (p, dn, f+1)] = np.stack([idm, B[..., 0], A[..., 3], gm, A[..., 2]*100], -1).astype(np.float16)

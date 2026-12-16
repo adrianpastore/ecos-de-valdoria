@@ -12,7 +12,13 @@ function acaoMon(m){if(m.lunge>0){if(P)dirPara(m,P.x,P.y);return 'a2';}
  return m.hitT>0?'h':null;}
 // herói: swingT começa em 0,18 (ataque) ou 0,2 (habilidade); os primeiros 0,06 s preparam, e o golpe fica um pouco depois do fim
 function acaoHeroi(){if(P.dead)return time-(P._morteT||-9)<.18?'d1':'d2';
- if(P.swingT>-.08){if(P.target&&!P.target.dead)dirPara(P,P.target.x,P.target.y);return P.swingT>.13?'a1':'a2';}
+ const t=P.target&&!P.target.dead?P.target:null;
+ // a Arqueira puxa a corda antes do tiro (a1, nos 0,25 s antes de o ataque voltar) e solta ao disparar (a2);
+ // o Mago, do mesmo jeito, ergue o cajado carregando a magia e aponta para o alvo quando ela sai
+ if((P.cls==='arqueira'||P.cls==='mago')&&!P.form){if(P.swingT>-.06){if(t)dirPara(P,t.x,t.y);return 'a2';}
+  if(t&&P.auto&&!P.moving&&P.atkT>0&&P.atkT<.25&&hyp(t.x-P.x,t.y-P.y)<=basicRange()+t.r*.5){dirPara(P,t.x,t.y);return 'a1';}
+  return P.hitT>0?'h':null;}
+ if(P.swingT>-.08){if(t)dirPara(P,t.x,t.y);return P.swingT>.13?'a1':'a2';}
  return P.hitT>0?'h':null;}
 // herói morto: com os quadros novos ele fica caído no chão (quase opaco); sem eles, o fantasminha transparente de antes
 function heroiMortoA(){const a=ARTE.on&&ARTE.spr.hero;return a&&a.f>=10?.85:.35;}
