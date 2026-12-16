@@ -160,14 +160,20 @@ def cenario():
                      [])
     # pedras de cada tema numa folha à parte (folha alta demais falha em alguns celulares)
     folha('cenario_pedras', [('rock%d_%d' % (t, k), quadro_parado(R('cenario.npz'), 'pedra%d' % k, .42, ren_pedra(t)), 2.2, 1, 1, 1) for t in sorted(RPAL) for k in range(4)])
-# gente das cidades (arte/modelos/gente.py): todos numa folha em grade (folha alta demais falha em alguns celulares)
+# gente das cidades (arte/modelos/gente.py): uma linha por pessoa, com 5 direções (S, SE, E, O, SO) x 6 quadros
+# (parado, respirando, 2 de conversa, 2 do ofício); o jogo escolhe o quadro no 45 (npcQuadro)
 def gente():
     nomes = sorted(f[2:-4] for f in os.listdir(os.path.join(RAIZ, 'render')) if f.startswith('g_') and f.endswith('.npz'))
     if not nomes: return
-    ims = [quadro_um(R('g_%s.npz' % n))[0] for n in nomes]; w, h = ims[0].size; C = 10
-    atlas = Image.new('RGBA', (w*C, h*((len(ims)+C-1)//C)), (0, 0, 0, 0)); defs = {}
-    for i, (n, im) in enumerate(zip(nomes, ims)):
-        x, y = (i % C)*w, (i//C)*h; atlas.paste(im, (x, y)); defs[n] = dict(w=w, h=h, pe=3.0, base=1, d=1, f=1, x=x, y=y, c=1)
+    linhas = []
+    for n in nomes:
+        d = np.load(R('g_%s.npz' % n)); mats = list(d['mats'])
+        linhas.append([Image.fromarray(pixelate(d['%s_%d' % (dn, k)].astype(np.float32), mats, 4)) for dn in ('S', 'SE', 'E', 'O', 'SO') for k in range(6)])
+    w, h = linhas[0][0].size; C = 30
+    atlas = Image.new('RGBA', (w*C, h*len(nomes)), (0, 0, 0, 0)); defs = {}
+    for r, (n, ims) in enumerate(zip(nomes, linhas)):
+        for i, im in enumerate(ims): atlas.paste(im, (i*w, r*h))
+        defs[n] = dict(w=w, h=h, pe=3.0, base=1, d=5, f=6, x=0, y=r*h, c=C, npc=1)
     buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
     url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
     with open(os.path.join(SAIDA, 'gente.js'), 'w') as fh:

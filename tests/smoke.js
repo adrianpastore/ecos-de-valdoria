@@ -533,7 +533,7 @@
   t('visual novo (Blender): todo desenho novo substitui um existente e desenha sem erro',()=>{const ant=ARTE.on;
    for(const k in ARTE.spr){const ar=/^arco([HV])_(\w+)_(\d)$/.exec(k);if(ar&&!SPR[k])reg(k,ar[1]==='H'?genArchH(+ar[3],ar[2]):genArchV(+ar[3],ar[2]==='madeira',ar[2])); // arcos dos portões: gerados com o mapa (14)
     if(!SPR[k]&&!k.startsWith('anel_'))throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
-    if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
+    if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8||a.npc&&a.d===5)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
    ARTE.on=true;try{switchMapNow('floresta',null);cura();for(let i=0;i<30;i++){update(1/60);render();}
     const prontas=Object.keys(ARTE.img).every(arteOk);if(prontas){for(const k in ARTE.spr)if(!artDraw(k,100,100,1,1))throw k+' não desenhou';if(!artDraw('wyrm',100,100,-1,1.6,true))throw 'wyrm não piscou';}else info('visual novo: folhas ainda abrindo, desenho não conferido');}
    finally{ARTE.on=ant;}
@@ -551,6 +551,16 @@
     for(let i=0;i<120;i++){update(1/60);render(1/60,1);}if(CORPOS.some(c=>c.type==='orc'&&c.x===m.x&&c.y===m.y))throw 'o corpo não sumiu';
     switchMapNow('floresta',null);if(CORPOS.length)throw 'corpos não somem ao trocar de mapa';}finally{ART_A=null;}}
    ARTE.on=ant;ARTE.heroKey='';});
+  t('gente viva (45): toda pessoa com 5 direções × 6 quadros, vira para o herói, respira, conversa e faz o ofício sem sair do lugar',()=>{
+   const g=Object.keys(ARTE.spr).filter(k=>ARTE.spr[k].g==='gente'),ruim=g.filter(k=>{const a=ARTE.spr[k];return !(a.npc&&a.d===5&&a.f===6&&a.c===30);});
+   if(g.length<50)throw 'só '+g.length+' pessoas na folha';if(ruim.length)throw 'sem os quadros novos: '+ruim.join(', ');
+   const x=P.x,y=P.y,nx=x+300,ny=y+300;if(npcQuadro('freya',nx,ny)>=6)throw 'longe do herói, não ficou de frente';
+   const dir=(px,py)=>{P.x=px;P.y=py;return Math.floor(npcQuadro('freya',nx,ny)/6);};
+   try{if(dir(nx+40,ny-8)!==2)throw 'não vira para o leste';if(dir(nx-40,ny-8)!==3)throw 'não vira para o oeste';if(dir(nx,ny+40)!==0)throw 'não fica de frente com o herói embaixo';
+    if(dir(nx+30,ny+22)!==1)throw 'não vira para o sudeste';
+    TALK.push({x:nx,y:ny,p:{id:'freya'},until:time+5});const q=npcQuadro('freya',nx,ny)%6;TALK.pop();if(q!==2&&q!==3)throw 'não gesticula ao conversar ('+q+')';
+    const s=NPCV['freya|'+nx+'|'+ny];s.of=time-1;const o=npcQuadro('freya',nx,ny)%6;if(o!==4&&o!==5)throw 'não faz o ofício ('+o+')';
+    switchMapNow(CUR,null);if(Object.keys(NPCV).length)throw 'o estado não zera ao trocar de mapa';}finally{P.x=x;P.y=y;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

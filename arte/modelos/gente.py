@@ -2,7 +2,8 @@
 # Uma pessoa só, montada por uma receita (GENTE, no fim): corpo do mesmo tamanho do herói, roupa, cabelo, barba,
 # chapéu e o que leva na mão. As cores vêm direto do desenho antigo ('#rrggbb'; o pixelar.py faz os 3 tons).
 # Uso (a partir de arte/):  python3 modelos/gente.py --who npc
-# 1 unidade = 1 pixel do mundo. Uma direção (de frente), um quadro, parado.
+# 1 unidade = 1 pixel do mundo. 5 direções (S, SE, E, O, SO: a pessoa vira para o herói, sem sair do lugar), 6 quadros cada:
+# parado, respirando, 2 de gesto de conversa e 2 do ofício (ergue e baixa o que tem na mão; sem nada, olha para os lados).
 import bpy, bmesh, math, sys, os, numpy as np
 from mathutils import Vector, Euler, noise
 
@@ -248,7 +249,9 @@ def pessoa(G):
         arms[lado].rotation_euler = (ax, lado*ay, 0)
         h = emp('obj_' + nome, (0, -0.2, -3.3), arms[lado]); h.rotation_euler = (-ax*cx, -lado*ay*cx, 0)
         objeto(nome, h, lado, cor)
+    PARTE.update(root=root, body=body, head=head, arms=arms, lado=(G['mao'][0][1] if G.get('mao') else 0))
     return root
+PARTE = {}
 
 POSE = {'cajado': 'alto', 'lanca': 'alto', 'bengala': 'alto', 'remo': 'alto', 'pa_padeiro': 'alto',
         'caneca': 'frente', 'frasco': 'frente', 'livro': 'frente', 'pergaminho': 'frente', 'gema': 'frente', 'bandeja': 'frente',
@@ -515,10 +518,33 @@ def rr(path):
     sc.render.filepath = path; bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(path); a = np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)[::-1]
     bpy.data.images.remove(img); os.remove(path); return a
-setp('id'); a = rr('/tmp/_g_%s_id.exr' % WHO); setp('luz'); b = rr('/tmp/_g_%s_luz.exr' % WHO)
-idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*64-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*128-1), -1)
-S0 = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100], -1).astype(np.float32)
-m = S0[..., 2] > .5
-if m[0].any() or m[:, 0].any() or m[:, -1].any(): print('AVISO borda', WHO)
-np.savez_compressed(os.path.join(OUT, 'g_' + WHO + '.npz'), mats=np.array(MATS), S_0=S0)
+# ----- poses: cada quadro parte da pose parada (guardada aqui) e mexe só o que precisa
+root, body, head, arms, lado = (PARTE[k] for k in ('root', 'body', 'head', 'arms', 'lado'))
+BASE = {o.name: (tuple(o.rotation_euler), tuple(o.location)) for o in (body, head, arms[1], arms[-1])}
+livre = -lado if lado else -1  # o braço do gesto de conversa: o que não segura nada
+def quadro(k):
+    for o in (body, head, arms[1], arms[-1]): o.rotation_euler, o.location = BASE[o.name][0], BASE[o.name][1]
+    if k == 1:  # respira: o peito sobe um pouco e os braços abrem
+        body.location.z += 0.35; head.rotation_euler.x -= 0.06
+        for s in (-1, 1): arms[s].rotation_euler.y += s*0.06
+    elif k in (2, 3):  # fala: a mão livre se abre para a frente, a cabeça acompanha
+        a = arms[livre]; a.rotation_euler = (-2.0 if k == 2 else -1.3, livre*(0.85 if k == 2 else 0.35), 0)
+        head.rotation_euler = (0.08 if k == 3 else -0.05, 0, livre*0.12)
+    elif k in (4, 5):  # o ofício: ergue e baixa o que tem na mão (martelo bate, caneca sobe); sem nada, olha para os lados
+        if lado:
+            a = arms[lado]; r = a.rotation_euler; a.rotation_euler = (r.x - (1.9 if k == 4 else 0.3), r.y, r.z)
+            head.rotation_euler = (0.1 if k == 5 else -0.08, 0, 0)
+        else: head.rotation_euler = (0, 0, 0.45 if k == 4 else -0.45)
+DIRS5 = [('S', 0), ('SE', 1), ('E', 2), ('O', 6), ('SO', 7)]; res = {}
+for dn, di in DIRS5:
+    root.rotation_euler = (0, 0, math.radians(45*di))
+    for k in range(6):
+        quadro(k)
+        setp('id'); a = rr('/tmp/_g_%s_id.exr' % WHO); setp('luz'); b = rr('/tmp/_g_%s_luz.exr' % WHO)
+        idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*64-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*128-1), -1)
+        S = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100], -1).astype(np.float16)
+        m = S[..., 2] > .5
+        if m[0].any() or m[:, 0].any() or m[:, -1].any(): print('AVISO borda', WHO, dn, k)
+        res['%s_%d' % (dn, k)] = S
+np.savez_compressed(os.path.join(OUT, 'g_' + WHO + '.npz'), mats=np.array(MATS), **res)
 print('OK', WHO, len(MATS), len(GRPS))
