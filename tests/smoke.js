@@ -576,6 +576,10 @@
     const n=AMB.length;QUAL.leve=true;luzTela(x=>x,y=>y,10.06);if(L.a&&AMB.length>=n&&n>1)throw 'o modo leve não reduziu o clima';
     ARTE.on=false;luzKey='';luzTela(x=>x,y=>y,10.1);if(el.style.background!=='none')throw 'no clássico a cor devia sumir';}
    finally{ARTE.on=ant;QUAL.leve=lv;luzKey='';ctx.globalAlpha=1;}});
+  t('noite (47): ciclo de 60 minutos (amanhecer, dia, entardecer, noite); lampiões e herói acendem só fora de casa',()=>{const h0=DIA_H,ant=ARTE.on,m0=CUR;
+   try{const fs=[2,20,35,52].map(m=>(DIA_H=m,diaFase().f)).join();if(fs!=='Amanhecer,Dia,Entardecer,Noite')throw 'fases: '+fs;DIA_H=22;if(diaFase().n>.01||diaFase().g>.01)throw 'o dia não está claro';DIA_H=37;if(diaFase().g<.5)throw 'sem o dourado do entardecer';DIA_H=52;if(diaFase().n<.99)throw 'a noite está clara';DIA_H=8;if(diaFase().n>.01)throw 'o amanhecer não clareia';
+    ARTE.on=true;switchMapNow('valdor',null);noiteTela(x=>x,y=>y,1);const L=noiteLuzes();if(!L.some(l=>!l.j))throw 'os lampiões de Valdor não acendem';if(!L.some(l=>l.j))throw 'as janelas das casas não acendem';
+    DIA_H=52;P.zone=MAPS.valdor.theme;if(luzDe().a!=='vagalume')throw 'de noite a cidade devia ter vaga-lumes';}finally{DIA_H=h0;ARTE.on=ant;luzKey='';ctx.globalAlpha=1;if(CUR!==m0)switchMapNow(m0,null);}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
