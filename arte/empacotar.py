@@ -181,6 +181,18 @@ def gente():
         fh.write("ARTE.grupo('gente','%s',%s);\n" % (url, json.dumps(defs, separators=(',', ':'))))
     print('gente', atlas.size, '%d KB' % (len(url)//1024), len(defs))
 if '--gente' in sys.argv: gente(); sys.exit()
+# efeitos das habilidades (arte/modelos/efeitos.py): orbe de magia, explosão e corte em tons de cinza (o jogo pinta com a cor
+# de cada habilidade, no 46: R = claridade, A = opacidade) e a flecha em 16 ângulos (0 = para a direita, girando para cima)
+def efeitos():
+    d = np.load(R('efeitos.npz')); mats = list(d['mats'])
+    def cinza(k):
+        a = d[k].astype(np.float32); L = (a[..., 0]*255).astype(np.uint8)
+        return Image.fromarray(np.dstack([L, L, L, (a[..., 1]*255).astype(np.uint8)]))
+    folha('efeitos', [('ef_orbe', [cinza('orbe_%d' % i) for i in range(4)], 0, 1, 1, 4),
+                      ('ef_boom', [cinza('boom_%d' % i) for i in range(7)], 0, 1, 1, 7),
+                      ('ef_corte', [cinza('corte_%d' % i) for i in range(5)], 0, 1, 1, 5),
+                      ('ef_flecha', [Image.fromarray(pixelate(d['flecha_%d' % k].astype(np.float32), mats, 4)) for k in range(16)], 0, 1, 1, 16)])
+if '--efeitos' in sys.argv: efeitos(); sys.exit()
 if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
 if '--cenario' in sys.argv: cenario(); sys.exit()
 if '--so' in sys.argv:
