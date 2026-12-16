@@ -33,7 +33,7 @@ function arteQuadro(a,i,white){const k=a.g+'|'+a.x+'|'+a.y+'|'+i+(white?'w':'');
 // chamado no começo do drawS (99): devolve true se desenhou com o visual novo
 function artDraw(name,x,y,face,sc,white,sy){if(name==='hero'&&!arteHeroi())return false;const a=ARTE.spr[name];if(!a||!arteOk(a.g))return false;
  const e=ART_E,o=e&&e.x!==undefined&&(e.type===name||e.disguise===name||(name==='hero'&&e===P))?e:null,d=a.d>1?arteDir(o,face):0;
- const step=ART_A&&a.f>=10?ARTE_AQ[ART_A]:a.f>1&&o&&o.moving?1+Math.floor((o.animT||0)*8)%4:0,i=d*a.f+Math.min(step,a.f-1);
+ const step=ART_A&&a.f>=10?ARTE_AQ[ART_A]:a.f>1&&o&&o.moving?1+Math.floor((o.animT||0)*8)%4:0,i=a.npc?npcQuadro(name,x,y):d*a.f+Math.min(step,a.f-1);
  const img=arteQuadro(a,i,white);if(!img)return false;
  const k=(sc||1)/(a.base||1)/2,w=a.w*k,h=a.h*k*(sy||1);
  ctx.drawImage(img,Math.round(x-w/2),Math.round(y+a.pe*(sc||1)/(a.base||1)-h),Math.round(w),Math.round(h));return true;}

@@ -57,9 +57,10 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
   else if(e.t===4){shadow(o.x,o.y,6);drawS(cidP().merc[1],o.x,o.y);drawS('coin',o.x,o.y-20+Math.sin(tt*3)*1.5);}
   else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
  // projéteis e efeitos
- drawMProj();for(const p of projs){if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}
+ drawMProj();for(const p of projs){if(efProj(p,p.color,p.size))continue;if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}
   else{ctx.globalAlpha=.4;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size+2,0,6.29);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.29);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.size*.45,0,6.29);ctx.fill();}}
  for(const f of fx){const k=f.t/f.max;ctx.globalAlpha=1-k;
+  if(efFx(f,k)){ctx.globalAlpha=1;continue;} // explosão e corte do visual novo (46)
   if(f.k==='ring'){ctx.strokeStyle=f.color;ctx.lineWidth=f.w;const r=f.r0+(f.r1-f.r0)*k;ctx.beginPath();ctx.ellipse(f.x,f.y,r,r*.55,0,0,6.29);ctx.stroke();}
   else if(f.k==='boom'){ctx.fillStyle=f.color;ctx.beginPath();ctx.ellipse(f.x,f.y,f.r*(.4+k*.6),f.r*(.4+k*.6)*.6,0,0,6.29);ctx.fill();}
   else if(f.k==='bolt'){ctx.strokeStyle=f.color;ctx.lineWidth=2;ctx.beginPath();f.pts.forEach(([x,y],i)=>{if(!i)ctx.moveTo(x,y);else{const[px,py]=f.pts[i-1];ctx.lineTo((px+x)/2+rf(-4,4),(py+y)/2+rf(-4,4));ctx.lineTo(x,y);}});ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=.7;ctx.stroke();}

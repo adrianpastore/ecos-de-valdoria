@@ -532,8 +532,8 @@
    info('música: '+Object.keys(TEMAS).length+' tema(s), Valdor com '+(TEMAS.valdor.len*60/TEMAS.valdor.bpm/TEMAS.valdor.passo).toFixed(0)+' s');});
   t('visual novo (Blender): todo desenho novo substitui um existente e desenha sem erro',()=>{const ant=ARTE.on;
    for(const k in ARTE.spr){const ar=/^arco([HV])_(\w+)_(\d)$/.exec(k);if(ar&&!SPR[k])reg(k,ar[1]==='H'?genArchH(+ar[3],ar[2]):genArchV(+ar[3],ar[2]==='madeira',ar[2])); // arcos dos portões: gerados com o mapa (14)
-    if(!SPR[k]&&!k.startsWith('anel_'))throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
-    if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
+    if(!SPR[k]&&!k.startsWith('anel_')&&!k.startsWith('ef_'))throw k+' não existe no desenho antigo (SPR)';const a=ARTE.spr[k];if(!ARTE.img[a.g])throw 'folha '+a.g+' não carregou';
+    if(!(a.w>0&&a.h>0&&(a.d===1||a.d===8||a.npc&&a.d===5)&&a.f>=1))throw k+' com tamanho ou quadros errados';}
    ARTE.on=true;try{switchMapNow('floresta',null);cura();for(let i=0;i<30;i++){update(1/60);render();}
     const prontas=Object.keys(ARTE.img).every(arteOk);if(prontas){for(const k in ARTE.spr)if(!artDraw(k,100,100,1,1))throw k+' não desenhou';if(!artDraw('wyrm',100,100,-1,1.6,true))throw 'wyrm não piscou';}else info('visual novo: folhas ainda abrindo, desenho não conferido');}
    finally{ARTE.on=ant;}
@@ -551,6 +551,24 @@
     for(let i=0;i<120;i++){update(1/60);render(1/60,1);}if(CORPOS.some(c=>c.type==='orc'&&c.x===m.x&&c.y===m.y))throw 'o corpo não sumiu';
     switchMapNow('floresta',null);if(CORPOS.length)throw 'corpos não somem ao trocar de mapa';}finally{ART_A=null;}}
    ARTE.on=ant;ARTE.heroKey='';});
+  t('gente viva (45): toda pessoa com 5 direções × 6 quadros, vira para o herói, respira, conversa e faz o ofício sem sair do lugar',()=>{
+   const g=Object.keys(ARTE.spr).filter(k=>ARTE.spr[k].g==='gente'),ruim=g.filter(k=>{const a=ARTE.spr[k];return !(a.npc&&a.d===5&&a.f===6&&a.c===30);});
+   if(g.length<50)throw 'só '+g.length+' pessoas na folha';if(ruim.length)throw 'sem os quadros novos: '+ruim.join(', ');
+   const x=P.x,y=P.y,nx=x+300,ny=y+300;if(npcQuadro('freya',nx,ny)>=6)throw 'longe do herói, não ficou de frente';
+   const dir=(px,py)=>{P.x=px;P.y=py;return Math.floor(npcQuadro('freya',nx,ny)/6);};
+   try{if(dir(nx+40,ny-8)!==2)throw 'não vira para o leste';if(dir(nx-40,ny-8)!==3)throw 'não vira para o oeste';if(dir(nx,ny+40)!==0)throw 'não fica de frente com o herói embaixo';
+    if(dir(nx+30,ny+22)!==1)throw 'não vira para o sudeste';
+    TALK.push({x:nx,y:ny,p:{id:'freya'},until:time+5});const q=npcQuadro('freya',nx,ny)%6;TALK.pop();if(q!==2&&q!==3)throw 'não gesticula ao conversar ('+q+')';
+    const s=NPCV['freya|'+nx+'|'+ny];s.of=time-1;const o=npcQuadro('freya',nx,ny)%6;if(o!==4&&o!==5)throw 'não faz o ofício ('+o+')';
+    switchMapNow(CUR,null);if(Object.keys(NPCV).length)throw 'o estado não zera ao trocar de mapa';}finally{P.x=x;P.y=y;}});
+  t('efeitos (46): orbe, explosão, corte e flecha do Blender no visual novo; no clássico, o desenho antigo',()=>{
+   const q={ef_orbe:4,ef_boom:7,ef_corte:5,ef_flecha:16};for(const n in q){const a=ARTE.spr[n];if(!a||a.f!==q[n])throw n+' sem os '+q[n]+' quadros';}
+   const ant=ARTE.on,im=ARTE.img.efeitos,a=ARTE.spr.ef_boom;if(!arteOk('efeitos')){const c=cnv(896,224);ARTE.img.efeitos=c;} // a imagem pode não ter carregado ainda
+   try{ARTE.on=true;if(!efProj({x:50,y:50,vx:100,vy:-100,arrow:1},'#fff',2))throw 'flecha não desenhada';if(!efProj({x:50,y:50,vx:1,vy:0},'#c060ff',3))throw 'orbe não desenhado';
+    if(!efFx({k:'boom',x:50,y:50,r:20,color:'#ff6a20'},.3)||!efFx({k:'slash',x:50,y:50,face:-1,color:'#ffe0b0'},.5))throw 'explosão ou corte não desenhados';
+    if(efFx({k:'ring',x:0,y:0},.1))throw 'o anel devia continuar no código';if(!EFC['ef_orbe|#c060ff'])throw 'a cor da habilidade não pintou o orbe';
+    ARTE.on=false;if(efProj({x:1,y:1,vx:1,vy:0},'#fff',2)||efFx({k:'boom',x:1,y:1,r:9,color:'#fff'},.2))throw 'no clássico devia usar o desenho antigo';}
+   finally{ARTE.on=ant;ARTE.img.efeitos=im;for(const k in EFC)delete EFC[k];ctx.globalAlpha=1;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
