@@ -71,7 +71,8 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  ctx.restore();
  // tela
  vignette(P?P.zone:0); // tom da região e bordas escuras: camada CSS por cima do canvas (18)
- const sx=x=>(x-CX)*S,sy=y=>(y-CY)*S;drawDark(sx,sy,tt);ctx.textAlign='center';
+ const sx=x=>(x-CX)*S,sy=y=>(y-CY)*S;luzTela(sx,sy,tt);noiteTela(sx,sy,tt);drawDark(sx,sy,tt); // luz, clima e noite no visual novo (47)
+ ctx.textAlign='center';
  for(const m of mons){if(!inView(m.x,m.y))continue;const isT=P&&P.target===m;if(!(isT||m.hp<m.maxHp||m.elite||m.boss||m.d.clone))continue;
   const w=Math.max(28,m.r*2.6)*S/3,X=sx(m.x),Y=sy(m.y-mh(m))-8;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(X-w/2-1,Y-1,w+2,6);ctx.fillStyle=m.elite||m.boss?'#ff9a1f':'#e0403a';ctx.fillRect(X-w/2,Y,w*Math.max(0,m.fake?m.fake.hp/m.fake.maxHp:m.hp/m.maxHp),4);
   if(isT||m.elite||m.boss||m.d.clone){ctx.font='700 13px "Alegreya Sans",sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';const s=`${m.elite?'★ ':''}${m.name} • ${m.lvl}`;ctx.strokeText(s,X,Y-4);ctx.fillStyle=conColor(m.lvl);ctx.fillText(s,X,Y-4);}}
