@@ -14,7 +14,7 @@ document.querySelectorAll('[data-qual]').forEach(b=>b.onclick=()=>setQual(b.data
 function perfTick(ms){if(qualPref!=='auto'||QUAL.leve||!P||loading||document.hidden){perfW.n=perfW.sum=0;return;}
  if(ms>250)return; // aba escondida ou troca de mapa
  perfW.sum+=ms;perfW.n++;if(perfW.sum<4000)return;const avg=perfW.sum/perfW.n;perfW.n=perfW.sum=0;if(perfW.skip>0){perfW.skip--;return;}
- if(avg>25){setLeve(true);log('Modo leve ligado para o jogo ficar mais fluido (dá para mudar na ajuda ❓).','#8fd0ff');}}
+ if(avg>25){setLeve(true);log('Modo leve ligado para o jogo ficar mais fluido (dá para mudar em ⚙ Configurações).','#8fd0ff');}}
 const maxParts=()=>QUAL.leve?90:400;
 function capParts(){const m=maxParts();if(parts.length>m)parts.splice(0,parts.length-m);}
 // Vinheta (bordas escuras) e tom de cada região: antes eram pintados no canvas a cada quadro (a vinheta sozinha

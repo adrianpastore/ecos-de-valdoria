@@ -6,7 +6,7 @@
 //   w,h = tamanho de um quadro (pixels do dobro de detalhe), pe = pixels do mundo entre os pés e a borda de baixo,
 //   base = escala do MDEF em que o desenho foi medido, d = direções (1 ou 8), f = quadros (1 ou 5: parado + 4 andando),
 //   x,y = canto da primeira célula na folha, c = colunas por linha (quadro i = direção*f + passo).
-// Desde 08/12/2026 o visual novo é o padrão; o clássico continua como opção (ajuda ❓ → Visual), guardada no aparelho em valdoria_arte.
+// Desde 08/12/2026 o visual novo é o padrão; o clássico continua como opção (⚙ Configurações → Visual), guardada no aparelho em valdoria_arte.
 // ?arte liga o novo só na hora e ?classico liga o clássico só na hora (usado pelo teste de fumaça).
 // Se faltar o desenho novo de alguma coisa, o drawS (99) usa o desenho antigo do SPR, então nada some.
 const AKEY='valdoria_arte',ARTE_DIRS=['S','SE','E','NE','N','NO','O','SO'];

@@ -56,7 +56,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffd24a;outline-offse
 @media (prefers-reduced-motion:reduce){#banner.show{animation-duration:3.2s;animation-timing-function:steps(1)}}
 /* panels */
 .panel{position:absolute;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);width:min(740px,95vw);max-height:min(88vh,720px);overflow:auto;padding:12px 14px}
-#shop,#help{width:min(380px,95vw)}
+#shop,#help,#config{width:min(380px,95vw)}
+#menu{position:absolute;z-index:31;display:flex;flex-direction:column;gap:6px;padding:8px} #menu .btn{text-align:left;white-space:nowrap} .ctlrow.first{margin-top:4px;padding-top:0;border-top:0}
 .phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .phead h2{font:800 20px Cinzel,serif;color:var(--gold);margin:0}
 .x{background:none;border:0;font-size:20px;padding:4px 8px}

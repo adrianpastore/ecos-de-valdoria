@@ -140,13 +140,19 @@ function itemAction(a,it){const i=P.inv.indexOf(it);
  recalc();renderBag();save();}
 function toggle(el,on){const show=on??el.classList.contains('hidden');el.classList.toggle('hidden',!show);if(el===bagEl&&show)renderBag();}
 function openShop(){const m=cidP().merc;shopEl.querySelector('h2').textContent=m[0];shopEl.querySelector('.flav').textContent=`"${m[2]}"`;renderShopSv();toggle(shopEl,true);} // quem atende é o mercador da cidade (24)
-function closeAll(){[bagEl,shopEl,helpEl,$('tree'),$('mentor'),$('board'),$('smith'),$('taverna'),$('pedido'),$('diario'),$('mundo'),$('copia'),$('attr')].forEach(e=>e.classList.add('hidden'));}
+// ⚙ no HUD: um menu pequeno com "Como jogar" (#help) e "Configurações" (#config), ao lado do botão (embaixo dele no modo toque)
+function menuAbre(){const m=$('menu');if(!m.classList.contains('hidden')){m.classList.add('hidden');return;}const r=$('helpBtn').getBoundingClientRect(),g=$('game').getBoundingClientRect(),t=document.body.classList.contains('toque');m.classList.remove('hidden');
+ m.style.right=(g.right-(t?r.right:r.left-6))+'px';m.style.top=(t?r.bottom+6-g.top:r.bottom-g.top-m.offsetHeight)+'px';}
+function menuVai(el){$('menu').classList.add('hidden');const ab=!el.classList.contains('hidden');closeAll();if(!ab)toggle(el,true);}
+$('menuAjuda').onclick=()=>menuVai(helpEl);$('menuConfig').onclick=()=>menuVai($('config'));
+addEventListener('pointerdown',e=>{const m=$('menu'),g=e.target instanceof Node?e.target:null;if(!m.classList.contains('hidden')&&!(g&&(m.contains(g)||$('helpBtn').contains(g))))m.classList.add('hidden');});
+function closeAll(){[bagEl,shopEl,helpEl,$('tree'),$('mentor'),$('board'),$('smith'),$('taverna'),$('pedido'),$('diario'),$('mundo'),$('copia'),$('attr'),$('config'),$('menu')].forEach(e=>e.classList.add('hidden'));}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
 document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const[t,n]=b.dataset.buy.split(','),cost=n==='5'?90:20;if(!canCarry(+n*WPOT)){heavyMsg();return;}if(P.gold<cost){log('Ouro insuficiente.','#ff6b6b');return;}P.gold-=cost;P.pots[t]+=+n;log(`Comprou ${n} poção(ões) de ${t==='hp'?'vida':'mana'}.`,'#ffd24a');updateHotbar();save();});
 document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const mx=+b.dataset.sell;let g=0,n=0;P.inv=P.inv.filter(it=>{if(it.rar<=mx){g+=it.value;n++;return false;}return true;});P.gold+=g;log(n?`Vendeu ${n} itens por ${g}g.`:'Nada para vender.','#ffd24a');if(!bagEl.classList.contains('hidden'))renderBag();save();});
 $('shopBag').onclick=()=>{if(innerWidth<1150)shopEl.classList.add('hidden');toggle(bagEl,true);};
 $('sortBtn').onclick=()=>{const o={arma:0,elmo:1,peito:2,botas:3,anel:4};P.inv.sort((a,b)=>b.rar-a.rar||o[a.slot]-o[b.slot]||b.ilvl-a.ilvl);renderBag();};
-$('bagBtn').onclick=()=>toggle(bagEl);$('treeBtn').onclick=()=>P&&toggleTree();$('attrBtn').onclick=()=>P&&toggleAttr();$('helpBtn').onclick=()=>toggle(helpEl);$('respBtn').onclick=respawn;$('prompt').onclick=()=>P&&interact(nearestInteract());
+$('bagBtn').onclick=()=>toggle(bagEl);$('treeBtn').onclick=()=>P&&toggleTree();$('attrBtn').onclick=()=>P&&toggleAttr();$('helpBtn').onclick=menuAbre;$('respBtn').onclick=respawn;$('prompt').onclick=()=>P&&interact(nearestInteract());
 
 // ================== CONTROLES ==================
 const keys={};
@@ -186,7 +192,7 @@ function enter(s){P=newPlayer(s.cls,s.name);if(s.lvl){Object.assign(P,{lvl:s.lvl
  initRuntime();restoreNascs();allies.length=0;hinted10=false;if(!s.lvl){const w=genItem(1,0,'arma',0,0);P.equip.arma=w;P.equip.peito=genItem(1,0,'peito',0,0);recalc();P.hp=P.st.hp;P.mp=P.st.mp;}
  const pc=$('portrait').getContext('2d');pc.clearRect(0,0,16,16);lookKey='';heroSpr();$('pName').textContent=P.name;
  $('start').classList.add('hidden');$('hud').classList.remove('hidden');buildHotbar();mundoVisto();save();
- log(`Bem-vindo a Valdoria, ${P.name}! Pressione ❓ para ver os controles.`,'#ffe3a0');if(!s.lvl)log('Dica: baús dourados aparecem no minimapa.','#ffe3a0');
+ log(`Bem-vindo a Valdoria, ${P.name}! Toque em ⚙ para ver como jogar e as configurações.`,'#ffe3a0');if(!s.lvl)log('Dica: baús dourados aparecem no minimapa.','#ffe3a0');
  if(attrFree()>0)log(`Você tem ${attrFree()} pontos de atributo para distribuir: pressione P.`,'#8fd0ff');}
 $('goBtn').onclick=()=>{const n=$('nameIn').value.trim()||pick(['Aldric','Lyra','Thorne','Mira','Kael','Seren']);enter({cls:chosen,name:n.slice(0,14)});};
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('goBtn').click();});
