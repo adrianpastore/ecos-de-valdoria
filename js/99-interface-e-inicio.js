@@ -144,6 +144,7 @@ function openShop(){const m=cidP().merc;shopEl.querySelector('h2').textContent=m
 function menuAbre(){const m=$('menu');if(!m.classList.contains('hidden')){m.classList.add('hidden');return;}const r=$('helpBtn').getBoundingClientRect(),g=$('game').getBoundingClientRect(),t=document.body.classList.contains('toque');m.classList.remove('hidden');
  m.style.right=(g.right-(t?r.right:r.left-6))+'px';m.style.top=(t?r.bottom+6-g.top:r.bottom-g.top-m.offsetHeight)+'px';}
 function menuVai(el){$('menu').classList.add('hidden');const ab=!el.classList.contains('hidden');closeAll();if(!ab)toggle(el,true);}
+$('goldIc').src=SPR.coin.n.toDataURL(); // a moeda do jogo no lugar do emoji 🪙, que o Windows mostrava como um quadrado
 $('menuAjuda').onclick=()=>menuVai(helpEl);$('menuConfig').onclick=()=>menuVai($('config'));
 addEventListener('pointerdown',e=>{const m=$('menu'),g=e.target instanceof Node?e.target:null;if(!m.classList.contains('hidden')&&!(g&&(m.contains(g)||$('helpBtn').contains(g))))m.classList.add('hidden');});
 function closeAll(){[bagEl,shopEl,helpEl,$('tree'),$('mentor'),$('board'),$('smith'),$('taverna'),$('pedido'),$('diario'),$('mundo'),$('copia'),$('attr'),$('config'),$('menu')].forEach(e=>e.classList.add('hidden'));}

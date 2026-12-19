@@ -37,6 +37,7 @@
    t(cls+': salvar e carregar',()=>{saveReal();const s=loadSave();if(!s||s.cls!==cls||s.lvl!==P.lvl||s.map!==CUR)throw 'o save não bate com o herói';});
   }
   for(const id of Object.keys(MAPS))t('mapa '+id,()=>{cura();switchMapNow(id,null);tick(120);drawMini();updateHUD();});
+  t('moeda do HUD é o desenho do jogo, sem emoji',()=>{const g=$('goldBox');if(/\p{Extended_Pictographic}/u.test(g.textContent))throw 'ainda tem emoji';if(!/^data:image/.test($('goldIc').src))throw 'sem desenho';});
   t('menu ⚙: abre Como jogar e Configurações, com os ajustes só nas Configurações',()=>{closeAll();const m=$('menu'),h=$('help'),c=$('config');$('helpBtn').click();if(m.classList.contains('hidden'))throw 'o menu não abriu';
    $('menuAjuda').click();if(h.classList.contains('hidden')||!m.classList.contains('hidden'))throw 'Como jogar não abriu';$('helpBtn').click();$('menuConfig').click();if(!h.classList.contains('hidden')||c.classList.contains('hidden'))throw 'Configurações não abriu';
    for(const q of['[data-som]','#somVol','[data-arte]','[data-qual]','[data-ctl]','#copiaBtn','#fullBtn']){if(!c.querySelector(q))throw q+' fora das Configurações';if(h.querySelector(q))throw q+' ainda em Como jogar';}
