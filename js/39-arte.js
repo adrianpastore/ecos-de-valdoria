@@ -36,7 +36,9 @@ function artDraw(name,x,y,face,sc,white,sy){if(name==='hero'&&!arteHeroi())retur
  const step=ART_A&&a.f>=10?ARTE_AQ[ART_A]:a.f>1&&o&&o.moving?1+Math.floor((o.animT||0)*8)%4:0,i=a.npc?npcQuadro(name,x,y):d*a.f+Math.min(step,a.f-1);
  const img=arteQuadro(a,i,white);if(!img)return false;
  const k=(sc||1)/(a.base||1)/2,w=a.w*k,h=a.h*k*(sy||1);
- ctx.drawImage(img,Math.round(x-w/2),Math.round(y+a.pe*(sc||1)/(a.base||1)-h),Math.round(w),Math.round(h));return true;}
+ const X=Math.round(x-w/2),Y=Math.round(y+a.pe*(sc||1)/(a.base||1)-h);ctx.drawImage(img,X,Y,Math.round(w),Math.round(h));
+ if(REL.on&&!white&&relGr(a.g))REL.q.push({a,i,x:X,y:Y,w:Math.round(w),h:Math.round(h),m:ctx.getTransform()}); // relevo à noite (47)
+ return true;}
 // ================== HERÓI EM CAMADAS (etapa 1) ==================
 // Cada classe tem uma folha (img/arte/herois_<classe>.js) com o corpo e cada peça em 8 direções × 5 quadros, renderizados
 // com o corpo escondendo o que fica atrás dele. Aqui as camadas são empilhadas na hora (corpo, botas, peito, elmo, arma;

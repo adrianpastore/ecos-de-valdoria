@@ -9,6 +9,7 @@ Enquanto a troca acontece, o visual novo é uma opção (ajuda ❓ → Visual: C
 - **Luz** de sol do alto à esquerda (a mesma dos desenhos antigos) e luz ambiente cinza.
 - **3 tons por material** (paletas em `PAL`, no `pixelar.py`), sem degradê. Material novo = 3 cores novas em `PAL`.
 - **Contorno escuro `#1b1320`** por fora e linhas internas onde uma peça fica na frente de outra.
+- **Personagens (heróis, monstros, chefes, gente), desde 23/12/2026:** cada render tem também o **passe do relevo** (`'nor'`: a normal de cada ponto vista pela câmera, canais 5 a 7 do `.npz`). Com ele, o `pixelate` liga a **luz de borda** (a beirada virada para a direita e para trás acende um pouco) e o **contorno colorido** (o contorno e as linhas internas puxam a cor escura do material, mais claros do lado da luz), e o `empacotar.py` grava o relevo em `img/arte/relevo_<folha>.js`, que o jogo usa para a luz dos lampiões à noite (`js/47`). Render sem esse passe continua com o contorno de antes.
 - **8 direções** (S, SE, E, NE, N, NO, O, SO) para quem anda, com 10 quadros cada (parado + 4 passos + as 5 ações de combate de `modelos/acoes.py`: prepara, golpe, apanha, caindo, caído). Os quadros têm folga em volta (o golpe e a queda não podem sair do quadro: o roteiro avisa `AVISO borda`). Cenário: 1 direção, 1 quadro, com sombra no chão.
 - **Tamanho na tela** igual ao do desenho antigo (chefes medidos na `scale` do `MDEF`).
 

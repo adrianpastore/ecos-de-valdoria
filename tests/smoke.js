@@ -585,6 +585,11 @@
    try{const fs=[2,20,35,52].map(m=>(DIA_H=m,diaFase().f)).join();if(fs!=='Amanhecer,Dia,Entardecer,Noite')throw 'fases: '+fs;DIA_H=22;if(diaFase().n>.01||diaFase().g>.01)throw 'o dia não está claro';DIA_H=37;if(diaFase().g<.5)throw 'sem o dourado do entardecer';DIA_H=52;if(diaFase().n<.99)throw 'a noite está clara';DIA_H=8;if(diaFase().n>.01)throw 'o amanhecer não clareia';
     ARTE.on=true;switchMapNow('valdor',null);noiteTela(x=>x,y=>y,1);const L=noiteLuzes();if(!L.some(l=>!l.j))throw 'os lampiões de Valdor não acendem';if(!L.some(l=>l.j))throw 'as janelas das casas não acendem';
     DIA_H=52;P.zone=MAPS.valdor.theme;if(luzDe().a!=='vagalume')throw 'de noite a cidade devia ter vaga-lumes';}finally{DIA_H=h0;ARTE.on=ant;luzKey='';ctx.globalAlpha=1;if(CUR!==m0)switchMapNow(m0,null);}});
+  t('relevo à noite (47): o lado virado para a chama fica mais claro que o outro',()=>{const g='_tRel',c=cnv(2,1),n=cnv(2,1),cx=c.getContext('2d'),nx=n.getContext('2d');
+   cx.fillStyle='#808080';cx.fillRect(0,0,2,1);nx.fillStyle='rgb(0,128,128)';nx.fillRect(0,0,1,1);nx.fillStyle='rgb(255,128,128)';nx.fillRect(1,0,1,1); // esquerda virada para a esquerda, direita para a direita
+   ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;
+    if(!(d[4]>d[0]+40))throw 'a luz vinda da direita não clareou o lado direito ('+d[0]+' / '+d[4]+')';}finally{delete ARTE.img[g];delete ARTE.nimg[g];REL.cache.clear();REL.dados.clear();}
+   if(!ARTE.relevoFolha||typeof relevoTela!=='function')throw 'sem o relevo';});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

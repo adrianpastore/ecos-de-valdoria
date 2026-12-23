@@ -1276,14 +1276,21 @@ sc.render.resolution_x = W*UP; sc.render.resolution_y = H*UP
 sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'
 sc.view_settings.view_transform = 'Standard'
 
+# passe do relevo: a normal de cada ponto, vista pela câmera (x direita, y cima, z para a tela), guardada como cor
+NM = bpy.data.materials.new('nor'); NM.use_nodes = True; _nt = NM.node_tree
+for _n in list(_nt.nodes): _nt.nodes.remove(_n)
+_g = _nt.nodes.new('ShaderNodeNewGeometry'); _vt = _nt.nodes.new('ShaderNodeVectorTransform'); _vt.vector_type = 'NORMAL'; _vt.convert_from = 'WORLD'; _vt.convert_to = 'CAMERA'
+_ma = _nt.nodes.new('ShaderNodeVectorMath'); _ma.operation = 'MULTIPLY_ADD'; _ma.inputs[1].default_value = (0.5, 0.5, 0.5); _ma.inputs[2].default_value = (0.5, 0.5, 0.5)
+_e = _nt.nodes.new('ShaderNodeEmission'); _o = _nt.nodes.new('ShaderNodeOutputMaterial')
+_nt.links.new(_g.outputs['Normal'], _vt.inputs[0]); _nt.links.new(_vt.outputs[0], _ma.inputs[0]); _nt.links.new(_ma.outputs[0], _e.inputs['Color']); _nt.links.new(_e.outputs[0], _o.inputs[0])
 def setp(p):
     for o in meshes:
         k = (o['mat'], o['grp'])
         if k not in EM: EM[k] = mk_emit(*k)
-        m = EM[k] if p == 'id' else DF
+        m = EM[k] if p == 'id' else NM if p == 'nor' else DF
         if len(o.data.materials): o.data.materials[0] = m
         else: o.data.materials.append(m)
-    bg.inputs['Strength'].default_value = 0 if p == 'id' else 1; sun.hide_render = p == 'id'
+    bg.inputs['Strength'].default_value = 0 if p in ('id', 'nor') else 1; sun.hide_render = p in ('id', 'nor')
 def rr(path):
     sc.render.filepath = path; bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(path); a = np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)[::-1]
@@ -1301,9 +1308,9 @@ for di, dn in enumerate(DIRS):
         t = None if f < 0 or ac else f/4*2*math.pi
         for fn in ANIM: fn(t)
         bracos(OMB, ac); aplica(root, math.radians(45*di), ac, RS)
-        setp('id'); a = rr(tmp + 'id.exr'); setp('luz'); b = rr(tmp + 'luz.exr')
+        setp('id'); a = rr(tmp + 'id.exr'); setp('luz'); b = rr(tmp + 'luz.exr'); setp('nor'); N = rr(tmp + 'nor.exr')
         idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*64-1), -1)
-        res['%s_%d' % (dn, f+1)] = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100], -1).astype(np.float32)
+        res['%s_%d' % (dn, f+1)] = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1).astype(np.float32)
 # borda: avisa se o desenho encosta na borda do quadro (precisa de quadro maior)
 bd = [k for k, v in res.items() if (lambda m: m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any())(v[..., 2] > .5)]
 if bd: print('AVISO borda', WHO, ' '.join(sorted(bd)))

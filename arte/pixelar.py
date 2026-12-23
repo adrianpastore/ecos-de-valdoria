@@ -114,11 +114,16 @@ def tone(v, m=None):
     t = TH_M.get(m, TH)
     return 0 if v < t[0] else 1 if v < t[1] else 2
 
-def pixelate(a, mats, f, outline=True, inner=True):
+def pixelate(a, mats, f, outline=True, inner=True, rim=None, selout=None, nor=False):
+    """render grande -> pixel art. Com o passe do relevo (canais 5 a 7, a normal vista pela câmera), liga também a luz de
+    borda (rim) e o contorno colorido (selout); nor=True devolve junto a imagem do relevo (normal em RGB) para a luz da noite."""
     idm, lum, al = a[..., 0].astype(int), a[..., 1], a[..., 2]
-    grp, dep = a[..., 3].astype(int), a[..., 4]
+    grp, dep = a[..., 3].astype(int), a[..., 4]; temN = a.shape[-1] >= 8
+    if rim is None: rim = temN
+    if selout is None: selout = temN
     H, W = idm.shape; h, w = H//f, W//f
     out = np.zeros((h, w, 4), np.uint8); G = np.full((h, w), -1); D = np.full((h, w), 1e9)
+    M = np.full((h, w), -1); N = np.zeros((h, w, 3)); N[..., 2] = 1
     for y in range(h):
         for x in range(w):
             sl = (slice(y*f, (y+1)*f), slice(x*f, (x+1)*f))
@@ -128,26 +133,61 @@ def pixelate(a, mats, f, outline=True, inner=True):
             if score.get(-1, 0) > n*0.55:
                 continue
             best = max((i for i in score if i >= 0), key=lambda i: score[i])
-            sel = blk == best
+            sel = blk == best; M[y, x] = best
             v = float(lb[sel].mean())
             out[y, x, :3] = hx(PAL[mats[best]][tone(v, mats[best])]); out[y, x, 3] = 255
             gs, gc = np.unique(grp[sl][sel], return_counts=True); G[y, x] = gs[gc.argmax()]
             D[y, x] = float(np.median(dep[sl][sel]))
+            if temN:  # Blender: z da câmera aponta para dentro da tela; aqui z > 0 = virado para quem olha
+                q = a[..., 5:8][sl][sel].astype(np.float64).mean(0)*2 - 1; q[2] = -q[2]; N[y, x] = q/(np.linalg.norm(q) + 1e-6)
     op = out[..., 3] > 0
     nb = sum(sh(op, dy, dx).astype(int) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
     lone = op & (nb == 0); out[lone] = 0; op &= ~lone
+    kk = np.array(K, float)
+    def escuro(i):  # tom mais escuro do material (as cores-chave do herói ficam num cinza neutro)
+        m = mats[i]; return np.array(hx('#3a3f4a' if m.startswith('R_') else PAL[m][0]), float)
+    if rim and temN:
+        # luz de borda: na beirada do desenho, a superfície virada para a direita e para trás (contra o sol) acende
+        edge = np.zeros_like(op)
+        for dy, dx in ((0, 1), (-1, 1), (-1, 0), (1, 1)): edge |= ~sh(op, dy, dx, False)
+        r = op & edge & (N[..., 0] > .3) & (N[..., 2] < .85) & (N[..., 1] > -.25)
+        for y, x in zip(*np.nonzero(r)):
+            m = mats[M[y, x]]
+            if m.startswith('R_'): out[y, x, :3] = hx(PAL[m][2]); continue  # cor-chave: só o tom claro, para o jogo pintar
+            c = np.array(hx(PAL[m][2]), float); out[y, x, :3] = np.clip(c + (np.array([255, 240, 210]) - c)*.3, 0, 255)
     if inner:
         mark = np.zeros_like(op)
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             Gq = sh(G, dy, dx, -1); Dq = sh(D, dy, dx, 1e9)
             mark |= op & (Gq >= 0) & (Gq != G) & (Dq < D - 0.9)
-        out[mark, :3] = K
+        if selout:  # linha interna na cor escura do próprio material, e não no preto
+            for y, x in zip(*np.nonzero(mark)): out[y, x, :3] = escuro(M[y, x])*.55 + kk*.45
+        else: out[mark, :3] = K
     if outline:
         ring = np.zeros_like(op)
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             ring |= sh(op, dy, dx)
         ring &= ~op; out[ring, :3] = K; out[ring, 3] = 255
-    return out
+        if selout:  # contorno colorido: puxa a cor do vizinho, mais claro do lado da luz (em cima e à esquerda)
+            for y, x in zip(*np.nonzero(ring)):
+                acc = []; lit = 0
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    yy, xx = y+dy, x+dx
+                    if 0 <= yy < h and 0 <= xx < w and op[yy, xx]: acc.append(escuro(M[yy, xx])); lit += (dy > 0 or dx > 0)
+                k = .5 if lit*2 >= len(acc) else .8
+                out[y, x, :3] = np.clip(np.mean(acc, 0)*(1-k) + kk*k, 0, 255)
+        if temN:
+            for y, x in zip(*np.nonzero(ring)):  # normal do contorno: para fora
+                s = np.zeros(3)
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    yy, xx = y+dy, x+dx
+                    if 0 <= yy < h and 0 <= xx < w and op[yy, xx]: s += N[yy, xx]; s[0] -= dx*.6; s[1] += dy*.6
+                s[2] = max(s[2], .3); N[y, x] = s/(np.linalg.norm(s) + 1e-6)
+    if not nor: return out
+    # relevo em RGB (0..255 = -1..1, em 16 níveis para a imagem ficar pequena); transparente onde o desenho é
+    nm = np.zeros((h, w, 4), np.uint8); q = np.clip(np.rint((N*.5 + .5)*15), 0, 15)*17
+    nm[..., :3] = q.astype(np.uint8); nm[..., 3] = out[..., 3]; nm[out[..., 3] == 0] = 0
+    return out, nm
 
 def smooth(a, mats):
     """Versão sem pixelar: o render grande com os mesmos tons (para ver o modelo)."""
