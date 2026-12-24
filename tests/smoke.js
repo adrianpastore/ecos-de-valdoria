@@ -590,6 +590,12 @@
    ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;
     if(!(d[4]>d[0]+40))throw 'a luz vinda da direita não clareou o lado direito ('+d[0]+' / '+d[4]+')';}finally{delete ARTE.img[g];delete ARTE.nimg[g];REL.cache.clear();REL.dados.clear();}
    if(!ARTE.relevoFolha||typeof relevoTela!=='function')throw 'sem o relevo';});
+  t('cenário vivo (52): árvores balançam, a água brilha e as chaminés de Valdor soltam fumaça',()=>{const m0=CUR;
+   try{if(vivoVento(100,100,1)===vivoVento(100,100,2.3))throw 'o vento não muda com o tempo';
+    switchMapNow('valdor',null);const cs=vivoCasas();if(!cs.length)throw 'Valdor sem casas com chaminé';if(!vivoChamine(cs[0]))throw 'não achou a chaminé de '+cs[0].spr;
+    VIVO.fumo.length=0;for(let i=0;i<120;i++)vivoFumo(1/30,()=>true);if(!VIVO.fumo.length)throw 'as chaminés não soltaram fumaça';
+    const tr={spr:'tree1_0',px:P.x,py:P.y};vivoArvore(tr);vivoAgua(0,0,MW,MH);if(VIVO.fumo.length>140)throw 'fumaça demais';}
+   finally{ctx.globalAlpha=1;if(CUR!==m0)switchMapNow(m0,null);}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
