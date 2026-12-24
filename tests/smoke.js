@@ -590,6 +590,17 @@
    ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;
     if(!(d[4]>d[0]+40))throw 'a luz vinda da direita não clareou o lado direito ('+d[0]+' / '+d[4]+')';}finally{delete ARTE.img[g];delete ARTE.nimg[g];REL.cache.clear();REL.dados.clear();}
    if(!ARTE.relevoFolha||typeof relevoTela!=='function')throw 'sem o relevo';});
+  t('cartas (50): todo monstro tem carta com bônus; cai, encaixa no espaço do item, soma no herói e fica no save',()=>{const eq0=P.equip.arma,c0=P.cartas,inv0=P.inv.slice();
+   try{for(const t in MDEF){const e=cartaEf(t);if(!CART_EF[e.k]||!(e.v>0))throw 'carta sem bônus: '+t;if(!cartaCv(t))throw 'carta sem desenho: '+t;}
+    if(cartaLv('slime')>cartaLv('wyrm'))throw 'nível das cartas';
+    P.cartas={};pegaCarta({carta:'lobo'});if(P.cartas.lobo!==1)throw 'não pegou a carta';
+    const it=genItem(10,0,'arma');it.rar=3;delete it.cards;P.equip.arma=it;recalc();const e=cartaEf('lobo'),k=e.k,a0=P.st[k]||0;
+    if(itSlots(it)!==2)throw 'épico devia ter 2 espaços';const r=cartaDetail('lobo');if(!r||r[1].indexOf('enc0')<0)throw 'sem botão de encaixar';
+    cartaAction('enc0','lobo');if(!it.cards||it.cards[0]!=='lobo'||P.cartas.lobo)throw 'não encaixou';recalc();if(!((P.st[k]||0)>a0))throw 'o bônus não entrou ('+k+')';
+    if(cartaSlotsHTML(it).indexOf('vazio')<0)throw 'o detalhe não mostra o espaço vazio';
+    const m=makeMon('slime',P.x,P.y,1);const n0=loots.length,l0=P.st.luck;P.st.luck=1e6;try{dropCarta(m);}finally{P.st.luck=l0;}if(!loots.slice(n0).some(l=>l.kind==='carta'))throw 'não caiu a carta';loots.length=n0;
+    P.cartas={orc:2};saveReal();const s=loadSave();if(!s.cartas||s.cartas.orc!==2)throw 'cartas fora do save';if(!s.equip.arma.cards)throw 'carta encaixada fora do save';}
+   finally{P.equip.arma=eq0;P.cartas=c0;P.inv=inv0;recalc();}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
