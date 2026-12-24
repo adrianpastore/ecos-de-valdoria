@@ -137,6 +137,14 @@ def pessoa(G):
     sph('rosto', 2.9, (0, -0.35, -0.3), pele, head, s=(1, 1, 0.95))
     olho = G.get('olho', '#1b1320')
     for s in (-1, 1): box('olho%d' % s, (0.6, 0.4, 0.9), (s*1.1, -3.0, -0.6), 'olho' if olho == '#1b1320' else olho + '*', head, bevel=0)
+    if '--retrato' in sys.argv:   # no retrato o rosto aparece de perto: branco dos olhos, sobrancelhas, nariz, boca (e bochecha nelas)
+        sb = G.get('cab') or '#3a2a1a'
+        for s in (-1, 1):
+            box('branco%d' % s, (1.0, 0.3, 0.95), (s*1.1, -2.98, -0.6), '#f4f0e8*', head, bevel=0)
+            if not G.get('velho'): box('sobr%d' % s, (1.05, 0.3, 0.3), (s*1.1, -3.0, 0.25), sb + '*', head, bevel=0)
+            if G.get('f'): sph('boch%d' % s, 0.42, (s*1.65, -2.72, -1.35), '#e8907a', head, s=(1, 0.35, 0.65), sub=2)
+        sph('nariz_r', 0.42, (0, -3.12, -1.1), pele, head, s=(0.8, 0.9, 1), sub=2)
+        box('boca_r', (0.95, 0.3, 0.22), (0, -2.9, -1.85), '#7a2a2a*', head, bevel=0)
     if G.get('velho'):
         for s in (-1, 1): box('sobr%d' % s, (1.0, 0.35, 0.3), (s*1.1, -2.95, 0.15), G.get('cab', '#d8d8d8'), head, bevel=0)
     if G.get('oculos'):
@@ -542,6 +550,18 @@ def quadro(k):
             a = arms[lado]; r = a.rotation_euler; a.rotation_euler = (r.x - (1.9 if k == 4 else 0.3), r.y, r.z)
             head.rotation_euler = (0.1 if k == 5 else -0.08, 0, 0)
         else: head.rotation_euler = (0, 0, 0.45 if k == 4 else -0.45)
+# retrato para as conversas (js/51-retratos.js, 24/12/2026): cabeça e ombros, de 3/4, com o quádruplo de detalhe (48×48 depois do pixelar)
+if '--retrato' in sys.argv:
+    RW, RUP, ER = 13, 15, math.radians(6)
+    bpy.context.view_layer.update(); hz = head.matrix_world.translation.z
+    cam_d.ortho_scale = RW; sc.render.resolution_x = sc.render.resolution_y = RW*RUP
+    tgt = Vector((0, 0, hz - 1.4))
+    cam.location = tgt + Vector((0, -math.cos(ER), math.sin(ER)))*80; cam.rotation_euler = (math.pi/2 - ER, 0, 0)
+    root.rotation_euler = (0, 0, math.radians(22)); quadro(0)
+    setp('id'); a = rr('/tmp/_r_%s_id.exr' % WHO); setp('luz'); b = rr('/tmp/_r_%s_luz.exr' % WHO)
+    idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*64-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*128-1), -1)
+    S = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100], -1).astype(np.float16)
+    np.savez_compressed(os.path.join(OUT, 'r_' + WHO + '.npz'), mats=np.array(MATS), R=S); print('OK retrato', WHO); sys.exit()
 DIRS5 = [('S', 0), ('SE', 1), ('E', 2), ('O', 6), ('SO', 7)]; res = {}
 for dn, di in DIRS5:
     root.rotation_euler = (0, 0, math.radians(45*di))

@@ -590,6 +590,14 @@
    ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;
     if(!(d[4]>d[0]+40))throw 'a luz vinda da direita não clareou o lado direito ('+d[0]+' / '+d[4]+')';}finally{delete ARTE.img[g];delete ARTE.nimg[g];REL.cache.clear();REL.dados.clear();}
    if(!ARTE.relevoFolha||typeof relevoTela!=='function')throw 'sem o relevo';});
+  t('retratos (51): toda pessoa que conversa tem retrato; aparece no balão e nas janelas de quem atende',()=>{const ids=new Set([...SALAO,...GENTE].map(p=>p.id));
+   for(const c in CIDP){const C=CIDP[c];for(const k of['merc','smith','bar'])if(C[k])ids.add(C[k][1]);}for(const k in MENT_SPR)ids.add(MENT_SPR[k]);
+   const sem=[...ids].filter(id=>!RET_D['ret_'+id]);if(sem.length)throw 'sem retrato novo: '+sem.join(', ');
+   const semV=[...ids].filter(id=>!SPR[id]);if(semV.length)throw 'sem desenho antigo: '+semV.join(', ');
+   const m0=CUR;try{switchMapNow('valdor',null);P.x=NPC.x;P.y=NPC.y+8;openShop();const im=$('shop').querySelector('h2 img.retrato');if(!im||!im.src)throw 'o mercador não tem retrato na janela';closeAll();
+    openMentor('elara');if(!$('mentor').querySelector('h2 img.retrato'))throw 'a Elara não tem retrato';closeAll();
+    const q={p:GENTE[0],x:P.x,y:P.y,line:'Olá!',until:time+5};TALK.push(q);drawTalk(x=>x,y=>y,()=>{});TALK.splice(TALK.indexOf(q),1);}
+   finally{closeAll();if(CUR!==m0)switchMapNow(m0,null);}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

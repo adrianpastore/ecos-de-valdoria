@@ -207,6 +207,23 @@ def gente():
     print('gente', atlas.size, '%d KB' % (len(url)//1024), len(defs))
     if nat: relevo('gente', nat)
 if '--gente' in sys.argv: gente(); sys.exit()
+# retratos das conversas (js/51-retratos.js): gente.py --who <pessoa> --retrato; um quadro 48×48 por pessoa, ret_<sprite>, em grade de 8
+def retratos():
+    import re
+    nomes = re.findall(r"^ '(\w+)': dict", open(os.path.join(RAIZ, 'modelos', 'gente.py')).read().split('GENTE = {')[1], re.M)
+    qs = []
+    for n in nomes:
+        f = R('r_%s.npz' % n)
+        if os.path.exists(f): d = np.load(f); qs.append((n, Image.fromarray(pixelate(d['R'].astype(np.float32), list(d['mats']), 4))))
+    w, h = qs[0][1].size; C = 8; atlas = Image.new('RGBA', (w*C, h*((len(qs)+C-1)//C)), (0, 0, 0, 0)); defs = {}
+    for i, (n, q) in enumerate(qs):
+        x, y = (i % C)*w, (i//C)*h; atlas.paste(q, (x, y)); defs['ret_' + n] = dict(w=w, h=h, pe=0, base=1, d=1, f=1, x=x, y=y, c=1)
+    url = png(atlas)
+    with open(os.path.join(SAIDA, 'retratos.js'), 'w') as fh:
+        fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/gente.py --retrato. Não edite à mão.\n')
+        fh.write("ARTE.retratos('retratos','%s',%s);\n" % (url, json.dumps(defs, separators=(',', ':'))))
+    print('retratos', atlas.size, '%d KB' % (len(url)//1024), len(defs))
+if '--retratos' in sys.argv: retratos(); sys.exit()
 # efeitos das habilidades (arte/modelos/efeitos.py): orbe de magia, explosão e corte em tons de cinza (o jogo pinta com a cor
 # de cada habilidade, no 46: R = claridade, A = opacidade) e a flecha em 16 ângulos (0 = para a direita, girando para cima)
 def efeitos():
