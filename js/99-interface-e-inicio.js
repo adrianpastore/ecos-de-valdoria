@@ -130,12 +130,12 @@ function renderBag(){const g=$('invGrid');g.innerHTML='';
  const cur=P.equip[it.slot];let h=`<h3 class="r${it.rar}">${it.name}</h3><div class="meta">${SLOTN[it.slot]} • nível ${it.ilvl} • ${RAR[it.rar].n}</div>`;
  for(const k in it.stats)h+=`<div>${statLine(k,it.stats[k])}</div>`;
  if(!sel.eq&&cur){const keys=new Set([...Object.keys(it.stats),...Object.keys(cur.stats)]);let cmp='';for(const k of keys){const df=(it.stats[k]||0)-(cur.stats[k]||0);if(df)cmp+=`<span class="${df>0?'pos':'neg'}">${df>0?'+':''}${df} ${STN[k]}</span> `;}if(cmp)h+=`<div style="margin-top:4px;font-size:13px">Comparado ao equipado: ${cmp}</div>`;}
- const near=hyp(NPC.x-P.x,NPC.y-P.y)<70;h+=`<div class="acts">`+(sel.eq?`<button class="btn sm" data-a="un">Remover</button>`:`<button class="btn sm gold" data-a="eq">Equipar</button>`+(near?`<button class="btn sm" data-a="sell">Vender por ${it.value}g</button>`:`<button class="btn sm" data-a="drop">Descartar</button>`))+`</div>`;
+ const near=hyp(NPC.x-P.x,NPC.y-P.y)<70;h+=`<div class="acts">`+(sel.eq?`<button class="btn sm" data-a="un">Remover</button>`:`<button class="btn sm gold" data-a="eq">Equipar</button>`+(near?`<button class="btn sm" data-a="sell">Vender por ${sellVal(it)}g</button>`:`<button class="btn sm" data-a="drop">Descartar</button>`))+`</div>`;
  d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>itemAction(b.dataset.a,it));}
 function itemAction(a,it){const i=P.inv.indexOf(it);
  if(a==='eq'){const old=P.equip[it.slot];P.equip[it.slot]=it;if(old)P.inv[i]=old;else P.inv.splice(i,1);sel={key:it.id,eq:true};log(`Equipou ${it.name}.`,RARC[it.rar]);}
  else if(a==='un'){delete P.equip[it.slot];P.inv.push(it);sel={key:it.id,eq:false};}
- else if(a==='sell'){P.inv.splice(i,1);P.gold+=it.value;sel=null;log(`Vendeu ${it.name} por ${it.value}g.`,'#ffd24a');}
+ else if(a==='sell'){const v=sellVal(it);P.inv.splice(i,1);P.gold+=v;sel=null;log(`Vendeu ${it.name} por ${v}g.`,'#ffd24a');}
  else{P.inv.splice(i,1);sel=null;}
  recalc();renderBag();save();}
 function toggle(el,on){const show=on??el.classList.contains('hidden');el.classList.toggle('hidden',!show);if(el===bagEl&&show)renderBag();}
@@ -150,7 +150,8 @@ addEventListener('pointerdown',e=>{const m=$('menu'),g=e.target instanceof Node?
 function closeAll(){[bagEl,shopEl,helpEl,$('tree'),$('mentor'),$('board'),$('smith'),$('taverna'),$('pedido'),$('diario'),$('mundo'),$('copia'),$('attr'),$('config'),$('menu')].forEach(e=>e.classList.add('hidden'));}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
 document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const[t,n]=b.dataset.buy.split(','),cost=n==='5'?90:20;if(!canCarry(+n*WPOT)){heavyMsg();return;}if(P.gold<cost){log('Ouro insuficiente.','#ff6b6b');return;}P.gold-=cost;P.pots[t]+=+n;log(`Comprou ${n} poção(ões) de ${t==='hp'?'vida':'mana'}.`,'#ffd24a');updateHotbar();save();});
-document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const mx=+b.dataset.sell;let g=0,n=0;P.inv=P.inv.filter(it=>{if(it.rar<=mx){g+=it.value;n++;return false;}return true;});P.gold+=g;log(n?`Vendeu ${n} itens por ${g}g.`:'Nada para vender.','#ffd24a');if(!bagEl.classList.contains('hidden'))renderBag();save();});
+document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const mx=+b.dataset.sell;let g=0,n=0;P.inv=P.inv.filter(it=>{if(it.rar<=mx&&!it.ref){g+=sellVal(it);n++;return false;}return true;}); // refinados só um por um (24/12/2026)
+ P.gold+=g;log(n?`Vendeu ${n} itens por ${g}g.`:'Nada para vender.','#ffd24a');if(!bagEl.classList.contains('hidden'))renderBag();save();});
 $('shopBag').onclick=()=>{if(innerWidth<1150)shopEl.classList.add('hidden');toggle(bagEl,true);};
 $('sortBtn').onclick=()=>{const o={arma:0,elmo:1,peito:2,botas:3,anel:4};P.inv.sort((a,b)=>b.rar-a.rar||o[a.slot]-o[b.slot]||b.ilvl-a.ilvl);renderBag();};
 $('bagBtn').onclick=()=>toggle(bagEl);$('treeBtn').onclick=()=>P&&toggleTree();$('attrBtn').onclick=()=>P&&toggleAttr();$('helpBtn').onclick=menuAbre;$('respBtn').onclick=respawn;$('prompt').onclick=()=>P&&interact(nearestInteract());

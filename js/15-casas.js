@@ -39,6 +39,8 @@ def('ferreiro',["......kkkk......",".....kHHHHk.....","....kssssssk....","....ks
   f(K,8,12,16,10);f('#3a1a0a',9,13,14,8);f('#ff6a1a',10,16,12,5);f('#ffd24a',12,17,8,3);f('#fff3b0',14,18,4,1);f('#5d584c',2,26,28,1);}));}
 const SMITH={x:-9999,y:-9999},REF_OK=[1,1,1,1,1,.6,.55,.5,.4,.35];
 const refCost=r=>100*2**r,refMat=it=>it.slot==='arma'?'zumbi':'golem';
+// preço de venda: o refino vale dinheiro (24/12/2026): +15% do valor por nível e um terço do ouro gasto para chegar lá
+const sellVal=it=>Math.round(it.value*(1+.15*(it.ref||0))+(it.ref?refCost(it.ref)/3-100/3:0));
 const refVal=(b,r)=>Math.max(b+Math.floor(r/2),Math.round(b*(1+.05*r)));
 function refStats(it){if(!it.bs)it.bs=Object.assign({},it.stats);const r=it.ref||0;for(const k in it.bs)it.stats[k]=refVal(it.bs[k],r);
  it.base=it.base||it.name;it.name=r?it.base+' +'+r:it.base;}
