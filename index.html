@@ -30,14 +30,15 @@
  <button id="prompt" class="frame hidden"></button>
  <div id="joy"><div id="joyBase"><i id="joyKnob"></i></div></div>
  <div id="hotbar" class="frame"></div>
- <div id="side"><div id="goldBox" class="frame">🪙 <span id="gold">0</span></div>
+ <div id="side"><div id="goldBox" class="frame"><img id="goldIc" alt=""><span id="gold">0</span></div>
   <button class="frame ib" id="bagBtn" aria-label="Bolsa">🎒<small>I</small></button>
   <button class="frame ib" id="treeBtn" aria-label="Árvore de habilidades">🌟<small>T</small><b id="treeBadge" class="badge"></b></button>
   <button class="frame ib" id="attrBtn" aria-label="Atributos">📊<small>P</small><b id="attrBadge" class="badge"></b></button>
   <button class="frame ib" id="diaBtn" aria-label="Diário de missões">📜<small>J</small><b id="diaBadge" class="badge"></b></button>
   <button class="frame ib" id="mundoBtn" aria-label="Mapa do mundo">🗺<small>M</small></button>
   <button class="frame ib" id="somBtn" aria-label="Ligar ou desligar a música">🔊<small>N</small></button>
-  <button class="frame ib" id="helpBtn" aria-label="Ajuda">❓</button></div>
+  <button class="frame ib" id="helpBtn" aria-label="Menu">⚙</button></div>
+ <div id="menu" class="frame hidden"><button class="btn" id="menuAjuda">❓ Como jogar</button><button class="btn" id="menuConfig">⚙ Configurações</button></div>
  <div id="banner"><b id="bT"></b><span id="bS"></span></div>
  <div id="tip" class="frame hidden"></div>
 </div>
@@ -86,15 +87,18 @@
   <li>Dois níveis: o de <b>Base</b> dá pontos de atributo (P) e o de <b>Classe</b> dá pontos de habilidade (T)</li>
  </ul>
  <p>Quanto mais longe da vila, mais fortes os monstros e melhores os baús. Os baús dourados no minimapa guardam saque. Cuidado: alguns baús mordem. No canto nordeste dorme o Wyrm Carmesim.</p>
- <p>Círculos vermelhos no chão avisam golpes fortes: saia de dentro deles. O progresso é salvo neste navegador; guarde uma cópia do herói (abaixo) para não perdê-lo.</p>
+ <p>Círculos vermelhos no chão avisam golpes fortes: saia de dentro deles. O progresso é salvo neste navegador; guarde uma cópia do herói (em ⚙ Configurações) para não perdê-lo.</p>
  <p class="toqueonly">No celular: arraste o polegar no canto esquerdo para andar e toque nos botões redondos à direita para atacar e usar habilidades. Tocar no chão ou num monstro também funciona.</p>
+</div>
+<div id="config" class="panel frame hidden">
+ <div class="phead"><h2>Configurações</h2><button class="x" data-close="config" aria-label="Fechar">✕</button></div>
+ <div class="ctlrow first"><b>Música</b><button class="btn sm" data-som="on">Ligada</button><button class="btn sm" data-som="off">Desligada</button><input type="range" id="somVol" min="0" max="100" step="5" aria-label="Volume da música"></div>
+ <div class="ctlrow"><b>Visual</b><button class="btn sm" data-arte="novo">Novo</button><button class="btn sm" data-arte="antigo">Clássico</button></div>
+ <div class="ctlrow"><b>Qualidade</b><button class="btn sm" data-qual="auto">Automática</button><button class="btn sm" data-qual="alta">Alta</button><button class="btn sm" data-qual="leve">Leve (celular simples)</button></div>
  <div class="ctlrow"><b>Controles</b><button class="btn sm" data-ctl="auto">Automático</button><button class="btn sm" data-ctl="toque">Toque</button><button class="btn sm" data-ctl="teclado">Teclado e mouse</button><button class="btn sm" id="fullBtn">Tela cheia</button></div>
+ <div class="ctlrow"><b>Seu herói</b><button class="btn sm gold" id="copiaBtn">💾 Guardar ou trazer uma cópia</button></div>
  <p class="toqueonly">Para instalar o jogo como um app (ícone na tela inicial, tela cheia e funciona sem internet): no Android, toque em <b>Instalar</b> abaixo ou no menu ⋮ do navegador → <b>Instalar app</b>; no iPhone, toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</p>
  <p><button class="btn sm gold hidden" data-inst>📲 Instalar o jogo</button></p>
- <div class="ctlrow"><b>Seu herói</b><button class="btn sm gold" id="copiaBtn">💾 Guardar ou trazer uma cópia</button></div>
- <div class="ctlrow"><b>Qualidade</b><button class="btn sm" data-qual="auto">Automática</button><button class="btn sm" data-qual="alta">Alta</button><button class="btn sm" data-qual="leve">Leve (celular simples)</button></div>
- <div class="ctlrow"><b>Música</b><button class="btn sm" data-som="on">Ligada</button><button class="btn sm" data-som="off">Desligada</button><input type="range" id="somVol" min="0" max="100" step="5" aria-label="Volume da música"></div>
- <div class="ctlrow"><b>Visual</b><button class="btn sm" data-arte="novo">Novo</button><button class="btn sm" data-arte="antigo">Clássico</button></div>
 </div>
 <div id="girar" class="overlay"><div><b>↻</b>Gire o celular para jogar deitado</div></div>
 

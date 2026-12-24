@@ -73,7 +73,7 @@ function noiteLuzes(){if(noiteG===MAPGEN&&noiteL.cur===CUR)return noiteL;noiteG=
  for(const row of objRows)for(const o of row){const q=LUZOBJ[o.spr];if(q){noiteL.push({x:o.px+q[0],y:o.py+q[1],r:q[2],a:q[3],c:q[4]||'255,176,90'});continue;}
   if(LUZJAN.test(o.spr)){const im=SPR[o.spr]&&SPR[o.spr].n,w=im?im.width:32;noiteL.push({x:o.px,y:o.py-Math.min(18,w*.3),r:Math.max(26,w*.55),a:.55,c:'255,190,110',j:1});}}
  return noiteL;}
-function noiteTela(sx,sy,tt){tt=tt||0;const M=MAPS[CUR];if(!ARTE.on||M.cave||M.dark||M.interior)return;const F=diaFase();if(F.n<.02)return;
+function noiteTela(sx,sy,tt){tt=tt||0;const M=MAPS[CUR];if(!ARTE.on||M.cave||M.dark||M.interior)return relevoFim();const F=diaFase();if(F.n<.02)return relevoFim();
  const dw=Math.ceil(VW/2),dh=Math.ceil(VH/2);if(!noiteC||noiteC.width!==dw||noiteC.height!==dh)noiteC=cnv(dw,dh);
  const d=noiteC.getContext('2d');d.setTransform(.5,0,0,.5,0,0);d.globalCompositeOperation='source-over';d.clearRect(0,0,VW,VH);d.fillStyle=`rgba(8,12,38,${(.68*F.n).toFixed(3)})`;d.fillRect(0,0,VW,VH);
  const L=noiteLuzes(),vis=(x,y,r)=>x>-r&&y>-r&&x<VW+r&&y<VH+r,fl=1+Math.sin(tt*6)*.03+Math.sin(tt*11)*.02;
@@ -87,4 +87,47 @@ function noiteTela(sx,sy,tt){tt=tt||0;const M=MAPS[CUR];if(!ARTE.on||M.cave||M.d
  // o brilho quente das chamas e janelas, pintado por cima
  d.globalCompositeOperation='source-over';
  for(const l of L){const x=sx(l.x),y=sy(l.y),r=l.r*S*.8*(l.j?1:fl);if(!vis(x,y,r))continue;const g=d.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${l.c},${(.3*F.n).toFixed(3)})`);g.addColorStop(1,`rgba(${l.c},0)`);d.fillStyle=g;d.fillRect(x-r,y-r,r*2,r*2);}
- ctx.imageSmoothingEnabled=true;ctx.drawImage(noiteC,0,0,VW,VH);ctx.imageSmoothingEnabled=false;}
+ ctx.imageSmoothingEnabled=true;ctx.drawImage(noiteC,0,0,VW,VH);ctx.imageSmoothingEnabled=false;relevoTela(L,F);}
+// ================== RELEVO À NOITE (23/12/2026, pedido do dono: "pode aplicar no jogo todo") ==================
+// Heróis, monstros, chefes e a gente das cidades têm, além do desenho, o relevo de cada pixel (a normal vista pela câmera,
+// renderizada no Blender: img/arte/relevo_<folha>.js, ARTE.relevoFolha). À noite, quem está perto de um lampião, braseiro
+// ou janela acesa fica claro do lado virado para a chama e escuro do outro. Os arquivos do relevo só carregam na primeira
+// noite, folha por folha (relevoCarrega). O artDraw (39) anota cada desenho em REL.q enquanto REL.on; o noiteTela pinta por cima da escuridão.
+ARTE.nimg={};
+ARTE.relevoFolha=function(g,url){const im=new Image();im.src=url;ARTE.nimg[g]=im;};
+const REL={on:false,q:[],cache:new Map(),dados:new Map(),pedido:{},gr:{},heroK:''};
+function relevoFim(){REL.on=false;REL.q.length=0;}
+// só as folhas de personagens têm relevo; cada arquivo é pedido na primeira vez que alguém dessa folha aparece de noite
+const relGr=g=>REL.gr[g]!==undefined?REL.gr[g]:(REL.gr[g]=/^(heroi$|herois_|monstros|gente$)/.test(g));
+function relevoCarrega(g){if(g==='heroi')g='herois_'+P.cls;if(REL.pedido[g])return;REL.pedido[g]=1;
+ const s=document.createElement('script');s.src='img/arte/relevo_'+g+'.js';s.onerror=()=>s.remove();document.head.appendChild(s);}
+const relOk=g=>{const im=ARTE.nimg[g];return !!(im&&(im instanceof HTMLCanvasElement||im.complete&&im.naturalWidth));};
+// o relevo do herói, empilhado na mesma ordem das camadas do desenho (39), só quando muda o equipamento
+function relevoHeroi(){if(REL.heroK===lookKey&&ARTE.nimg.heroi)return true;const a=ARTE.cam['corpo:'+P.cls];if(!a)return false;if(!relOk(a.g)){relevoCarrega(a.g);return false;}
+ const L=[];for(const slot of['botas','peito','elmo','arma']){const it=P.equip[slot];if(!it)continue;const c=ARTE.cam[arteCamKey(slot,it)];if(!c)return false;if(!relOk(c.g)){relevoCarrega(c.g);return false;}L.push([slot,c]);}
+ const out=cnv(a.w*a.c,a.h*8),x=out.getContext('2d'),arma=L.find(l=>l[0]==='arma'),cw=a.w*a.c;
+ for(let d=0;d<8;d++){const sy=d*a.h,tr=arma&&arma[1].tr&&arma[1].tr[d],ord=[a];if(tr)ord.push(arma[1]);for(const l of L)if(l[0]!=='arma')ord.push(l[1]);if(arma&&!tr)ord.push(arma[1]);
+  for(const c of ord)x.drawImage(ARTE.nimg[c.g],c.x,c.y+sy,cw,a.h,0,sy,cw,a.h);}
+ for(const k of REL.dados.keys())if(k.startsWith('heroi|'))REL.dados.delete(k);for(const k of REL.cache.keys())if(k.startsWith('heroi|'))REL.cache.delete(k);
+ ARTE.nimg.heroi=out;REL.heroK=lookKey;return true;}
+// cor e relevo de um quadro, lidos uma vez
+function relevoDados(a,i){const k=a.g+'|'+a.x+'|'+a.y+'|'+i;let r=REL.dados.get(k);if(r)return r;
+ if(a.g==='heroi'?!relevoHeroi():!relOk(a.g))return null;const q=arteQuadro(a,i,false);if(!q)return null;
+ const c=cnv(a.w,a.h),x=c.getContext('2d');x.drawImage(ARTE.nimg[a.g],a.x+(i%a.c)*a.w,a.y+Math.floor(i/a.c)*a.h,a.w,a.h,0,0,a.w,a.h);
+ r={c:q.getContext('2d').getImageData(0,0,a.w,a.h).data,n:x.getImageData(0,0,a.w,a.h).data};if(REL.dados.size>300)REL.dados.clear();REL.dados.set(k,r);return r;}
+// o quadro aceso por uma luz vinda do ângulo an (16 passos) e da altura el (3 passos), na cor da chama
+function relevoAceso(a,i,an,el,cor){const k=a.g+'|'+a.x+'|'+a.y+'|'+i+'|'+an+'|'+el+'|'+cor;let c=REL.cache.get(k);if(c)return c;
+ const r=relevoDados(a,i);if(!r)return null;const t=an/16*Math.PI*2,e=[.25,.55,.95][el],ce=Math.cos(e),lx=Math.cos(t)*ce,ly=Math.sin(t)*ce,lz=Math.sin(e),w=cor.split(',').map(v=>(v/255*.6+.4)*1.1);
+ c=cnv(a.w,a.h);const x=c.getContext('2d'),im=x.createImageData(a.w,a.h),o=im.data,C=r.c,N=r.n;
+ for(let p=0;p<o.length;p+=4){if(!C[p+3])continue;const df=Math.max(0,(N[p]/127.5-1)*lx+(N[p+1]/127.5-1)*ly+(N[p+2]/127.5-1)*lz),v=Math.min(1.35,.3+1.7*Math.pow(df,1.2));
+  o[p]=Math.min(255,C[p]*w[0]*v);o[p+1]=Math.min(255,C[p+1]*w[1]*v);o[p+2]=Math.min(255,C[p+2]*w[2]*v);o[p+3]=C[p+3];}
+ x.putImageData(im,0,0);if(REL.cache.size>400)REL.cache.clear();REL.cache.set(k,c);return c;}
+// por cima da escuridão: cada desenho anotado, aceso pela luz mais forte por perto (a chama fica uns 22 px acima do chão)
+function relevoTela(L,F){REL.on=true;const q=REL.q;REL.q=[];if(!q.length)return;const dpr=DPR;
+ const H=P?{x:P.x,y:P.y-14,r:80*(consOn('luz')?1.6:1),a:.75,c:'255,236,205'}:null; // a luz em volta do herói também conta
+ for(const e of q){const cx=e.x+e.w/2,cy=e.y+e.h*.55;let best=null,bv=0;
+  for(const l of (H&&e.a.g!=='heroi'?L.concat(H):L)){const dx=l.x-cx,dy=l.y-cy,d=Math.hypot(dx,dy),R=l.r*1.3;if(d>=R)continue;const v=Math.pow(1-d/R,1.2)*l.a;if(v>bv){bv=v;best=[dx,dy,d,l.c];}}
+  if(!best||bv<.03)continue;const[dx,dy,d,cor]=best,an=(Math.round(Math.atan2(-dy,dx)/(Math.PI*2)*16)+16)%16,el=Math.atan2(22,d)>.8?2:Math.atan2(22,d)>.4?1:0;
+  const img=relevoAceso(e.a,e.i,an,el,cor);if(!img){relevoCarrega(e.a.g);continue;}const m=e.m;
+  ctx.globalAlpha=Math.min(.85,bv*F.n*1.1);ctx.drawImage(img,(m.a*e.x+m.c*e.y+m.e)/dpr,(m.b*e.x+m.d*e.y+m.f)/dpr,m.a*e.w/dpr,m.d*e.h/dpr);}
+ ctx.globalAlpha=1;}

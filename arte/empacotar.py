@@ -12,10 +12,24 @@ SAIDA = os.path.join(RAIZ, '..', 'img', 'arte')
 def nquadros(d, prefixo=''):
     """5 (parado + 4 andando) ou 10 (mais as ações de arte/modelos/acoes.py: preparar, golpe, golpe sofrido, caindo, caído)"""
     return 10 if '%sS_9' % prefixo in d.files else 5
+def px(a, mats):
+    """um quadro pixelado; se o render tem o passe do relevo, a imagem leva junto o relevo (.nm) para a luz da noite"""
+    a = a.astype(np.float32)
+    if a.shape[-1] < 8: return Image.fromarray(pixelate(a, mats, 4))
+    o, n = pixelate(a, mats, 4, nor=True); im = Image.fromarray(o); im.nm = Image.fromarray(n); return im
+def png(atlas):
+    buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True); return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+def relevo(nome, natlas):
+    """o relevo de uma folha vai num arquivo à parte (img/arte/relevo_<nome>.js), que o jogo só carrega quando anoitece (47)"""
+    url = png(natlas)
+    with open(os.path.join(SAIDA, 'relevo_' + nome + '.js'), 'w') as fh:
+        fh.write('// Gerado por arte/empacotar.py: o relevo (normal em RGB) da folha %s, para a luz dos lampiões à noite. Não edite à mão.\n' % nome)
+        fh.write("ARTE.relevoFolha('%s','%s');\n" % (nome, url))
+    print('  relevo_' + nome, '%d KB' % (len(url)//1024))
 def quadros_anim(npz, prefixo=''):
     """8 direções x 5 ou 10 quadros, na ordem direção*f + quadro"""
     d = np.load(npz); mats = list(d['mats']); nf = nquadros(d, prefixo)
-    return [Image.fromarray(pixelate(d['%s%s_%d' % (prefixo, dn, f)].astype(np.float32), mats, 4)) for dn in DIRS for f in range(nf)]
+    return [px(d['%s%s_%d' % (prefixo, dn, f)], mats) for dn in DIRS for f in range(nf)]
 
 def quadro_parado(npz, chave, sombra=None, ren=None):
     d = np.load(npz); mats = [ren.get(m, m) if ren else m for m in d['mats_' + chave]]
@@ -34,8 +48,11 @@ def folha(nome, itens):
         blocos.append((spr, qs, w, h, c, (len(qs)+c-1)//c, pe, base, d, f))
     W = max(b[2]*b[4] for b in blocos); H = sum(b[3]*b[5] for b in blocos)
     atlas = Image.new('RGBA', (W, H), (0, 0, 0, 0)); defs = {}; y = 0
+    nat = Image.new('RGBA', (W, H), (0, 0, 0, 0)) if any(hasattr(b[1][0], 'nm') for b in blocos) else None
     for spr, qs, w, h, c, rows, pe, base, d, f in blocos:
-        for i, q in enumerate(qs): atlas.paste(q, ((i % c)*w, y + (i//c)*h))
+        for i, q in enumerate(qs):
+            atlas.paste(q, ((i % c)*w, y + (i//c)*h))
+            if nat and hasattr(q, 'nm'): nat.paste(q.nm, ((i % c)*w, y + (i//c)*h))
         defs[spr] = dict(w=w, h=h, pe=round(pe, 2), base=base, d=d, f=f, x=0, y=y, c=c); y += h*rows
     buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
     url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
@@ -44,6 +61,7 @@ def folha(nome, itens):
         fh.write('// Gerado por arte/empacotar.py a partir dos modelos do Blender (arte/modelos). Não edite à mão.\n')
         fh.write("ARTE.grupo('%s','%s',%s);\n" % (nome, url, json.dumps(defs, separators=(',', ':'))))
     print(nome, atlas.size, '%d KB' % (len(url)//1024), list(defs))
+    if nat: relevo(nome, nat)
 
 def folha_herois(cls):
     """corpo e peças da classe, cada um em 8 direções x 5 quadros -> img/arte/herois_<cls>.js (ARTE.camadas)"""
@@ -52,15 +70,18 @@ def folha_herois(cls):
     d = np.load(npz); mats = list(d['mats']); pecas = list(d['pecas']); nf = nquadros(d, 'corpo|')
     blocos = {}
     for p in pecas:
-        blocos[p] = [pixelate(d['%s|%s_%d' % (p, dn, f)].astype(np.float32), mats, 4) for dn in DIRS for f in range(nf)]
-    h, w = blocos[pecas[0]][0].shape[:2]; PC = 4; cw, ch = w*nf, h*8
+        blocos[p] = [px(d['%s|%s_%d' % (p, dn, f)], mats) for dn in DIRS for f in range(nf)]
+    w, h = blocos[pecas[0]][0].size; PC = 4; cw, ch = w*nf, h*8
     rows = (len(pecas)+PC-1)//PC; atlas = Image.new('RGBA', (cw*PC, ch*rows), (0, 0, 0, 0)); defs = {}
+    nat = Image.new('RGBA', atlas.size, (0, 0, 0, 0)) if hasattr(blocos[pecas[0]][0], 'nm') else None
     def prof(p, dn):  # profundidade mediana do que aparece (para saber se a arma fica atrás do corpo)
         a = d['%s|%s_0' % (p, dn)].astype(np.float32); m = a[..., 2] > .5
         return float(np.median(a[..., 4][m])) if m.any() else 0
     for n, p in enumerate(pecas):
         ox, oy = (n % PC)*cw, (n//PC)*ch
-        for i, q in enumerate(blocos[p]): atlas.paste(Image.fromarray(q), (ox + (i % nf)*w, oy + (i//nf)*h))
+        for i, q in enumerate(blocos[p]):
+            atlas.paste(q, (ox + (i % nf)*w, oy + (i//nf)*h))
+            if nat: nat.paste(q.nm, (ox + (i % nf)*w, oy + (i//nf)*h))
         key = 'corpo:'+cls if p == 'corpo' else p
         defs[key] = dict(x=ox, y=oy)
         if p.startswith('arma:'): defs[key]['tr'] = [1 if prof(p, dn) > prof('corpo', dn) + 0.4 else 0 for dn in DIRS]
@@ -71,6 +92,7 @@ def folha_herois(cls):
         fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/herois.py. Não edite à mão.\n')
         fh.write("ARTE.camadas('herois_%s','%s',%s,%s);\n" % (cls, url, json.dumps(info), json.dumps(defs, separators=(',', ':'))))
     print('herois_'+cls, atlas.size, '%d KB' % (len(url)//1024), len(defs), 'camadas')
+    if nat: relevo('herois_' + cls, nat)
 
 R = lambda n: os.path.join(RAIZ, 'render', n)
 # pe = margem (em pixels do mundo) entre os pés e a borda de baixo; base = escala do MDEF em que o desenho foi medido
@@ -168,11 +190,14 @@ def gente():
     linhas = []
     for n in nomes:
         d = np.load(R('g_%s.npz' % n)); mats = list(d['mats'])
-        linhas.append([Image.fromarray(pixelate(d['%s_%d' % (dn, k)].astype(np.float32), mats, 4)) for dn in ('S', 'SE', 'E', 'O', 'SO') for k in range(6)])
+        linhas.append([px(d['%s_%d' % (dn, k)], mats) for dn in ('S', 'SE', 'E', 'O', 'SO') for k in range(6)])
     w, h = linhas[0][0].size; C = 30
     atlas = Image.new('RGBA', (w*C, h*len(nomes)), (0, 0, 0, 0)); defs = {}
+    nat = Image.new('RGBA', atlas.size, (0, 0, 0, 0)) if all(hasattr(l[0], 'nm') for l in linhas) else None
     for r, (n, ims) in enumerate(zip(nomes, linhas)):
-        for i, im in enumerate(ims): atlas.paste(im, (i*w, r*h))
+        for i, im in enumerate(ims):
+            atlas.paste(im, (i*w, r*h))
+            if nat: nat.paste(im.nm, (i*w, r*h))
         defs[n] = dict(w=w, h=h, pe=3.0, base=1, d=5, f=6, x=0, y=r*h, c=C, npc=1)
     buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
     url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
@@ -180,6 +205,7 @@ def gente():
         fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/gente.py. Não edite à mão.\n')
         fh.write("ARTE.grupo('gente','%s',%s);\n" % (url, json.dumps(defs, separators=(',', ':'))))
     print('gente', atlas.size, '%d KB' % (len(url)//1024), len(defs))
+    if nat: relevo('gente', nat)
 if '--gente' in sys.argv: gente(); sys.exit()
 # efeitos das habilidades (arte/modelos/efeitos.py): orbe de magia, explosão e corte em tons de cinza (o jogo pinta com a cor
 # de cada habilidade, no 46: R = claridade, A = opacidade) e a flecha em 16 ângulos (0 = para a direita, girando para cima)

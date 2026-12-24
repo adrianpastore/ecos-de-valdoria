@@ -6,7 +6,7 @@
 //   w,h = tamanho de um quadro (pixels do dobro de detalhe), pe = pixels do mundo entre os pés e a borda de baixo,
 //   base = escala do MDEF em que o desenho foi medido, d = direções (1 ou 8), f = quadros (1 ou 5: parado + 4 andando),
 //   x,y = canto da primeira célula na folha, c = colunas por linha (quadro i = direção*f + passo).
-// Desde 08/12/2026 o visual novo é o padrão; o clássico continua como opção (ajuda ❓ → Visual), guardada no aparelho em valdoria_arte.
+// Desde 08/12/2026 o visual novo é o padrão; o clássico continua como opção (⚙ Configurações → Visual), guardada no aparelho em valdoria_arte.
 // ?arte liga o novo só na hora e ?classico liga o clássico só na hora (usado pelo teste de fumaça).
 // Se faltar o desenho novo de alguma coisa, o drawS (99) usa o desenho antigo do SPR, então nada some.
 const AKEY='valdoria_arte',ARTE_DIRS=['S','SE','E','NE','N','NO','O','SO'];
@@ -36,7 +36,9 @@ function artDraw(name,x,y,face,sc,white,sy){if(name==='hero'&&!arteHeroi())retur
  const step=ART_A&&a.f>=10?ARTE_AQ[ART_A]:a.f>1&&o&&o.moving?1+Math.floor((o.animT||0)*8)%4:0,i=a.npc?npcQuadro(name,x,y):d*a.f+Math.min(step,a.f-1);
  const img=arteQuadro(a,i,white);if(!img)return false;
  const k=(sc||1)/(a.base||1)/2,w=a.w*k,h=a.h*k*(sy||1);
- ctx.drawImage(img,Math.round(x-w/2),Math.round(y+a.pe*(sc||1)/(a.base||1)-h),Math.round(w),Math.round(h));return true;}
+ const X=Math.round(x-w/2),Y=Math.round(y+a.pe*(sc||1)/(a.base||1)-h);ctx.drawImage(img,X,Y,Math.round(w),Math.round(h));
+ if(REL.on&&!white&&relGr(a.g))REL.q.push({a,i,x:X,y:Y,w:Math.round(w),h:Math.round(h),m:ctx.getTransform()}); // relevo à noite (47)
+ return true;}
 // ================== HERÓI EM CAMADAS (etapa 1) ==================
 // Cada classe tem uma folha (img/arte/herois_<classe>.js) com o corpo e cada peça em 8 direções × 5 quadros, renderizados
 // com o corpo escondendo o que fica atrás dele. Aqui as camadas são empilhadas na hora (corpo, botas, peito, elmo, arma;

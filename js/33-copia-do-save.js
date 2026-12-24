@@ -3,7 +3,7 @@
 // No celular o navegador às vezes limpa os dados e o herói se perde; a cópia também leva o herói para outro aparelho ou navegador.
 // O código é "EV1." + o save em base64 + "." + uma soma de conferência (pega código colado pela metade). Também vale um arquivo .txt
 // com o mesmo código, ou o JSON puro do save. Importar troca o herói deste aparelho (depois de perguntar) e entra no jogo com ele.
-// Janela #copia: aberta pela ajuda (❓) e pela tela inicial ("💾 Cópia" ou "Trazer meu herói").
+// Janela #copia: aberta pelas Configurações (⚙) e pela tela inicial ("💾 Cópia" ou "Trazer meu herói").
 const SAVEV=7; // a versão que o save() do 02 grava hoje
 const cpSoma=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36);};
 function saveCode(s){const b=btoa(unescape(encodeURIComponent(JSON.stringify(s))));return'EV1.'+b+'.'+cpSoma(b);}

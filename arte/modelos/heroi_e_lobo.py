@@ -137,13 +137,20 @@ def mk_diff():
     o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(d.outputs[0], o.inputs[0]); return m
 EM = {}; DF = mk_diff()
 meshes = [o for o in sc.objects if o.type == 'MESH']
+# passe do relevo: a normal de cada ponto, vista pela câmera (x direita, y cima, z para a tela), guardada como cor
+NM = bpy.data.materials.new('nor'); NM.use_nodes = True; _nt = NM.node_tree
+for _n in list(_nt.nodes): _nt.nodes.remove(_n)
+_g = _nt.nodes.new('ShaderNodeNewGeometry'); _vt = _nt.nodes.new('ShaderNodeVectorTransform'); _vt.vector_type = 'NORMAL'; _vt.convert_from = 'WORLD'; _vt.convert_to = 'CAMERA'
+_ma = _nt.nodes.new('ShaderNodeVectorMath'); _ma.operation = 'MULTIPLY_ADD'; _ma.inputs[1].default_value = (0.5, 0.5, 0.5); _ma.inputs[2].default_value = (0.5, 0.5, 0.5)
+_e = _nt.nodes.new('ShaderNodeEmission'); _o = _nt.nodes.new('ShaderNodeOutputMaterial')
+_nt.links.new(_g.outputs['Normal'], _vt.inputs[0]); _nt.links.new(_vt.outputs[0], _ma.inputs[0]); _nt.links.new(_ma.outputs[0], _e.inputs['Color']); _nt.links.new(_e.outputs[0], _o.inputs[0])
 def set_pass(p):
     for o in meshes:
         o.data.materials.clear(); k = (o['mat'], o['grp'])
         if k not in EM: EM[k] = mk_emit(*k)
-        o.data.materials.append(EM[k] if p == 'id' else DF)
-    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0 if p == 'id' else 1
-    sun.hide_render = (p == 'id')
+        o.data.materials.append(EM[k] if p == 'id' else NM if p == 'nor' else DF)
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0 if p in ('id', 'nor') else 1
+    sun.hide_render = p in ('id', 'nor')
 
 # ----- câmera ortográfica, luz do alto à esquerda, mundo cinza (sombra não fica preta)
 W, H = FRAME[0] + 10, FRAME[1] + 8  # folga para os quadros de ação (golpe e queda)
@@ -193,8 +200,9 @@ for di, dn in enumerate(DIRS):
         pose(-1 if ac else f); aplica(root, math.radians(45*di), ac)
         set_pass('id'); a = render_arr('/tmp/_id_%s.exr' % WHO)
         set_pass('luz'); b = render_arr('/tmp/_luz_%s.exr' % WHO)
+        set_pass('nor'); N = render_arr('/tmp/_nor_%s.exr' % WHO)
         idm = np.where(a[..., 3] > 0.5, np.rint(a[..., 0]*32 - 1), -1).astype(np.int16)
         gm = np.where(a[..., 3] > 0.5, np.rint(a[..., 1]*32 - 1), -1).astype(np.float32)
-        res['%s_%d' % (dn, f+1)] = np.stack([idm.astype(np.float32), b[..., 0], a[..., 3], gm, a[..., 2]*100], -1)
+        res['%s_%d' % (dn, f+1)] = np.stack([idm.astype(np.float32), b[..., 0], a[..., 3], gm, a[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1)
 np.savez_compressed(os.path.join(OUT, WHO + '.npz'), mats=np.array(MATS), **res)
 print('OK', WHO, MATS)
