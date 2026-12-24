@@ -59,13 +59,14 @@ function arteCamada(key,pal){const a=ARTE.cam[key];if(!a||!arteOk(a.g))return nu
   for(let i=0;i<p.length;i+=4)if(p[i]===255&&p[i+1]===0&&p[i+3]){const m=M[p[i+2]];if(m){p[i]=m[0];p[i+1]=m[1];p[i+2]=m[2];}}x.putImageData(d,0,0);}
  return ARTE.cache[ck]=c;}
 // monta a folha do herói com o equipamento atual (só quando o equipamento muda); false = usa o desenho antigo
+// o cabelo comprido ou a barba da outra versão (54) vai entre o peitoral e o elmo
 function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)return !!ARTE.spr.hero;ARTE.heroKey=k;delete ARTE.spr.hero;
- const corpo=arteCamada('corpo:'+P.cls,null);if(!corpo)return false;const L=[];
+ const ck0=heroCorpo(),corpo=arteCamada(ck0,null),hk=heroCabelo(),cab=hk&&arteCamada(hk,null);if(hk&&!cab)return false;if(!corpo)return false;const L=[];
  for(const slot of['botas','peito','elmo','arma']){const it=P.equip[slot];if(!it)continue;const key=arteCamKey(slot,it);if(!ARTE.cam[key])return false;
   const pal=slot==='arma'?weapPal(it,weapArt(it)):armPal(it,armArt(it)),c=arteCamada(key,pal);if(!c)return false;L.push([slot,c,ARTE.cam[key]]);}
- const a=ARTE.cam['corpo:'+P.cls],out=cnv(a.w*a.c,a.h*8),x=out.getContext('2d');
+ const a=ARTE.cam[ck0],out=cnv(a.w*a.c,a.h*8),x=out.getContext('2d');
  for(let d=0;d<8;d++){const sy=d*a.h,ord=[corpo];const arma=L.find(l=>l[0]==='arma');
-  if(arma&&arma[2].tr&&arma[2].tr[d])ord.push(arma[1]);for(const l of L)if(l[0]!=='arma')ord.push(l[1]);if(arma&&!(arma[2].tr&&arma[2].tr[d]))ord.push(arma[1]);
+  if(arma&&arma[2].tr&&arma[2].tr[d])ord.push(arma[1]);let cp=!cab;for(const l of L)if(l[0]!=='arma'){if(l[0]==='elmo'&&!cp){ord.push(cab);cp=1;}ord.push(l[1]);}if(!cp)ord.push(cab);if(arma&&!(arma[2].tr&&arma[2].tr[d]))ord.push(arma[1]);
   for(const c of ord)x.drawImage(c,0,sy,out.width,a.h,0,sy,out.width,a.h);}
  for(const ck in ARTE.cache)if(ck.startsWith('heroi|'))delete ARTE.cache[ck];
  ARTE.img.heroi=out;ARTE.spr.hero={g:'heroi',w:a.w,h:a.h,pe:a.pe,base:1,d:8,f:a.f||5,x:0,y:0,c:a.c};return true;}

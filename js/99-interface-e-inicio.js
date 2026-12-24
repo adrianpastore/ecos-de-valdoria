@@ -182,20 +182,20 @@ addEventListener('pointerup',()=>dragging=false);cv.addEventListener('contextmen
 
 // ================== INÍCIO ==================
 let chosen='guerreiro';
-function buildStart(){const box=$('classes');box.innerHTML='';
+function buildStart(){const box=$('classes');box.innerHTML='';const ob=document.querySelector('.sexos');if(ob)ob.remove();generoBotoes(box);const sx=chosenSexo||sexo0(chosen); // Ele ou Ela (54)
  for(const k in CL){const c=CL[k],d=document.createElement('button');d.className='ccard frame'+(k===chosen?' on':'');
-  d.innerHTML=`<img src="${toURL(cropC(previewLook(k),HOX,1,19,19),6)}" alt=""><h3>${c.nome}</h3><p>${c.desc}</p><div class="cs">❤️ ${c.hp} • 💧 ${c.mp} • ⚔️ ${c.atk} • 🛡️ ${c.def}</div>`;
+  d.innerHTML=`<img src="${toURL(cropC(previewLook(k,sx),HOX,1,19,19),6)}" alt=""><h3>${nomeCl(k,sx)}</h3><p>${c.desc}</p><div class="cs">❤️ ${c.hp} • 💧 ${c.mp} • ⚔️ ${c.atk} • 🛡️ ${c.def}</div>`;
   d.onclick=()=>{chosen=k;buildStart();};box.append(d);}
- const s=loadSave(),cb=$('contBox');if(s&&CL[s.cls]){cb.classList.remove('hidden');cb.innerHTML=`<p><b>${s.name}</b>, ${CL[s.cls].nome} de nível ${s.lvl}, espera por você.</p><button class="btn gold" id="contBtn">Continuar aventura</button> <button class="btn" id="copiaStart">💾 Cópia</button><p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Criar um novo herói abaixo substitui este progresso.</p>`;$('contBtn').onclick=()=>enter(s);}
+ const s=loadSave(),cb=$('contBox');if(s&&CL[s.cls]){cb.classList.remove('hidden');cb.innerHTML=`<p><b>${s.name}</b>, ${nomeCl(s.cls,s.sexo)} de nível ${s.lvl}, espera por você.</p><button class="btn gold" id="contBtn">Continuar aventura</button> <button class="btn" id="copiaStart">💾 Cópia</button><p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Criar um novo herói abaixo substitui este progresso.</p>`;$('contBtn').onclick=()=>enter(s);}
  else{cb.classList.remove('hidden');cb.innerHTML=`<p style="margin:0">Já jogou em outro aparelho? <button class="btn sm" id="copiaStart">💾 Trazer meu herói</button></p>`;}
  $('copiaStart').onclick=()=>openCopia();}
-function enter(s){P=newPlayer(s.cls,s.name);if(s.lvl){Object.assign(P,{lvl:s.lvl,xp:s.xp,jlvl:s.jlvl??(s.spec?clamp(s.lvl-9,1,50):Math.min(10,s.lvl)),jxp:s.jxp||0,attr:s.attr||newAttr(ATTR_INI),gold:s.gold,inv:s.inv||[],equip:s.equip||{},pots:s.pots||{hp:3,mp:2},mats:s.mats||{},miss:s.miss||{on:[],cd:{}},tons:s.tons||{},tonAt:s.tonAt||{},cons:s.cons||{},consAt:s.consAt||{},lastTown:s.lastTown||null,ped:s.ped||{},ranks:s.ranks,bar:s.bar,spec:s.spec,promo:s.promo,quest:s.quest});if(s.map&&MAPS[s.map]){switchMapNow(s.map,null);const sp=blocked(s.x,s.y,4)||!REACH[Math.floor(s.y/TILE)*W+Math.floor(s.x/TILE)]?freeNear(Math.floor(s.x/TILE),Math.floor(s.y/TILE)):s;P.x=sp.x;P.y=sp.y;}else switchMapNow('valdor',null);}
+function enter(s){P=newPlayer(s.cls,s.name);P.sexo=s.sexo||sexo0(s.cls);generoAplica();if(s.lvl){Object.assign(P,{lvl:s.lvl,xp:s.xp,jlvl:s.jlvl??(s.spec?clamp(s.lvl-9,1,50):Math.min(10,s.lvl)),jxp:s.jxp||0,attr:s.attr||newAttr(ATTR_INI),gold:s.gold,inv:s.inv||[],equip:s.equip||{},pots:s.pots||{hp:3,mp:2},mats:s.mats||{},miss:s.miss||{on:[],cd:{}},tons:s.tons||{},tonAt:s.tonAt||{},cons:s.cons||{},consAt:s.consAt||{},lastTown:s.lastTown||null,ped:s.ped||{},ranks:s.ranks,bar:s.bar,spec:s.spec,promo:s.promo,quest:s.quest});if(s.map&&MAPS[s.map]){switchMapNow(s.map,null);const sp=blocked(s.x,s.y,4)||!REACH[Math.floor(s.y/TILE)*W+Math.floor(s.x/TILE)]?freeNear(Math.floor(s.x/TILE),Math.floor(s.y/TILE)):s;P.x=sp.x;P.y=sp.y;}else switchMapNow('valdor',null);}
  initRuntime();restoreNascs();allies.length=0;hinted10=false;if(!s.lvl){const w=genItem(1,0,'arma',0,0);P.equip.arma=w;P.equip.peito=genItem(1,0,'peito',0,0);recalc();P.hp=P.st.hp;P.mp=P.st.mp;}
  const pc=$('portrait').getContext('2d');pc.clearRect(0,0,16,16);lookKey='';heroSpr();$('pName').textContent=P.name;
  $('start').classList.add('hidden');$('hud').classList.remove('hidden');buildHotbar();mundoVisto();save();
  log(`Bem-vindo a Valdoria, ${P.name}! Toque em ⚙ para ver como jogar e as configurações.`,'#ffe3a0');if(!s.lvl)log('Dica: baús dourados aparecem no minimapa.','#ffe3a0');
  if(attrFree()>0)log(`Você tem ${attrFree()} pontos de atributo para distribuir: pressione P.`,'#8fd0ff');}
-$('goBtn').onclick=()=>{const n=$('nameIn').value.trim()||pick(['Aldric','Lyra','Thorne','Mira','Kael','Seren']);enter({cls:chosen,name:n.slice(0,14)});};
+$('goBtn').onclick=()=>{const n=$('nameIn').value.trim()||pick(['Aldric','Lyra','Thorne','Mira','Kael','Seren']);enter({cls:chosen,name:n.slice(0,14),sexo:chosenSexo||sexo0(chosen)});};
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('goBtn').click();});
 resize();genWorld(CUR);populate();buildStart(); // gera o mapa inicial de novo: arquivos posteriores ao 01 podem ter mudado MAPS (ex.: a casa da Guilda)
 let last=performance.now(),hudT=0,miniT=0;

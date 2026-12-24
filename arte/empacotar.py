@@ -63,9 +63,10 @@ def folha(nome, itens):
     print(nome, atlas.size, '%d KB' % (len(url)//1024), list(defs))
     if nat: relevo(nome, nat)
 
-def folha_herois(cls):
+def folha_herois(cls, sexo=None):
     """corpo e peças da classe, cada um em 8 direções x 5 quadros -> img/arte/herois_<cls>.js (ARTE.camadas)"""
-    npz = R('herois_%s.npz' % cls)
+    nome = 'herois_%s' % cls + ('_' + sexo if sexo else '')  # com sexo: só o corpo da outra versão (herois.py --sexo)
+    npz = R(nome + '.npz')
     if not os.path.exists(npz): return
     d = np.load(npz); mats = list(d['mats']); pecas = list(d['pecas']); nf = nquadros(d, 'corpo|')
     blocos = {}
@@ -82,23 +83,27 @@ def folha_herois(cls):
         for i, q in enumerate(blocos[p]):
             atlas.paste(q, (ox + (i % nf)*w, oy + (i//nf)*h))
             if nat: nat.paste(q.nm, (ox + (i % nf)*w, oy + (i//nf)*h))
-        key = 'corpo:'+cls if p == 'corpo' else p
+        key = (p+':'+cls+(':'+sexo if sexo else '')) if p in ('corpo', 'cabelo') else p
         defs[key] = dict(x=ox, y=oy)
         if p.startswith('arma:'): defs[key]['tr'] = [1 if prof(p, dn) > prof('corpo', dn) + 0.4 else 0 for dn in DIRS]
     buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
     url = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
     info = dict(w=w, h=h, c=nf, f=nf, pe=3.0)
-    with open(os.path.join(SAIDA, 'herois_%s.js' % cls), 'w') as fh:
+    with open(os.path.join(SAIDA, nome + '.js'), 'w') as fh:
         fh.write('// Gerado por arte/empacotar.py a partir de arte/modelos/herois.py. Não edite à mão.\n')
-        fh.write("ARTE.camadas('herois_%s','%s',%s,%s);\n" % (cls, url, json.dumps(info), json.dumps(defs, separators=(',', ':'))))
-    print('herois_'+cls, atlas.size, '%d KB' % (len(url)//1024), len(defs), 'camadas')
-    if nat: relevo('herois_' + cls, nat)
+        fh.write("ARTE.camadas('%s','%s',%s,%s);\n" % (nome, url, json.dumps(info), json.dumps(defs, separators=(',', ':'))))
+    print(nome, atlas.size, '%d KB' % (len(url)//1024), len(defs), 'camadas')
+    if nat: relevo(nome, nat)
 
 R = lambda n: os.path.join(RAIZ, 'render', n)
 # pe = margem (em pixels do mundo) entre os pés e a borda de baixo; base = escala do MDEF em que o desenho foi medido
 import sys
+if '--corpos' in sys.argv:  # só os corpos da outra versão de cada classe (Guerreira, Maga, Arqueiro)
+    for c, sx in (('guerreiro', 'f'), ('mago', 'f'), ('arqueira', 'm')): folha_herois(c, sx)
+    sys.exit()
 if '--herois' in sys.argv:
     for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)
+    for c, sx in (('guerreiro', 'f'), ('mago', 'f'), ('arqueira', 'm')): folha_herois(c, sx)
     sys.exit()
 # monstros comuns de arte/modelos/monstros.py: (sprite, pe = MARGIN do modelo)
 # uma folha por região (folhas muito altas falham em alguns celulares); cada uma vira img/arte/monstros_<região>.js
@@ -226,3 +231,4 @@ if '--so' in sys.argv:
 monstros()
 construcoes(); cenario(); gente()
 for c in ('guerreiro', 'mago', 'arqueira'): folha_herois(c)
+for c, sx in (('guerreiro', 'f'), ('mago', 'f'), ('arqueira', 'm')): folha_herois(c, sx)

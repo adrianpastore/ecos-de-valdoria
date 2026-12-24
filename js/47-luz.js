@@ -103,10 +103,10 @@ function relevoCarrega(g){if(g==='heroi')g='herois_'+P.cls;if(REL.pedido[g])retu
  const s=document.createElement('script');s.src='img/arte/relevo_'+g+'.js';s.onerror=()=>s.remove();document.head.appendChild(s);}
 const relOk=g=>{const im=ARTE.nimg[g];return !!(im&&(im instanceof HTMLCanvasElement||im.complete&&im.naturalWidth));};
 // o relevo do herói, empilhado na mesma ordem das camadas do desenho (39), só quando muda o equipamento
-function relevoHeroi(){if(REL.heroK===lookKey&&ARTE.nimg.heroi)return true;const a=ARTE.cam['corpo:'+P.cls];if(!a)return false;if(!relOk(a.g)){relevoCarrega(a.g);return false;}
+function relevoHeroi(){if(REL.heroK===lookKey&&ARTE.nimg.heroi)return true;const a=ARTE.cam[heroCorpo()],hk=heroCabelo(),hc=hk&&ARTE.cam[hk];if(!a||hk&&!hc)return false;if(hc&&!relOk(hc.g)){relevoCarrega(hc.g);return false;}if(!relOk(a.g)){relevoCarrega(a.g);return false;}
  const L=[];for(const slot of['botas','peito','elmo','arma']){const it=P.equip[slot];if(!it)continue;const c=ARTE.cam[arteCamKey(slot,it)];if(!c)return false;if(!relOk(c.g)){relevoCarrega(c.g);return false;}L.push([slot,c]);}
  const out=cnv(a.w*a.c,a.h*8),x=out.getContext('2d'),arma=L.find(l=>l[0]==='arma'),cw=a.w*a.c;
- for(let d=0;d<8;d++){const sy=d*a.h,tr=arma&&arma[1].tr&&arma[1].tr[d],ord=[a];if(tr)ord.push(arma[1]);for(const l of L)if(l[0]!=='arma')ord.push(l[1]);if(arma&&!tr)ord.push(arma[1]);
+ for(let d=0;d<8;d++){const sy=d*a.h,tr=arma&&arma[1].tr&&arma[1].tr[d],ord=[a];if(tr)ord.push(arma[1]);let cp=!hc;for(const l of L)if(l[0]!=='arma'){if(l[0]==='elmo'&&!cp){ord.push(hc);cp=1;}ord.push(l[1]);}if(!cp)ord.push(hc);if(arma&&!tr)ord.push(arma[1]);
   for(const c of ord)x.drawImage(ARTE.nimg[c.g],c.x,c.y+sy,cw,a.h,0,sy,cw,a.h);}
  for(const k of REL.dados.keys())if(k.startsWith('heroi|'))REL.dados.delete(k);for(const k of REL.cache.keys())if(k.startsWith('heroi|'))REL.cache.delete(k);
  ARTE.nimg.heroi=out;REL.heroK=lookKey;return true;}

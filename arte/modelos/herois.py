@@ -9,6 +9,10 @@ from mathutils import Vector, Euler, Matrix, noise
 
 args = sys.argv[sys.argv.index('--cls')+1:] if '--cls' in sys.argv else ['guerreiro']
 CLS = args[0]
+# --sexo f|m: a outra versão da classe (Guerreira, Maga, Arqueiro). Só o corpo muda (cabelo e rosto), do mesmo
+# tamanho, para as peças de sempre servirem; sai em render/herois_<cls>_<sexo>.npz, só com a camada do corpo.
+SEXO0 = 'f' if CLS == 'arqueira' else 'm'
+SEXO = sys.argv[sys.argv.index('--sexo')+1] if '--sexo' in sys.argv else SEXO0
 OUT = 'render'; os.makedirs(OUT, exist_ok=True)
 UP = 8; ELEV = math.radians(18)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -100,8 +104,22 @@ sph('rosto', 2.9, (0, -0.35, -0.3), 'pele', head, s=(1, 1, 0.95))
 for s in (-1, 1): box('olho%d' % s, (0.6, 0.4, 0.9), (s*1.1, -3.0, -0.6), 'olho', head)
 HAIR = {'guerreiro': 'cabelo_g', 'mago': 'cabelo_m', 'arqueira': 'cabelo_a'}[CLS]
 sph('cabelo', 3.15, (0, 0.25, 0.05), HAIR, head, s=(1.03, 1.03, 1.0), cut=lambda c: c.y < -0.8 and c.z < 1.5, lumpy=0.18, seed=3)
-if CLS == 'arqueira':
+if SEXO == 'f' and CLS == 'arqueira':
     chain('rabo', [(0, 3.0, 0.4), (0, 3.9, -1.4), (0, 4.1, -3.4), (0, 3.7, -5.0)], [1.0, 0.9, 0.7, 0.3], HAIR, head)
+# o cabelo comprido e a barba saem numa camada à parte ('cabelo'), que o jogo põe por cima do peitoral (senão a armadura cobre)
+if SEXO != SEXO0: PECA = 'cabelo'
+if SEXO == 'f' and CLS == 'guerreiro':  # Guerreira: trança grossa nas costas e mechas dos lados
+    chain('tranca', [(0, 3.0, 0.2), (0, 3.6, -1.6), (0, 3.7, -3.6), (0, 3.4, -5.6)], [1.15, 1.0, 0.85, 0.45], HAIR, head)
+    for s in (-1, 1): box('mecha%d' % s, (0.9, 1.3, 3.0), (s*2.8, -0.9, -1.2), HAIR, head, bevel=0.35)
+if SEXO == 'f' and CLS == 'mago':  # Maga: cabelo comprido e solto, caindo nas costas
+    box('cabelo_atras', (5.6, 1.8, 6.0), (0, 1.9, -2.2), HAIR, head, bevel=0.7)
+    for s in (-1, 1): box('mecha%d' % s, (1.0, 1.4, 4.4), (s*2.75, -0.9, -1.8), HAIR, head, bevel=0.4)
+if SEXO == 'm' and CLS == 'arqueira':  # Arqueiro: cabelo curto e queixo com barba rala
+    sph('barba', 2.2, (0, -2.0, -1.9), HAIR, head, s=(1.1, 0.7, 0.8), cut=lambda c: c.z > 0.6)
+PECA = 'corpo'
+if SEXO == 'f':  # cílios e boca, para o rosto de perto
+    for s in (-1, 1): box('cilio%d' % s, (0.9, 0.3, 0.25), (s*1.15, -3.05, -0.05), 'olho', head)
+    box('boca', (0.9, 0.3, 0.3), (0, -2.95, -1.8), '#c0605a', head)
 hand = emp('mao_arma', (0.3, -0.9, -3.2), arms[1], rot=(math.radians(-20), math.radians(20), 0))
 hand_b = emp('mao_arco', (-0.2, -0.9, -3.2), arms[-1], rot=(0, 0, 0))
 cape_e = emp('capa_piv', (0, 1.7, 7.0), body)
@@ -578,10 +596,12 @@ so = sys.argv[sys.argv.index('--so')+1].split(',') if '--so' in sys.argv else No
 STY = {'guerreiro': 'metal', 'mago': 'cloth', 'arqueira': 'leather'}[CLS]
 def minha(p):
     t = p.split(':')
+    if len(t) < 2: return False
     if t[0] == 'arma': return t[1] == CLS
     return t[1] in ('L', 'any', STY)
 PECAS = ['corpo'] + sorted({o['peca'] for o in meshes if o['peca'] != 'corpo' and minha(o['peca'])})
 if so: PECAS = [p for p in PECAS if any(p.startswith(x) for x in so)]
+if SEXO != SEXO0: PECAS = ['corpo', 'cabelo']
 for p in PECAS:
     camada(p)
     for di, dn in enumerate(DIRS):
@@ -594,7 +614,7 @@ for p in PECAS:
             idm = np.where(A[..., 3] > .5, np.rint(A[..., 0]*64-1), -1); gm = np.where(A[..., 3] > .5, np.rint(A[..., 1]*128-1), -1)
             res['%s|%s_%d' % (p, dn, f+1)] = np.stack([idm, B[..., 0], A[..., 3], gm, A[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1).astype(np.float16)
     print('camada', p, flush=True)
-fn = os.path.join(OUT, 'herois_%s.npz' % CLS)
+fn = os.path.join(OUT, 'herois_%s.npz' % CLS if SEXO == SEXO0 else 'herois_%s_%s.npz' % (CLS, SEXO))
 if so and os.path.exists(fn):  # só algumas peças: junta com o que já estava renderizado
     old = np.load(fn); assert list(old['mats']) == MATS, 'materiais mudaram: renderize tudo de novo'
     PECAS = list(old['pecas']) + [p for p in PECAS if p not in list(old['pecas'])]
