@@ -590,6 +590,14 @@
    ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;
     if(!(d[4]>d[0]+40))throw 'a luz vinda da direita não clareou o lado direito ('+d[0]+' / '+d[4]+')';}finally{delete ARTE.img[g];delete ARTE.nimg[g];REL.cache.clear();REL.dados.clear();}
    if(!ARTE.relevoFolha||typeof relevoTela!=='function')throw 'sem o relevo';});
+  t('visual por especialização (53): cada caminho pinta a armadura; promovido inteiro, aprendiz em parte; arma não muda',()=>{const s0=P.spec,p0=P.promo;
+   try{for(const k in SPECS)if(!ESPV[k])throw 'caminho sem cores: '+k;
+    const it=P.equip.peito||{cls:P.cls,ilvl:12,rar:2,slot:'peito'},base=armPal(it,armArt(it));P.spec=null;P.promo=0;
+    if(espPal(base,'peito')!==base)throw 'sem caminho a paleta mudou';
+    const sp=Object.keys(SPECS).find(k=>SPECS[k].cls===P.cls);P.spec=sp;P.promo=1;const ap=espPal(base,'peito');if(ap.a===base.a||ap.a===ESPV[sp].a)throw 'aprendiz não puxou em parte';
+    P.promo=2;const pr=espPal(base,'peito');if(pr.a!==ESPV[sp].a||pr.o!==base.o)throw 'promovido sem as cores do caminho ou perdeu a gema';
+    if(espPal(base,'arma')!==base)throw 'a arma mudou';const k1=lookKey;heroSpr();if(lookKey===k1&&!lookKey.endsWith(sp+'2'))throw 'boneco não refeito';
+   }finally{P.spec=s0;P.promo=p0;heroSpr();}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
