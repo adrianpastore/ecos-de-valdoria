@@ -590,6 +590,18 @@
    ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;
     if(!(d[4]>d[0]+40))throw 'a luz vinda da direita não clareou o lado direito ('+d[0]+' / '+d[4]+')';}finally{delete ARTE.img[g];delete ARTE.nimg[g];REL.cache.clear();REL.dados.clear();}
    if(!ARTE.relevoFolha||typeof relevoTela!=='function')throw 'sem o relevo';});
+  t('montaria (49): rédeas no mercador, mais rápido a cavalo, desce ao lutar e ao entrar em casa',()=>{const m0=CUR,g0=P.gold,l0=P.lvl,c0=P.combatT;
+   try{delete P.ped.montaria;MONT.on=false;switchMapNow('floresta',null);if(montMul()!==1)throw 'sem cavalo já está mais rápido';
+    P.lvl=Math.max(P.lvl,MONT_LV);P.gold=MONT_V+5;openShop();const b=document.querySelector('[data-mont]');if(!b||b.disabled)throw 'as rédeas não estão à venda';b.click();
+    if(!montTem()||P.gold!==5)throw 'a compra não deu o cavalo';shopEl.classList.add('hidden');
+    P.combatT=time-10;montToggle();if(!montOn()||montMul()<=1)throw 'não montou';
+    const mon=mons.find(x=>!x.dead)||makeMon('slime',P.x+20,P.y,1);render(.016,1);
+    ARTE.on=!ARTE.on;render(.016,1.1);ARTE.on=!ARTE.on;
+    P.hp=P.st.hp;hurtPlayer(1,mon);if(montOn())throw 'o golpe não derrubou do cavalo';
+    P.combatT=time-10;montToggle();if(!montOn())throw 'não montou de novo';P.combatT=time;montDesce();montToggle();if(montOn())throw 'montou em combate';
+    P.combatT=time-10;montToggle();const gi=Object.keys(MAPS).find(k=>MAPS[k].interior);switchMapNow(gi,null);if(montOn())throw 'entrou em casa a cavalo';
+    if(!SPR.cavalo||!ARTE.spr.cavalo)throw 'sem o desenho do cavalo';}
+   finally{MONT.on=false;P.gold=g0;P.lvl=l0;P.combatT=c0;delete P.ped.montaria;if(CUR!==m0)switchMapNow(m0,null);}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
