@@ -618,6 +618,14 @@
     const m=makeMon('slime',P.x,P.y,1);const n0=loots.length,l0=P.st.luck;P.st.luck=1e6;try{dropCarta(m);}finally{P.st.luck=l0;}if(!loots.slice(n0).some(l=>l.kind==='carta'))throw 'não caiu a carta';loots.length=n0;
     P.cartas={orc:2};saveReal();const s=loadSave();if(!s.cartas||s.cartas.orc!==2)throw 'cartas fora do save';if(!s.equip.arma.cards)throw 'carta encaixada fora do save';}
    finally{P.equip.arma=eq0;P.cartas=c0;P.inv=inv0;recalc();}});
+  t('retratos (51): toda pessoa que conversa tem retrato; aparece no balão e nas janelas de quem atende',()=>{const ids=new Set([...SALAO,...GENTE].map(p=>p.id));
+   for(const c in CIDP){const C=CIDP[c];for(const k of['merc','smith','bar'])if(C[k])ids.add(C[k][1]);}for(const k in MENT_SPR)ids.add(MENT_SPR[k]);
+   const sem=[...ids].filter(id=>!RET_D['ret_'+id]);if(sem.length)throw 'sem retrato novo: '+sem.join(', ');
+   const semV=[...ids].filter(id=>!SPR[id]);if(semV.length)throw 'sem desenho antigo: '+semV.join(', ');
+   const m0=CUR;try{switchMapNow('valdor',null);P.x=NPC.x;P.y=NPC.y+8;openShop();const im=$('shop').querySelector('h2 img.retrato');if(!im||!im.src)throw 'o mercador não tem retrato na janela';closeAll();
+    openMentor('elara');if(!$('mentor').querySelector('h2 img.retrato'))throw 'a Elara não tem retrato';closeAll();
+    const q={p:GENTE[0],x:P.x,y:P.y,line:'Olá!',until:time+5};TALK.push(q);drawTalk(x=>x,y=>y,()=>{});TALK.splice(TALK.indexOf(q),1);}
+   finally{closeAll();if(CUR!==m0)switchMapNow(m0,null);}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

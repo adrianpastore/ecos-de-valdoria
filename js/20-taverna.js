@@ -76,7 +76,8 @@ function talkTo(q){const f=q.p.f.filter(l=>l!==q.line);q.line=pick(f);q.until=ti
 // nome sobre a cabeça e, enquanto fala, um balão de pergaminho em cima (chamada pelo drawLabels do 04)
 function drawTalk(sx,sy,lab){for(const q of TALK){lab(q.p.n,q.x,q.y-30,q.p.c);if(time>=q.until)continue;
  ctx.save();ctx.font='600 13px "Alegreya Sans",sans-serif';const ls=[];let cur='';for(const w of q.line.split(' ')){if(cur&&ctx.measureText(cur+' '+w).width>200){ls.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}ls.push(cur);
- const bw=Math.max(...ls.map(l=>ctx.measureText(l).width))+14,bh=ls.length*16+8,X=sx(q.x),Y=sy(q.y-30)-18-bh;
+ const rt=typeof retratoCv==='function'&&retratoCv(q.p.id),RW=rt?46:0; // retrato à esquerda (51)
+ const bw=Math.max(...ls.map(l=>ctx.measureText(l).width))+14+RW,bh=Math.max(ls.length*16+8,rt?50:0),X=sx(q.x),Y=sy(q.y-30)-18-bh;
  ctx.fillStyle='rgba(244,234,214,.96)';ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(X-bw/2,Y,bw,bh,6);ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(X-5,Y+bh);ctx.lineTo(X,Y+bh+6);ctx.lineTo(X+5,Y+bh);ctx.fill();
- ctx.fillStyle='#2a1a0a';ls.forEach((l,i)=>ctx.fillText(l,X,Y+17+i*16));ctx.restore();}}
+ ctx.beginPath();ctx.moveTo(X-5,Y+bh);ctx.lineTo(X,Y+bh+6);ctx.lineTo(X+5,Y+bh);ctx.fill();if(rt)retratoBalao(q,X-bw/2+6,Y+6,bh);
+ const ty=Y+(bh-ls.length*16)/2+12;ctx.fillStyle='#2a1a0a';ls.forEach((l,i)=>ctx.fillText(l,X+RW/2,ty+i*16));ctx.restore();}}
