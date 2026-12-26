@@ -607,6 +607,17 @@
     P.combatT=time-10;montToggle();const gi=Object.keys(MAPS).find(k=>MAPS[k].interior);switchMapNow(gi,null);if(montOn())throw 'entrou em casa a cavalo';
     if(!SPR.cavalo||!ARTE.spr.cavalo)throw 'sem o desenho do cavalo';}
    finally{MONT.on=false;P.gold=g0;P.lvl=l0;P.combatT=c0;delete P.ped.montaria;if(CUR!==m0)switchMapNow(m0,null);}});
+  t('cartas (50): todo monstro tem carta com bônus; cai, encaixa no espaço do item, soma no herói e fica no save',()=>{const eq0=P.equip.arma,c0=P.cartas,inv0=P.inv.slice();
+   try{for(const t in MDEF){const e=cartaEf(t);if(!CART_EF[e.k]||!(e.v>0))throw 'carta sem bônus: '+t;if(!cartaCv(t))throw 'carta sem desenho: '+t;}
+    if(cartaLv('slime')>cartaLv('wyrm'))throw 'nível das cartas';
+    P.cartas={};pegaCarta({carta:'lobo'});if(P.cartas.lobo!==1)throw 'não pegou a carta';
+    const it=genItem(10,0,'arma');it.rar=3;delete it.cards;P.equip.arma=it;recalc();const e=cartaEf('lobo'),k=e.k,a0=P.st[k]||0;
+    if(itSlots(it)!==2)throw 'épico devia ter 2 espaços';const r=cartaDetail('lobo');if(!r||r[1].indexOf('enc0')<0)throw 'sem botão de encaixar';
+    cartaAction('enc0','lobo');if(!it.cards||it.cards[0]!=='lobo'||P.cartas.lobo)throw 'não encaixou';recalc();if(!((P.st[k]||0)>a0))throw 'o bônus não entrou ('+k+')';
+    if(cartaSlotsHTML(it).indexOf('vazio')<0)throw 'o detalhe não mostra o espaço vazio';
+    const m=makeMon('slime',P.x,P.y,1);const n0=loots.length,l0=P.st.luck;P.st.luck=1e6;try{dropCarta(m);}finally{P.st.luck=l0;}if(!loots.slice(n0).some(l=>l.kind==='carta'))throw 'não caiu a carta';loots.length=n0;
+    P.cartas={orc:2};saveReal();const s=loadSave();if(!s.cartas||s.cartas.orc!==2)throw 'cartas fora do save';if(!s.equip.arma.cards)throw 'carta encaixada fora do save';}
+   finally{P.equip.arma=eq0;P.cartas=c0;P.inv=inv0;recalc();}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

@@ -79,7 +79,7 @@ function bagEntries(){const E=[];
  if(bagTab==='uso'){for(const t of['hp','mp'])if(P.pots[t]>0)E.push({key:'pot:'+t,img:arteIcone('pot'+t)||iconURL('pot'+t),n:P.pots[t],name:t==='hp'?'Poção de vida':'Poção de mana'});
   for(const[k,n]of TON)if(P.tons[k]>0)E.push({key:'ton:'+k,img:tonIcon(k),n:P.tons[k],name:n});consEntries(E);}
  else if(bagTab==='equip'){for(const it of P.inv)E.push({key:it.id,img:iconOf(it),n:1,name:it.name,border:RARC[it.rar],up:power(it)>power(P.equip[it.slot]),ref:it.ref});}
- else for(const k of Object.keys(P.mats).sort((a,b)=>LOOTM[a].n.localeCompare(LOOTM[b].n)))if(P.mats[k]>0)E.push({key:'mat:'+k,img:matIcon(k),n:P.mats[k],name:LOOTM[k].n});
+ else{cartaEntries(E);for(const k of Object.keys(P.mats).sort((a,b)=>LOOTM[a].n.localeCompare(LOOTM[b].n)))if(P.mats[k]>0)E.push({key:'mat:'+k,img:matIcon(k),n:P.mats[k],name:LOOTM[k].n});}
  return E;}
 function stackDetail(d,key){const[kind,id]=key.split(':'),near=hyp(NPC.x-P.x,NPC.y-P.y)<70;let h,acts;
  if(kind==='pot'){const n=P.pots[id];if(!n){sel=null;return renderBag();}
@@ -90,6 +90,7 @@ function stackDetail(d,key){const[kind,id]=key.split(':'),near=hyp(NPC.x-P.x,NPC
    (t>0?`<div class="pos">Ativo: faltam ${mmss(t)}. Tomar outro renova o tempo.</div>`:'');
   acts=`<button class="btn sm gold" data-a="use">Tomar</button><button class="btn sm" data-a="drop1">Descartar 1</button>`;}
  else if(kind==='con'){const r=consDetail(id);if(!r){sel=null;return renderBag();}[h,acts]=r;}
+ else if(kind==='car'){const r=cartaDetail(id);if(!r){sel=null;return renderBag();}[h,acts]=r;} // cartas (50)
  else{const M=LOOTM[id],n=P.mats[id]||0;if(!n){sel=null;return renderBag();}
   h=`<h3>${M.n}</h3><div class="meta">${M.q?'Item de pedido':'Item'} • ${n} na bolsa • peso ${M.w} cada</div><div>${M.q?M.d+' Não tem valor para o mercador.':`Deixado por: ${MDEF[id].n}. O mercador da praça paga ${M.v}g por unidade.`}</div>`;
   acts=near&&!M.q?`<button class="btn sm gold" data-a="sell1">Vender 1 por ${M.v}g</button>`+(n>1?`<button class="btn sm" data-a="sellAll">Vender ${n} por ${M.v*n}g</button>`:'')
@@ -98,6 +99,7 @@ function stackDetail(d,key){const[kind,id]=key.split(':'),near=hyp(NPC.x-P.x,NPC
 function stackAction(a,kind,id){
  if(kind==='pot'){if(a==='use')usePot(id);else P.pots[id]=Math.max(0,P.pots[id]-1);updateHotbar();}
  else if(kind==='ton'){if(a==='use')drinkTonic(id);else if(P.tons[id]>0&&!--P.tons[id])delete P.tons[id];}
+ else if(kind==='car')cartaAction(a,id);
  else if(kind==='con'){if(a==='use')useCons(id);else if(P.cons[id]>0&&!--P.cons[id])delete P.cons[id];}
  else{const M=LOOTM[id],n=P.mats[id]||0,q=a.endsWith('All')?n:1;P.mats[id]=n-q;
   if(a.startsWith('sell')){P.gold+=M.v*q;log(`Vendeu ${q}× ${M.n} por ${M.v*q}g.`,'#ffd24a');}if(!P.mats[id])delete P.mats[id];}

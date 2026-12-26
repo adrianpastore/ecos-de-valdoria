@@ -50,6 +50,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
    if(l.kind==='item'){const rc=RARC[l.item.rar];if(l.item.rar>=1&&l.z===0){const g=ctx.createLinearGradient(0,l.y-50,0,l.y);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,rc);ctx.globalAlpha=.35+Math.sin(tt*4+l.x)*.12;ctx.fillStyle=g;ctx.fillRect(l.x-3,l.y-50,6,50);ctx.globalAlpha=1;}shadow(l.x,l.y,4);drawS('bag'+l.item.rar,l.x,y+1);}
    else if(l.kind==='gold'){shadow(l.x,l.y,3);drawS('coin',l.x,y-Math.abs(Math.sin(tt*4+l.x))*1);}
    else if(l.kind==='mat'){shadow(l.x,l.y,3);drawS('mat_'+l.mat,l.x,y+1);}
+   else if(l.kind==='carta')drawCartaChao(l,y,tt);
    else if(l.kind==='con'){ctx.fillStyle=`rgba(160,255,170,${.16+Math.sin(tt*4+l.x)*.08})`;ctx.beginPath();ctx.ellipse(l.x,l.y-1,9,4,0,0,6.29);ctx.fill();shadow(l.x,l.y,3);drawS('con_'+l.con,l.x,y+1);}
    else{shadow(l.x,l.y,3);drawS('pot'+l.pot,l.x,y+2,1,.65);}}
   else if(e.t===11)drawCorpo(o);
@@ -130,6 +131,7 @@ function renderBag(){const g=$('invGrid');g.innerHTML='';
  if(!it){d.innerHTML='<span style="color:var(--muted)">Toque num item para ver os detalhes.'+(bagTab==='equip'?' ▲ indica um item melhor que o equipado.':'')+'</span>';return;}
  const cur=P.equip[it.slot];let h=`<h3 class="r${it.rar}">${it.name}</h3><div class="meta">${SLOTN[it.slot]} • nível ${it.ilvl} • ${RAR[it.rar].n}</div>`;
  for(const k in it.stats)h+=`<div>${statLine(k,it.stats[k])}</div>`;
+ h+=cartaSlotsHTML(it); // espaços para cartas (50)
  if(!sel.eq&&cur){const keys=new Set([...Object.keys(it.stats),...Object.keys(cur.stats)]);let cmp='';for(const k of keys){const df=(it.stats[k]||0)-(cur.stats[k]||0);if(df)cmp+=`<span class="${df>0?'pos':'neg'}">${df>0?'+':''}${df} ${STN[k]}</span> `;}if(cmp)h+=`<div style="margin-top:4px;font-size:13px">Comparado ao equipado: ${cmp}</div>`;}
  const near=hyp(NPC.x-P.x,NPC.y-P.y)<70;h+=`<div class="acts">`+(sel.eq?`<button class="btn sm" data-a="un">Remover</button>`:`<button class="btn sm gold" data-a="eq">Equipar</button>`+(near?`<button class="btn sm" data-a="sell">Vender por ${sellVal(it)}g</button>`:`<button class="btn sm" data-a="drop">Descartar</button>`))+`</div>`;
  d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>itemAction(b.dataset.a,it));}
@@ -191,7 +193,7 @@ function buildStart(){const box=$('classes');box.innerHTML='';
  const s=loadSave(),cb=$('contBox');if(s&&CL[s.cls]){cb.classList.remove('hidden');cb.innerHTML=`<p><b>${s.name}</b>, ${CL[s.cls].nome} de nível ${s.lvl}, espera por você.</p><button class="btn gold" id="contBtn">Continuar aventura</button> <button class="btn" id="copiaStart">💾 Cópia</button><p style="margin:8px 0 0;font-size:13px;color:var(--muted)">Criar um novo herói abaixo substitui este progresso.</p>`;$('contBtn').onclick=()=>enter(s);}
  else{cb.classList.remove('hidden');cb.innerHTML=`<p style="margin:0">Já jogou em outro aparelho? <button class="btn sm" id="copiaStart">💾 Trazer meu herói</button></p>`;}
  $('copiaStart').onclick=()=>openCopia();}
-function enter(s){P=newPlayer(s.cls,s.name);if(s.lvl){Object.assign(P,{lvl:s.lvl,xp:s.xp,jlvl:s.jlvl??(s.spec?clamp(s.lvl-9,1,50):Math.min(10,s.lvl)),jxp:s.jxp||0,attr:s.attr||newAttr(ATTR_INI),gold:s.gold,inv:s.inv||[],equip:s.equip||{},pots:s.pots||{hp:3,mp:2},mats:s.mats||{},miss:s.miss||{on:[],cd:{}},tons:s.tons||{},tonAt:s.tonAt||{},cons:s.cons||{},consAt:s.consAt||{},lastTown:s.lastTown||null,ped:s.ped||{},ranks:s.ranks,bar:s.bar,spec:s.spec,promo:s.promo,quest:s.quest});if(s.map&&MAPS[s.map]){switchMapNow(s.map,null);const sp=blocked(s.x,s.y,4)||!REACH[Math.floor(s.y/TILE)*W+Math.floor(s.x/TILE)]?freeNear(Math.floor(s.x/TILE),Math.floor(s.y/TILE)):s;P.x=sp.x;P.y=sp.y;}else switchMapNow('valdor',null);}
+function enter(s){P=newPlayer(s.cls,s.name);if(s.lvl){Object.assign(P,{lvl:s.lvl,xp:s.xp,jlvl:s.jlvl??(s.spec?clamp(s.lvl-9,1,50):Math.min(10,s.lvl)),jxp:s.jxp||0,attr:s.attr||newAttr(ATTR_INI),gold:s.gold,inv:s.inv||[],equip:s.equip||{},pots:s.pots||{hp:3,mp:2},mats:s.mats||{},miss:s.miss||{on:[],cd:{}},tons:s.tons||{},tonAt:s.tonAt||{},cons:s.cons||{},consAt:s.consAt||{},lastTown:s.lastTown||null,cartas:s.cartas||{},ped:s.ped||{},ranks:s.ranks,bar:s.bar,spec:s.spec,promo:s.promo,quest:s.quest});if(s.map&&MAPS[s.map]){switchMapNow(s.map,null);const sp=blocked(s.x,s.y,4)||!REACH[Math.floor(s.y/TILE)*W+Math.floor(s.x/TILE)]?freeNear(Math.floor(s.x/TILE),Math.floor(s.y/TILE)):s;P.x=sp.x;P.y=sp.y;}else switchMapNow('valdor',null);}
  initRuntime();restoreNascs();allies.length=0;hinted10=false;if(!s.lvl){const w=genItem(1,0,'arma',0,0);P.equip.arma=w;P.equip.peito=genItem(1,0,'peito',0,0);recalc();P.hp=P.st.hp;P.mp=P.st.mp;}
  const pc=$('portrait').getContext('2d');pc.clearRect(0,0,16,16);lookKey='';heroSpr();$('pName').textContent=P.name;
  $('start').classList.add('hidden');$('hud').classList.remove('hidden');buildHotbar();mundoVisto();save();
