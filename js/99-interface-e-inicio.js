@@ -24,6 +24,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  const x0=Math.max(0,Math.floor(CX)),y0=Math.max(0,Math.floor(CY)),x1=Math.min(MW,Math.ceil(CX+vw)+1),y1=Math.min(MH,Math.ceil(CY+vh)+1);
  if(ARTE.on){const c2=arteChao();ctx.drawImage(c2,x0*2,y0*2,(x1-x0)*2,(y1-y0)*2,x0,y0,x1-x0,y1-y0);}else ctx.drawImage(mapC,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
  if(FALLS.length)fallsFx(tt); // cachoeiras dos morros (01)
+ vivoAgua(x0,y0,x1,y1); // brilho na água (52)
  const inView=(x,y,m=40)=>x>CX-m&&x<CX+vw+m&&y>CY-m&&y<CY+vh+m*2;
  // chão: avisos
  for(const t of teles){if(t.ring){drawRingTele(t);continue;}const f=t.t/t.delay;ctx.fillStyle=`rgba(255,${t.fire?60:30},30,${.15+f*.2})`;ctx.beginPath();ctx.ellipse(t.x,t.y,t.r,t.r*.55,0,0,6.29);ctx.fill();ctx.strokeStyle='rgba(255,60,40,.9)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,80,40,.35)';ctx.beginPath();ctx.ellipse(t.x,t.y,t.r*f,t.r*f*.55,0,0,6.29);ctx.fill();}
@@ -38,7 +39,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  for(const l of loots)if(inView(l.x,l.y))L.push({y:l.y,t:3,o:l});L.push({y:NPC.y,t:4,o:NPC});L.push({y:MENTOR.y,t:7,o:MENTOR});for(const a of allies)if(inView(a.x,a.y))L.push({y:a.y,t:6,o:a});for(const n of nascs)if(inView(n.x,n.y))L.push({y:n.y-4,t:8,o:n});for(const c of COL)if(inView(c.x,c.y))L.push({y:c.y,t:9,o:c});if(P)L.push({y:P.y,t:5,o:P});for(const c of CORPOS)if(inView(c.x,c.y))L.push({y:c.y-1,t:11,o:c});
  L.sort((a,b)=>a.y-b.y);
  for(const e of L){const o=e.o;ART_E=o;ART_A=null;
-  if(e.t===0){const f=copaFade(o);if(f<.99){ctx.globalAlpha=f;drawS(o.spr,o.px,o.py);ctx.globalAlpha=1;}else drawS(o.spr,o.px,o.py);}
+  if(e.t===0){const f=copaFade(o);if(f<.99){ctx.globalAlpha=f;vivoArvore(o);ctx.globalAlpha=1;}else vivoArvore(o);} // árvores balançam (52)
   else if(e.t===1){const m=o,bob=m.type==='slime'?1:1,sy=m.type==='slime'?1+Math.sin(m.animT*6)*.08:1;shadow(m.x,m.y,m.r*1.1);
    if(m.elite||m.boss||m.d.clone){ctx.fillStyle=`rgba(255,${m.boss||m.d.clone?80:200},40,${.25+Math.sin(tt*5)*.1})`;ctx.beginPath();ctx.ellipse(m.x,m.y,m.r*1.6,m.r*.7,0,0,6.29);ctx.fill();}
    const yy=m.y-(m.moving&&m.type!=='slime'&&Math.floor(m.animT*8)%2?1:0);ART_A=acaoMon(m);drawS(m.disguise||m.type,m.x+(m.lunge>0?m.face*3:0),yy-(m.d.fly||m.d.hover?4+Math.sin(m.animT*3)*2:0),m.face,m.sc,m.hitT>0,sy*bob);
@@ -58,6 +59,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
   else if(e.t===4){shadow(o.x,o.y,6);drawS(cidP().merc[1],o.x,o.y);drawS('coin',o.x,o.y-20+Math.sin(tt*3)*1.5);}
   else if(montOn()&&!P.dead)montDraw(); // a cavalo (49)
   else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
+ vivoFumo(dt,inView); // fumaça das chaminés (52)
  // projéteis e efeitos
  drawMProj();for(const p of projs){if(efProj(p,p.color,p.size))continue;if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}
   else{ctx.globalAlpha=.4;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size+2,0,6.29);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.29);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,p.size*.45,0,6.29);ctx.fill();}}
