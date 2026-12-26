@@ -587,6 +587,9 @@
     DIA_H=52;P.zone=MAPS.valdor.theme;if(luzDe().a!=='vagalume')throw 'de noite a cidade devia ter vaga-lumes';}finally{DIA_H=h0;ARTE.on=ant;luzKey='';ctx.globalAlpha=1;if(CUR!==m0)switchMapNow(m0,null);}});
   t('venda: item refinado vale mais e não sai na venda em lote',()=>{const it=genItem(10,0,'arma');it.rar=0;const v0=sellVal(it);it.ref=7;refStats(it);if(!(sellVal(it)>v0*10))throw 'o +7 vale só '+sellVal(it)+' (sem refino '+v0+')';
    const inv=P.inv,g=P.gold;P.inv=[it];try{document.querySelector('[data-sell="1"]').click();if(P.inv.length!==1)throw 'o refinado foi vendido no lote';}finally{P.inv=inv;P.gold=g;}});
+  t('mudança de endereço (48): o link leva o herói e o endereço novo pergunta antes de trocar',()=>{saveReal();const l=mudaLink(),c=(l.split('#heroi=')[1]||'');
+   if(l.indexOf(MUDA_URL)!==0)throw 'link errado: '+l.slice(0,60);if(!readCode(c).s)throw 'o código no link não abre';
+   if(mudaChega('#outra'))throw 'leu um link sem herói';if(!mudaChega('#heroi='+c))throw 'não leu o herói do link';try{if(!cpNovo||cpNovo.name!==readCode(c).s.name)throw 'a janela não ficou com o herói';if(!$('cpSim'))throw 'não perguntou antes de trocar';}finally{cpNovo=null;$('copia').classList.add('hidden');}});
   t('relevo à noite (47): o lado virado para a chama fica mais claro que o outro',()=>{const g='_tRel',c=cnv(2,1),n=cnv(2,1),cx=c.getContext('2d'),nx=n.getContext('2d');
    cx.fillStyle='#808080';cx.fillRect(0,0,2,1);nx.fillStyle='rgb(0,128,128)';nx.fillRect(0,0,1,1);nx.fillStyle='rgb(255,128,128)';nx.fillRect(1,0,1,1); // esquerda virada para a esquerda, direita para a direita
    ARTE.img[g]=c;ARTE.nimg[g]=n;const a={g,w:2,h:1,c:1,x:0,y:0};try{const im=relevoAceso(a,0,0,0,'255,255,255');if(!im)throw 'não acendeu';const d=im.getContext('2d').getImageData(0,0,2,1).data;

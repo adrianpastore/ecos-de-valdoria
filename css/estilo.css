@@ -101,6 +101,7 @@ kbd{background:var(--panel2);border:1px solid var(--edge);border-radius:4px;padd
 .namerow input{font:inherit;font-size:17px;padding:8px 12px;border-radius:6px;border:2px solid var(--edge);background:var(--panel);color:var(--text);width:220px}
 #contBox{margin:0 auto 16px;padding:12px;max-width:440px;color:var(--text)}
 #contBox p{margin:0 0 8px}
+#mudou{margin:0 auto 12px;padding:10px 12px;max-width:520px;color:var(--text)} #mudou p{margin:0 0 8px}
 .small h2{font:800 30px Cinzel,serif;color:#ff8a7a;margin:0 0 8px}
 @media (max-width:700px){
  #mini{width:112px;height:84px}
@@ -232,6 +233,7 @@ body.toque .doll{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(
  .title{font-size:clamp(26px,5vw,40px)} .sub{margin:4px auto 8px;font-size:14px}
  #start .overlay,#start{padding:8px 12px}
  #contBox{padding:6px 10px;margin-bottom:8px} #contBox p{margin:0 0 4px;font-size:14px} #contBox .btn{padding:5px 14px}
+ #mudou{padding:5px 10px;margin-bottom:6px} #mudou p{margin:0 0 4px;font-size:13px} #mudou .btn{padding:4px 14px}
  .classes{gap:8px;margin-bottom:8px} .ccard{padding:6px 8px} .ccard img{width:56px;height:56px} .ccard h3{font-size:16px;margin:0 0 2px} .ccard p{font-size:12.5px;line-height:1.25;margin:0 0 3px} .ccard .cs{font-size:12px}
  .namerow input{font-size:15px;padding:6px 10px} .namerow .btn{padding:6px 12px}
 }
