@@ -36,6 +36,7 @@
   <button class="frame ib" id="attrBtn" aria-label="Atributos">📊<small>P</small><b id="attrBadge" class="badge"></b></button>
   <button class="frame ib" id="diaBtn" aria-label="Diário de missões">📜<small>J</small><b id="diaBadge" class="badge"></b></button>
   <button class="frame ib" id="mundoBtn" aria-label="Mapa do mundo">🗺<small>M</small></button>
+  <button class="frame ib hidden" id="montBtn" aria-label="Montar ou descer do cavalo">🐴<small>V</small></button>
   <button class="frame ib" id="somBtn" aria-label="Ligar ou desligar a música">🔊<small>N</small></button>
   <button class="frame ib" id="helpBtn" aria-label="Menu">⚙</button></div>
  <div id="menu" class="frame hidden"><button class="btn" id="menuAjuda">❓ Como jogar</button><button class="btn" id="menuConfig">⚙ Configurações</button></div>
@@ -173,6 +174,7 @@
 <script src="js/46-efeitos.js"></script>
 <script src="js/47-luz.js"></script>
 <script src="js/48-mudanca.js"></script>
+<script src="js/49-montaria.js"></script>
 <script src="img/arte/monstros.js"></script>
 <script src="img/arte/monstros_valdor.js"></script>
 <script src="img/arte/monstros_valdor2.js"></script>
@@ -188,7 +190,8 @@
 <script src="img/arte/monstros_gruta.js"></script>
 <script src="img/arte/monstros_chefes.js"></script>
 <script src="img/arte/monstros_chefes2.js"></script>
-<script src="img/arte/chao.js"></script><script src="img/arte/cenario.js"></script>
+<script src="img/arte/chao.js"></script>
+<script src="img/arte/cenario.js"></script>
 <script src="img/arte/cenario_pedras.js"></script>
 <script src="img/arte/construcoes_valdor.js"></script>
 <script src="img/arte/construcoes_pinheiral.js"></script>
@@ -196,13 +199,21 @@
 <script src="img/arte/construcoes_sahrem.js"></script>
 <script src="img/arte/construcoes_porto.js"></script>
 <script src="img/arte/construcoes_altaforja.js"></script>
-<script src="img/arte/construcoes_campos.js"></script><script src="img/arte/construcoes_loot.js"></script><script src="img/arte/construcoes_itens_mat1.js"></script><script src="img/arte/construcoes_itens_mat2.js"></script><script src="img/arte/construcoes_itens_mat3.js"></script><script src="img/arte/construcoes_itens_con1.js"></script><script src="img/arte/construcoes_itens_con2.js"></script><script src="img/arte/construcoes_itens_aneis.js"></script>
+<script src="img/arte/construcoes_campos.js"></script>
+<script src="img/arte/construcoes_loot.js"></script>
+<script src="img/arte/construcoes_itens_mat1.js"></script>
+<script src="img/arte/construcoes_itens_mat2.js"></script>
+<script src="img/arte/construcoes_itens_mat3.js"></script>
+<script src="img/arte/construcoes_itens_con1.js"></script>
+<script src="img/arte/construcoes_itens_con2.js"></script>
+<script src="img/arte/construcoes_itens_aneis.js"></script>
 <script src="img/arte/construcoes_interiores.js"></script>
 <script src="img/arte/gente.js"></script>
 <script src="img/arte/herois_guerreiro.js"></script>
 <script src="img/arte/herois_mago.js"></script>
 <script src="img/arte/herois_arqueira.js"></script>
 <script src="img/arte/efeitos.js"></script>
+<script src="img/arte/montaria.js"></script>
 <script src="js/99-interface-e-inicio.js"></script>
 <script>if(window.__errs){const s=document.createElement('script');s.src=/[?&]medir\b/.test(location.search)?'tests/medidor.js':/[?&]mapa\b/.test(location.search)?'tests/mapa-mundi.js':'tests/smoke.js';document.body.append(s);}</script>
 </body>

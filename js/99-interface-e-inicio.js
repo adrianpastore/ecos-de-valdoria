@@ -55,6 +55,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
   else if(e.t===11)drawCorpo(o);
   else if(e.t>=6)drawExtra(e,tt);
   else if(e.t===4){shadow(o.x,o.y,6);drawS(cidP().merc[1],o.x,o.y);drawS('coin',o.x,o.y-20+Math.sin(tt*3)*1.5);}
+  else if(montOn()&&!P.dead)montDraw(); // a cavalo (49)
   else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
  // projéteis e efeitos
  drawMProj();for(const p of projs){if(efProj(p,p.color,p.size))continue;if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}
@@ -161,7 +162,7 @@ const keys={};
 function attackKey(){if(!P||P.dead)return;let t=P.target&&!P.target.dead?P.target:nearestMon(180);if(t){P.target=t;P.auto=true;P.dest=null;}}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!P)return;const k=e.key.toLowerCase();
  if([' ','tab','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(e.repeat&&!'123456'.includes(k))return;
- if(k===' ')attackKey();else if(k.length===1&&'123456'.includes(k))useSkill(+k-1);else if(k==='t')toggleTree();else if(k==='p')toggleAttr();else if(k==='j')toggleDiario();else if(k==='m')toggleMundo();else if(k==='n')setSom(!SOM.on);else if(k==='q')usePot('hp');else if(k==='r')usePot('mp');
+ if(k===' ')attackKey();else if(k.length===1&&'123456'.includes(k))useSkill(+k-1);else if(k==='t')toggleTree();else if(k==='p')toggleAttr();else if(k==='j')toggleDiario();else if(k==='m')toggleMundo();else if(k==='n')setSom(!SOM.on);else if(k==='v')montToggle();else if(k==='q')usePot('hp');else if(k==='r')usePot('mp');
  else if(k==='e'&&!P.dead)interact(nearestInteract());else if(k==='i'||k==='c')toggle(bagEl);else if(k==='escape'){closeAll();P.target=null;P.auto=false;}
  else if(k==='tab'){const list=mons.filter(m=>!m.dead&&hyp(m.x-P.x,m.y-P.y)<200).sort((a,b)=>hyp(a.x-P.x,a.y-P.y)-hyp(b.x-P.x,b.y-P.y));if(list.length){const i=list.indexOf(P.target);P.target=list[(i+1)%list.length];}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});

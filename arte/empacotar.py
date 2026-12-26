@@ -136,6 +136,8 @@ def monstros():
             partes[-1].append(it); alt += h
         for i, pt in enumerate(partes): folha('monstros_' + reg + (str(i + 1) if i else ''), pt)
 if '--monstros' in sys.argv: monstros(); sys.exit()
+# a montaria do herói (js/49-montaria.js): o cavalo de arte/modelos/monstros.py --who cavalo
+if '--montaria' in sys.argv: folha('montaria', [('cavalo', quadros_anim(R('cavalo.npz')), 2.4, 1, 8, 10)]); sys.exit()
 # construções e enfeites do mapa (arte/modelos/construcoes.py): uma folha por cidade; (sprite, pe = MARGIN do modelo)
 ITC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'itens_cores.json')))
 CONSTR = {'valdor': [('house0', 1.5), ('house3', 1.5), ('house4', 1.5), ('house5', 1.5), ('house6', 1.5), ('casaElara', 1.5),

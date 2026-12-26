@@ -98,7 +98,7 @@ ARTE.relevoFolha=function(g,url){const im=new Image();im.src=url;ARTE.nimg[g]=im
 const REL={on:false,q:[],cache:new Map(),dados:new Map(),pedido:{},gr:{},heroK:''};
 function relevoFim(){REL.on=false;REL.q.length=0;}
 // só as folhas de personagens têm relevo; cada arquivo é pedido na primeira vez que alguém dessa folha aparece de noite
-const relGr=g=>REL.gr[g]!==undefined?REL.gr[g]:(REL.gr[g]=/^(heroi$|herois_|monstros|gente$)/.test(g));
+const relGr=g=>REL.gr[g]!==undefined?REL.gr[g]:(REL.gr[g]=/^(heroi$|herois_|monstros|gente$|montaria$)/.test(g));
 function relevoCarrega(g){if(g==='heroi')g='herois_'+P.cls;if(REL.pedido[g])return;REL.pedido[g]=1;
  const s=document.createElement('script');s.src='img/arte/relevo_'+g+'.js';s.onerror=()=>s.remove();document.head.appendChild(s);}
 const relOk=g=>{const im=ARTE.nimg[g];return !!(im&&(im instanceof HTMLCanvasElement||im.complete&&im.naturalWidth));};

@@ -1241,6 +1241,42 @@ elif WHO == 'ozren':      # Mestre Ozren, o Faminto: mago velho, manto azul-noit
         rest(robe, dy=0 if t is None else 0.05*math.sin(tt*2))
         for a, k in arms: rest(a, dx=0 if t is None else 0.12*math.sin(tt + k))
     ANIM.append(f)
+elif WHO == 'cavalo':    # a montaria do herói (24/12/2026): cavalo baio com sela, crina e rabo escuros
+    ELEV, FRAME, MARGIN = 30, (40, 42), 2.4
+    PL, CR, CS = '#9a6236', '#2e1c14', '#5a3a22'
+    body = emp('corpo', (0, 0, 0), root)
+    sph('tronco', 1, (0, 0.4, 9.4), PL, body, s=(2.5, 5.6, 2.6))
+    sph('peito', 1, (0, -4.0, 9.8), PL, body, s=(2.3, 2.4, 2.7))
+    sph('garupa', 1, (0, 4.4, 10.0), PL, body, s=(2.6, 2.6, 2.6))
+    sph('barriga', 1, (0, 0.4, 8.2), '#c89060', body, s=(1.9, 4.4, 1.4))
+    seg('pescoco', (0, -4.8, 10.8), (0, -7.0, 14.6), 1.9, 1.3, PL, body)
+    head = emp('cabeca', (0, -7.6, 15.2), body)
+    sph('cranio', 1, (0, -0.8, 0.1), PL, head, s=(1.2, 2.4, 1.3))
+    sph('focinho', 1, (0, -2.9, -0.6), CS, head, s=(0.95, 1.2, 0.9))
+    sph('mancha', 0.5, (0, -1.6, 1.05), '#f0e0c8', head, s=(0.7, 1.6, 0.4))
+    olhos(head, -1.0, 0.5, 1.05, 0.35)
+    for k in (-1, 1): cone('orelha%d' % k, 0.45, 0.05, 1.5, (k*0.6, 0.6, 1.2), PL, head, seg=6)
+    for i in range(6):
+        t = i/5; sph('crina%d' % i, 0.75 - 0.2*t, (0, -4.9 - 2.3*t, 12.2 + 3.6*t), CR, body, s=(0.7, 1.1, 1.2))
+    sph('topete', 0.6, (0, 0.2, 1.4), CR, head, s=(0.8, 1.0, 0.8))
+    tl = emp('rabo', (0, 6.8, 10.6), body, rot=(math.radians(-150), 0, 0))
+    seg('rabo', (0, 0, 0), (0, 0, 5.4), 0.9, 0.5, CR, tl); sph('ponta_r', 0.6, (0, 0, 5.6), CR, tl)
+    box('manta', (5.6, 5.4, 0.3), (0, 0.4, 11.9), '#8a2a2a', body, bevel=0.15)
+    box('sela', (4.4, 4.4, 1.0), (0, 0.4, 12.3), 'couro', body, bevel=0.4)
+    box('patilha', (2.6, 0.7, 1.1), (0, -1.6, 13.0), 'couro', body, bevel=0.3)
+    for k in (-1, 1):
+        seg('loro%d' % k, (k*2.3, 0.4, 12.0), (k*2.5, 0.4, 7.6), 0.15, 0.15, 'couro_esc', body, n=4)
+        box('estribo%d' % k, (0.5, 1.0, 0.5), (k*2.5, 0.4, 7.4), 'ferro_esc', body, bevel=0.1)
+    seg('redea', (0, -2.2, 12.8), (0, -8.6, 14.6), 0.12, 0.12, 'couro_esc', body, n=4)
+    legs = []
+    for nm, x, y, ph in (('fe', -1.3, -3.8, 0), ('fd', 1.3, -3.8, math.pi), ('te', -1.3, 4.4, math.pi), ('td', 1.3, 4.4, 0)):
+        h = emp('perna'+nm, (x, y, 8.0), body)
+        seg('coxa'+nm, (0, 0, 0), (0, 0.2, -4.0), 0.95, 0.6, PL, h)
+        seg('canela'+nm, (0, 0.2, -4.0), (0, 0, -7.0), 0.55, 0.45, PL, h)
+        sph('casco'+nm, 0.55, (0, -0.1, -7.5), CS, h, s=(1, 1.2, 0.8))
+        legs.append((h, ph))
+    andar(legs, 0.55, body, 0.45)
+    ANIM.append(lambda t: rest(tl, dx=0 if t is None else 0.15*math.sin(t)))
 else:
     raise SystemExit('monstro desconhecido: ' + WHO)
 
