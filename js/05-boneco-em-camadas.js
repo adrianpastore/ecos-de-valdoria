@@ -108,15 +108,15 @@ function outlineG(G){const O=G.map(r=>r.slice());
 const gridC=G=>{const c=cnv(G[0].length,G.length),x=c.getContext('2d');G.forEach((r,y)=>r.forEach((col,i)=>{if(col){x.fillStyle=col;x.fillRect(i,y,1,1);}}));return c;};
 // o herói tem 22×20 px: o corpo de 16×16 fica embaixo e no meio (HOX, HOY), e a sobra é para a arma caber inteira
 const HGW=22,HGH=20,HOX=3,HOY=4;
-function composeGrid(cls,eq){const G=Array.from({length:HGH},()=>Array(HGW).fill(null));
+function composeGrid(cls,eq,sx){sx=sx||sexo0(cls);const G=Array.from({length:HGH},()=>Array(HGW).fill(null));
  const bp={k:K,h:HAIR[cls],s:'#f1c7a0',S:'#c8906c',e:K,t:'#b8a888',p:'#4a3f36',b:'#3a2a1e'};
  BODY.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(bp[r[x]])G[y+HOY][x+HOX]=bp[r[x]];});
- if(cls==='arqueira'){for(const[x,y]of[[4,6],[3,6],[3,7],[3,8]])G[y+HOY][x+HOX]=HAIR.arqueira;}
+ if(sx==='f'){for(const[x,y]of cls==='arqueira'?[[4,6],[3,6],[3,7],[3,8]]:[[4,5],[3,6],[3,7],[3,8],[11,5],[12,6],[12,7],[12,8]])G[y+HOY][x+HOX]=HAIR[cls];} // cabelo comprido (54); a Arqueira, o rabo de cavalo
  for(const slot of['botas','peito','elmo','arma']){const it=eq[slot];if(!it)continue;
   if(slot==='arma'){const art=weapArt(it),pal=weapPal(it,art);putArt((x,y,c)=>{if(x>=0&&x<HGW&&y>=0&&y<HGH&&pal[c])G[y][x]=pal[c];},art,HOX+13,HOY+10);continue;}
   const art=armArt(it),pal=espPal(armPal(it,art),slot);putArm((x,y,c)=>{x+=HOX;y+=HOY;if(x>=0&&x<HGW&&y>=0&&y<HGH&&pal[c])G[y][x]=pal[c];},art);}
  return outlineG(G);}
-function composeHero(cls,eq){return gridC(composeGrid(cls,eq));}
+function composeHero(cls,eq,sx){return gridC(composeGrid(cls,eq,sx));}
 function cropC(c,x,y,w,h){const o=cnv(w,h);o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o;}
 // ícone da arma na bolsa: o mesmo desenho da mão, em pé, no meio de 16×16
 const wicCache={};
@@ -125,9 +125,9 @@ function weapIcon(it){const art=weapArt(it),id=it.cls+weapKind(it)+'_'+it.rar;if
  art.r.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(pal[r[i]])G[oy+j][ox+i]=pal[r[i]];});
  return wicCache[id]=toURL(gridC(outlineG(G)),4);}
 const starterEq=cls=>({arma:{cls,ilvl:1,rar:0,slot:'arma'},peito:{cls,ilvl:1,rar:0,slot:'peito'}});
-const previewLook=cls=>composeHero(cls,starterEq(cls));
+const previewLook=(cls,sx)=>composeHero(cls,starterEq(cls),sx);
 let lookKey='';
-function heroSpr(){const eq=P.equip;const k=P.cls+'|'+['botas','peito','elmo','arma'].map(s=>eq[s]?`${s}${eq[s].cls}${s==='arma'?weapKind(eq[s]):armKind(eq[s])}${eq[s].rar}`:'').join('|')+'|'+espKey();
- if(k!==lookKey){lookKey=k;reg('hero',composeHero(P.cls,eq));const pc=$('portrait').getContext('2d');pc.clearRect(0,0,16,16);pc.drawImage(SPR.hero.n,HOX,HOY,16,16,0,0,16,16);}return'hero';}
+function heroSpr(){const eq=P.equip;const k=P.cls+sexoDe(P)+'|'+['botas','peito','elmo','arma'].map(s=>eq[s]?`${s}${eq[s].cls}${s==='arma'?weapKind(eq[s]):armKind(eq[s])}${eq[s].rar}`:'').join('|')+'|'+espKey();
+ if(k!==lookKey){lookKey=k;reg('hero',composeHero(P.cls,eq,sexoDe(P)));const pc=$('portrait').getContext('2d');pc.clearRect(0,0,16,16);pc.drawImage(SPR.hero.n,HOX,HOY,16,16,0,0,16,16);}return'hero';}
 function lookFx(){if(R()<.2&&Object.values(P.equip).some(it=>it&&it.rar===4))parts.push({x:P.x+rf(-6,6),y:P.y-rf(0,16),vx:0,vy:-14,g:0,life:.7,max:.7,color:pick(['#ff9a1f','#ffd24a']),s:1});
  const w=P.equip.arma;if(w&&w.rar>=3&&!P.form&&R()<.12)parts.push({x:P.x+P.face*rf(4,7),y:P.y-rf(9,19),vx:0,vy:-8,g:0,life:.5,max:.5,color:pick([RARC[w.rar],'#ffffff']),s:1});}

@@ -640,6 +640,19 @@
     P.promo=2;const pr=espPal(base,'peito');if(pr.a!==ESPV[sp].a||pr.o!==base.o)throw 'promovido sem as cores do caminho ou perdeu a gema';
     if(espPal(base,'arma')!==base)throw 'a arma mudou';const k1=lookKey;heroSpr();if(lookKey===k1&&!lookKey.endsWith(sp+'2'))throw 'boneco não refeito';
    }finally{P.spec=s0;P.promo=p0;heroSpr();}});
+  t('gênero do herói (54): Ele/Ela na tela inicial, nomes da classe e dos caminhos, boneco e save',()=>{const c0=P.cls,s0=P.sexo;
+   try{for(const c in CL)if(!GEN_CL[c])throw 'classe sem os dois nomes: '+c;for(const k in SPECS)if(!GEN_SP[k])throw 'caminho sem os dois nomes: '+k;
+    if(sexo0('arqueira')!=='f'||sexo0('mago')!=='m')throw 'padrão de save antigo mudou';
+    P.sexo='f';P.cls='guerreiro';generoAplica();if(CL.guerreiro.nome!=='Guerreira'||SPECS.paladino.n!=='Paladina'||SPECS.paladino.ap!=='Aprendiz de Paladina')throw 'nomes femininos errados';
+    if(CL.mago.nome!=='Mago')throw 'outra classe mudou de nome';
+    const gm=JSON.stringify(composeGrid('guerreiro',{},'m')),gf=JSON.stringify(composeGrid('guerreiro',{},'f'));if(gm===gf)throw 'o boneco clássico não muda com o gênero';
+    if(ARTE.on){for(const k of['corpo:guerreiro:f','corpo:mago:f','corpo:arqueira:m','cabelo:guerreiro:f','cabelo:mago:f','cabelo:arqueira:m'])if(!ARTE.cam[k])throw 'falta o desenho novo '+k;
+     if(heroCorpo()!=='corpo:guerreiro:f'||heroCabelo()!=='cabelo:guerreiro:f')throw 'corpo do visual novo não segue o gênero';}
+    const so=save;let txt=null;const sk=localStorage.getItem(SAVEKEY);saveReal();txt=localStorage.getItem(SAVEKEY);if(sk!==null)localStorage.setItem(SAVEKEY,sk);
+    if(JSON.parse(txt).sexo!=='f')throw 'o save não guarda o gênero';
+    if(!document.querySelector('.sexos')||document.querySelectorAll('.sexos button').length!==2)throw 'faltam os botões Ele/Ela na tela inicial';
+   }finally{P.cls=c0;P.sexo=s0;generoAplica();lookKey='';heroSpr();}
+   if(CL.guerreiro.nome!=='Guerreiro'&&P.cls!=='guerreiro')throw 'nome não voltou';});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
