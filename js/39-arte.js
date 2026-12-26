@@ -62,7 +62,7 @@ function arteCamada(key,pal){const a=ARTE.cam[key];if(!a||!arteOk(a.g))return nu
 function arteHeroi(){if(!P)return false;const k=lookKey;if(ARTE.heroKey===k)return !!ARTE.spr.hero;ARTE.heroKey=k;delete ARTE.spr.hero;
  const corpo=arteCamada('corpo:'+P.cls,null);if(!corpo)return false;const L=[];
  for(const slot of['botas','peito','elmo','arma']){const it=P.equip[slot];if(!it)continue;const key=arteCamKey(slot,it);if(!ARTE.cam[key])return false;
-  const pal=slot==='arma'?weapPal(it,weapArt(it)):armPal(it,armArt(it)),c=arteCamada(key,pal);if(!c)return false;L.push([slot,c,ARTE.cam[key]]);}
+  const pal=slot==='arma'?weapPal(it,weapArt(it)):espPal(armPal(it,armArt(it)),slot),c=arteCamada(key,pal);if(!c)return false;L.push([slot,c,ARTE.cam[key]]);}
  const a=ARTE.cam['corpo:'+P.cls],out=cnv(a.w*a.c,a.h*8),x=out.getContext('2d');
  for(let d=0;d<8;d++){const sy=d*a.h,ord=[corpo];const arma=L.find(l=>l[0]==='arma');
   if(arma&&arma[2].tr&&arma[2].tr[d])ord.push(arma[1]);for(const l of L)if(l[0]!=='arma')ord.push(l[1]);if(arma&&!(arma[2].tr&&arma[2].tr[d]))ord.push(arma[1]);

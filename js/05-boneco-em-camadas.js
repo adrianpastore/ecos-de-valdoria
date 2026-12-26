@@ -114,7 +114,7 @@ function composeGrid(cls,eq){const G=Array.from({length:HGH},()=>Array(HGW).fill
  if(cls==='arqueira'){for(const[x,y]of[[4,6],[3,6],[3,7],[3,8]])G[y+HOY][x+HOX]=HAIR.arqueira;}
  for(const slot of['botas','peito','elmo','arma']){const it=eq[slot];if(!it)continue;
   if(slot==='arma'){const art=weapArt(it),pal=weapPal(it,art);putArt((x,y,c)=>{if(x>=0&&x<HGW&&y>=0&&y<HGH&&pal[c])G[y][x]=pal[c];},art,HOX+13,HOY+10);continue;}
-  const art=armArt(it),pal=armPal(it,art);putArm((x,y,c)=>{x+=HOX;y+=HOY;if(x>=0&&x<HGW&&y>=0&&y<HGH&&pal[c])G[y][x]=pal[c];},art);}
+  const art=armArt(it),pal=espPal(armPal(it,art),slot);putArm((x,y,c)=>{x+=HOX;y+=HOY;if(x>=0&&x<HGW&&y>=0&&y<HGH&&pal[c])G[y][x]=pal[c];},art);}
  return outlineG(G);}
 function composeHero(cls,eq){return gridC(composeGrid(cls,eq));}
 function cropC(c,x,y,w,h){const o=cnv(w,h);o.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return o;}
@@ -127,7 +127,7 @@ function weapIcon(it){const art=weapArt(it),id=it.cls+weapKind(it)+'_'+it.rar;if
 const starterEq=cls=>({arma:{cls,ilvl:1,rar:0,slot:'arma'},peito:{cls,ilvl:1,rar:0,slot:'peito'}});
 const previewLook=cls=>composeHero(cls,starterEq(cls));
 let lookKey='';
-function heroSpr(){const eq=P.equip;const k=P.cls+'|'+['botas','peito','elmo','arma'].map(s=>eq[s]?`${s}${eq[s].cls}${s==='arma'?weapKind(eq[s]):armKind(eq[s])}${eq[s].rar}`:'').join('|');
+function heroSpr(){const eq=P.equip;const k=P.cls+'|'+['botas','peito','elmo','arma'].map(s=>eq[s]?`${s}${eq[s].cls}${s==='arma'?weapKind(eq[s]):armKind(eq[s])}${eq[s].rar}`:'').join('|')+'|'+espKey();
  if(k!==lookKey){lookKey=k;reg('hero',composeHero(P.cls,eq));const pc=$('portrait').getContext('2d');pc.clearRect(0,0,16,16);pc.drawImage(SPR.hero.n,HOX,HOY,16,16,0,0,16,16);}return'hero';}
 function lookFx(){if(R()<.2&&Object.values(P.equip).some(it=>it&&it.rar===4))parts.push({x:P.x+rf(-6,6),y:P.y-rf(0,16),vx:0,vy:-14,g:0,life:.7,max:.7,color:pick(['#ff9a1f','#ffd24a']),s:1});
  const w=P.equip.arma;if(w&&w.rar>=3&&!P.form&&R()<.12)parts.push({x:P.x+P.face*rf(4,7),y:P.y-rf(9,19),vx:0,vy:-8,g:0,life:.5,max:.5,color:pick([RARC[w.rar],'#ffffff']),s:1});}

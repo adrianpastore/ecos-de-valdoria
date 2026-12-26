@@ -632,6 +632,14 @@
     VIVO.fumo.length=0;for(let i=0;i<120;i++)vivoFumo(1/30,()=>true);if(!VIVO.fumo.length)throw 'as chaminés não soltaram fumaça';
     const tr={spr:'tree1_0',px:P.x,py:P.y};vivoArvore(tr);vivoAgua(0,0,MW,MH);if(VIVO.fumo.length>140)throw 'fumaça demais';}
    finally{ctx.globalAlpha=1;if(CUR!==m0)switchMapNow(m0,null);}});
+  t('visual por especialização (53): cada caminho pinta a armadura; promovido inteiro, aprendiz em parte; arma não muda',()=>{const s0=P.spec,p0=P.promo;
+   try{for(const k in SPECS)if(!ESPV[k])throw 'caminho sem cores: '+k;
+    const it=P.equip.peito||{cls:P.cls,ilvl:12,rar:2,slot:'peito'},base=armPal(it,armArt(it));P.spec=null;P.promo=0;
+    if(espPal(base,'peito')!==base)throw 'sem caminho a paleta mudou';
+    const sp=Object.keys(SPECS).find(k=>SPECS[k].cls===P.cls);P.spec=sp;P.promo=1;const ap=espPal(base,'peito');if(ap.a===base.a||ap.a===ESPV[sp].a)throw 'aprendiz não puxou em parte';
+    P.promo=2;const pr=espPal(base,'peito');if(pr.a!==ESPV[sp].a||pr.o!==base.o)throw 'promovido sem as cores do caminho ou perdeu a gema';
+    if(espPal(base,'arma')!==base)throw 'a arma mudou';const k1=lookKey;heroSpr();if(lookKey===k1&&!lookKey.endsWith(sp+'2'))throw 'boneco não refeito';
+   }finally{P.spec=s0;P.promo=p0;heroSpr();}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
