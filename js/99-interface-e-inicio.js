@@ -59,7 +59,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
   else if(e.t>=6)drawExtra(e,tt);
   else if(e.t===4){shadow(o.x,o.y,6);drawS(cidP().merc[1],o.x,o.y);drawS('coin',o.x,o.y-20+Math.sin(tt*3)*1.5);}
   else if(montOn()&&!P.dead)montDraw(); // a cavalo (49)
-  else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
+  else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,P.form?2:1,P.hitT>0);ctx.globalAlpha=1;}}
  vivoFumo(dt,inView); // fumaça das chaminés (52)
  // projéteis e efeitos
  drawMProj();for(const p of projs){if(efProj(p,p.color,p.size))continue;if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}
