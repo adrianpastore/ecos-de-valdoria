@@ -566,12 +566,22 @@
     TALK.push({x:nx,y:ny,p:{id:'freya'},until:time+5});const q=npcQuadro('freya',nx,ny)%6;TALK.pop();if(q!==2&&q!==3)throw 'não gesticula ao conversar ('+q+')';
     const s=NPCV['freya|'+nx+'|'+ny];s.of=time-1;const o=npcQuadro('freya',nx,ny)%6;if(o!==4&&o!==5)throw 'não faz o ofício ('+o+')';
     switchMapNow(CUR,null);if(Object.keys(NPCV).length)throw 'o estado não zera ao trocar de mapa';}finally{P.x=x;P.y=y;}});
+  t('habilidades no Blender (46, 28/12/2026): raio, meteoro, escudo, cura, maldição, adagas, flechas, estandarte, armadilha, raízes, nascentes e urso',()=>{
+   const q={ef_anel:6,ef_raio:4,ef_meteoro:4,ef_escudo:4,ef_cura:6,ef_maldicao:4,ef_adaga:16,ef_estandarte:4,ef_armadilha:1,ef_raizes:4,pool0:1,pool1:1};
+   for(const n in q){const a=ARTE.spr[n];if(!a||a.f!==q[n])throw n+' sem os '+q[n]+' quadros';}if(!ARTE.spr.urso||ARTE.spr.urso.d!==8)throw 'a Forma de Urso não tem desenho novo';
+   const ant=ARTE.on,im=ARTE.img.efeitos;if(!arteOk('efeitos'))ARTE.img.efeitos=cnv(896,1024);const m={x:60,y:60,r:6,rootT:1,curse:{t:3,c:'#ff9a4a'},dead:false},m0=mons.slice();
+   try{ARTE.on=true;if(!efFx({k:'bolt',pts:[[0,0],[40,10],[80,0]],t:0,color:'#aee6ff'},.2))throw 'raio';if(!efMeteoro(50,50,'#ff5020'))throw 'meteoro';
+    if(!efEscudo(50,50,'#ffe07a',1))throw 'escudo';if(!efEstandarte({x:50,y:50},1))throw 'estandarte';if(!efArmadilha({x:50,y:50,arm:0}))throw 'armadilha';if(!efRaizes(m))throw 'raízes';
+    for(const k of['cura','adaga','flechaQ'])if(!efFx({k,x:50,y:50,vx:100,vy:0,t:.1,color:'#7dff7a'},.3))throw k;
+    mons.length=0;mons.push(m);efChao(1);if(!EFC['ef_maldicao|#ff9a4a'])throw 'a maldição não ficou na cor da habilidade';
+    ARTE.on=false;if(efMeteoro(1,1,'#fff')||efEscudo(1,1,'#fff',1)||efArmadilha({x:1,y:1,arm:0})||efRaizes(m))throw 'no clássico devia usar o desenho antigo';}
+   finally{ARTE.on=ant;ARTE.img.efeitos=im;mons.length=0;mons.push(...m0);for(const k in EFC)delete EFC[k];ctx.globalAlpha=1;}});
   t('efeitos (46): orbe, explosão, corte e flecha do Blender no visual novo; no clássico, o desenho antigo',()=>{
    const q={ef_orbe:4,ef_boom:7,ef_corte:5,ef_flecha:16};for(const n in q){const a=ARTE.spr[n];if(!a||a.f!==q[n])throw n+' sem os '+q[n]+' quadros';}
-   const ant=ARTE.on,im=ARTE.img.efeitos,a=ARTE.spr.ef_boom;if(!arteOk('efeitos')){const c=cnv(896,224);ARTE.img.efeitos=c;} // a imagem pode não ter carregado ainda
+   const ant=ARTE.on,im=ARTE.img.efeitos,a=ARTE.spr.ef_boom;if(!arteOk('efeitos')){const c=cnv(896,1024);ARTE.img.efeitos=c;} // a imagem pode não ter carregado ainda
    try{ARTE.on=true;if(!efProj({x:50,y:50,vx:100,vy:-100,arrow:1},'#fff',2))throw 'flecha não desenhada';if(!efProj({x:50,y:50,vx:1,vy:0},'#c060ff',3))throw 'orbe não desenhado';
     if(!efFx({k:'boom',x:50,y:50,r:20,color:'#ff6a20'},.3)||!efFx({k:'slash',x:50,y:50,face:-1,color:'#ffe0b0'},.5))throw 'explosão ou corte não desenhados';
-    if(efFx({k:'ring',x:0,y:0},.1))throw 'o anel devia continuar no código';if(!EFC['ef_orbe|#c060ff'])throw 'a cor da habilidade não pintou o orbe';
+    if(!efFx({k:'ring',x:0,y:0,r0:4,r1:30,color:'#9fe8ff'},.1))throw 'o anel de choque não foi desenhado';if(!EFC['ef_orbe|#c060ff'])throw 'a cor da habilidade não pintou o orbe';
     ARTE.on=false;if(efProj({x:1,y:1,vx:1,vy:0},'#fff',2)||efFx({k:'boom',x:1,y:1,r:9,color:'#fff'},.2))throw 'no clássico devia usar o desenho antigo';}
    finally{ARTE.on=ant;ARTE.img.efeitos=im;for(const k in EFC)delete EFC[k];ctx.globalAlpha=1;}});
   t('luz (47): cor, nuvens e clima de cada região no visual novo; nada no clássico',()=>{

@@ -8,7 +8,7 @@ function genPool(w1,w2){const c=cnv(16,10),x=c.getContext('2d');for(let y=0;y<10
 reg('pool0',genPool('#5a2a6a','#8a4aa0'));reg('pool1',genPool('#2f6fb0','#8cc8ff'));
 
 // ================== DESENHO EXTRA ==================
-function drawStatus(m,tt){if(m.rootT>0){ctx.strokeStyle='#6ab03a';ctx.lineWidth=1;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(m.x+i*m.r*.6,m.y+1);ctx.quadraticCurveTo(m.x+i*m.r+Math.sin(tt*6+i)*2,m.y-6,m.x+i*m.r*.3,m.y-10);ctx.stroke();}}
+function drawStatus(m,tt){if(!(m.rootT>0))m.rzT=0;if(m.rootT>0&&!efRaizes(m)){ctx.strokeStyle='#6ab03a';ctx.lineWidth=1;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(m.x+i*m.r*.6,m.y+1);ctx.quadraticCurveTo(m.x+i*m.r+Math.sin(tt*6+i)*2,m.y-6,m.x+i*m.r*.3,m.y-10);ctx.stroke();}}
  if(m.curse&&m.curse.t>0&&R()<.15)parts.push({x:m.x+rf(-m.r,m.r),y:m.y-rf(0,mh(m)),vx:0,vy:-15,g:0,life:.5,max:.5,color:'#b070ff',s:1});}
 function drawExtra(e,tt){const o=e.o;
  if(e.t===6){ctx.fillStyle='rgba(120,255,140,.25)';ctx.beginPath();ctx.ellipse(o.x,o.y,7,3,0,0,6.29);ctx.fill();shadow(o.x,o.y,5);

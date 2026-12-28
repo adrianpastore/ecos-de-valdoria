@@ -11,7 +11,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 MATS, GRPS = [], []
 # variantes: o mesmo modelo com outras cores (material antigo -> novo)
-REMAP = {'sentinelaR': {'pedra': 'pedra_az', 'musgo': 'pedra_az'},
+REMAP = {'urso': {'branco_n': '#8a5a30'},  # Forma de Urso do Druida (28/12/2026): o Urso Branco em marrom
+         'sentinelaR': {'pedra': 'pedra_az', 'musgo': 'pedra_az'},
          'gaivota': {'abutre': 'cinza', 'abutre_cl': 'asa_br', 'pele_ab': 'asa_br'},
          'gaviao': {'abutre': 'gaviao', 'abutre_cl': 'asa_br', 'pele_ab': 'asa_br'},
          'loboN': {'chacal': 'branco_n', 'esq_claro': 'branco_n', 'roupa': 'cinza', 'olho_am': 'celeste'},
@@ -1079,7 +1080,7 @@ elif WHO == 'polvo':      # Polvo da Maré
         lift(body, 0 if t is None else 0.4*abs(math.sin(t)))
     ANIM.append(f)
 
-elif WHO == 'ursoB':      # Urso Branco
+elif WHO in ('ursoB', 'urso'):  # Urso Branco (e o urso da Forma de Urso do Druida)
     ELEV, FRAME, MARGIN = 28, (30, 26), 2.5
     body = emp('corpo', (0, 0, 0), root)
     sph('tronco', 1, (0, 0.8, 5.8), 'branco_n', body, s=(3.6, 6.0, 3.4), lumpy=0.3)

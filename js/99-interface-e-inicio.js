@@ -29,7 +29,8 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
  // chão: avisos
  for(const t of teles){if(t.ring){drawRingTele(t);continue;}const f=t.t/t.delay;ctx.fillStyle=`rgba(255,${t.fire?60:30},30,${.15+f*.2})`;ctx.beginPath();ctx.ellipse(t.x,t.y,t.r,t.r*.55,0,0,6.29);ctx.fill();ctx.strokeStyle='rgba(255,60,40,.9)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,80,40,.35)';ctx.beginPath();ctx.ellipse(t.x,t.y,t.r*f,t.r*f*.55,0,0,6.29);ctx.fill();}
  for(const a of pAoe){ctx.strokeStyle=a.color;ctx.globalAlpha=.7;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(a.x,a.y,a.r,a.r*.55,0,0,6.29);ctx.stroke();ctx.globalAlpha=1;
-  if(a.kind==='meteor'){const f=a.t/a.delay,mx=a.x+70*(1-f),my=a.y-150*(1-f);ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(mx,my,5,0,6.29);ctx.fill();ctx.fillStyle='#fff3c0';ctx.beginPath();ctx.arc(mx,my,2.5,0,6.29);ctx.fill();parts.push({x:mx,y:my,vx:rf(-10,10),vy:rf(-10,10),g:0,life:.3,max:.3,color:'#ff6a20',s:2});}}
+  if(a.kind==='meteor'){const f=a.t/a.delay,mx=a.x+70*(1-f),my=a.y-150*(1-f);if(efMeteoro(mx,my,a.color)){parts.push({x:mx,y:my,vx:rf(-10,10),vy:rf(-10,10),g:0,life:.3,max:.3,color:'#ff6a20',s:2});continue;}ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(mx,my,5,0,6.29);ctx.fill();ctx.fillStyle='#fff3c0';ctx.beginPath();ctx.arc(mx,my,2.5,0,6.29);ctx.fill();parts.push({x:mx,y:my,vx:rf(-10,10),vy:rf(-10,10),g:0,life:.3,max:.3,color:'#ff6a20',s:2});}}
+ efChao(tt); // círculo de runas de quem está amaldiçoado (46)
  if(P&&P.target&&!P.target.dead){const t=P.target,p=1+Math.sin(tt*8)*.08;ctx.strokeStyle='#ff4040';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(t.x,t.y,t.r*1.4*p,t.r*.6*p,0,0,6.29);ctx.stroke();}
  drawPlayerFx(tt);if(P&&P.buff){ctx.strokeStyle=`rgba(255,120,50,${.5+Math.sin(tt*10)*.3})`;ctx.beginPath();ctx.ellipse(P.x,P.y,11,5,0,0,6.29);ctx.stroke();}
  // entidades ordenadas por y
@@ -58,7 +59,7 @@ function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabl
   else if(e.t>=6)drawExtra(e,tt);
   else if(e.t===4){shadow(o.x,o.y,6);drawS(cidP().merc[1],o.x,o.y);drawS('coin',o.x,o.y-20+Math.sin(tt*3)*1.5);}
   else if(montOn()&&!P.dead)montDraw(); // a cavalo (49)
-  else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,1,P.hitT>0);ctx.globalAlpha=1;}}
+  else{if(!P.dead){shadow(P.x,P.y,6);}ctx.globalAlpha=P.dead?heroiMortoA():P.stealth?.35:1;ART_A=acaoHeroi();drawS(P.form?'urso':heroSpr(),P.x+(P.swingT>0?P.face*1.5:0),P.y-(P.moving&&Math.floor(P.animT*8)%2?1:0),P.face,P.form?2:1,P.hitT>0);ctx.globalAlpha=1;}}
  vivoFumo(dt,inView); // fumaça das chaminés (52)
  // projéteis e efeitos
  drawMProj();for(const p of projs){if(efProj(p,p.color,p.size))continue;if(p.arrow){const sp=hyp(p.vx,p.vy);ctx.strokeStyle=p.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x-p.vx/sp*7,p.y-p.vy/sp*7);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(p.x-.5,p.y-.5,1,1);}

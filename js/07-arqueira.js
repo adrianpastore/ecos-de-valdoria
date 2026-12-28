@@ -45,7 +45,7 @@ function castArcher(sk,e,t){switch(sk.type){
   for(let k=0;k<11;k++){if(blocked(P.x+dx*5,P.y+dy*5,4))break;P.x+=dx*5;P.y+=dy*5;parts.push({x:P.x,y:P.y-8,vx:0,vy:-6,g:0,life:.35,max:.35,color:'#dfe6ef',s:2});}
   P.dest=null;P.auto=false;if(rk('armadilha'))placeTrap(ox,oy);return true;}
  case'stealth':P.stealth={t:e.dur};P.ambush=false;burst(P.x,P.y-8,'#4a3a6a',24,40);for(const m of mons)if(m.state==='chase'){m.state='idle';m.sx=m.x;m.sy=m.y;}P.target=null;P.auto=false;return true;
- case'fan':fx.push({k:'ring',x:P.x,y:P.y-4,r0:4,r1:sk.r,t:0,max:.3,color:sk.color,w:2});for(let k=0;k<16;k++){const a=k/16*6.28;parts.push({x:P.x,y:P.y-8,vx:Math.cos(a)*140,vy:Math.sin(a)*80,g:0,life:.3,max:.3,color:'#dfe6ef',s:1});}
+ case'fan':fx.push({k:'ring',x:P.x,y:P.y-4,r0:4,r1:sk.r,t:0,max:.3,color:sk.color,w:2});if(efOk('ef_adaga'))for(let k=0;k<10;k++){const a=k/10*6.28;fx.push({k:'adaga',x:P.x,y:P.y-8,vx:Math.cos(a)*170,vy:Math.sin(a)*95,t:0,max:.32});}else for(let k=0;k<16;k++){const a=k/16*6.28;parts.push({x:P.x,y:P.y-8,vx:Math.cos(a)*140,vy:Math.sin(a)*80,g:0,life:.3,max:.3,color:'#dfe6ef',s:1});}
   for(const m of mons)if(!m.dead&&hyp(m.x-P.x,m.y-P.y)<sk.r+m.r)hitMonster(m,e.mult,{src:'skill',poison:e.poison});return true;
  case'execute':{const low=t.hp<t.maxHp*.35;hitMonster(t,e.mult*(low?2:1),{src:'skill'});fx.push({k:'slash',x:t.x,y:t.y-mh(t)/2,face:P.face,t:0,max:.35,color:sk.color,big:true});burst(t.x,t.y-mh(t)/2,sk.color,20,70);if(low)addText(t.x,t.y-mh(t)-14,'SENTENÇA','#d9a0ff',true);shake(2);return true;}}
  return false;}
@@ -56,4 +56,4 @@ function tickArcher(dt){
  if(P.volley){const v=P.volley;v.next-=dt;if(!v.t||v.t.dead){P.volley=null;}else if(v.next<=0){v.next=.14;v.n--;const t=v.t,a=Math.atan2(t.y-mh(t)/2-(P.y-9),t.x-P.x);P.face=t.x>=P.x?1:-1;
    projs.push({x:P.x,y:P.y-9,vx:Math.cos(a)*300,vy:Math.sin(a)*300,speed:300,target:t,homing:true,mult:v.mult,color:'#ffe9a8',size:2,arrow:true,life:2,o:{src:'skill'}});if(v.n<=0)P.volley=null;}}
  if(P.stealth){P.stealth.t-=dt;if(P.stealth.t<=0){P.stealth=null;log('Você saiu das sombras.','#b8a0d8');}}}
-function drawTraps(tt){for(const tr of traps){const a=tr.arm>0?.4:.9;ctx.globalAlpha=a;ctx.fillStyle='#5a4a2a';ctx.fillRect(tr.x-5,tr.y-1,10,2);ctx.fillStyle='#c8c0a0';for(let k=-4;k<=4;k+=2)ctx.fillRect(tr.x+k,tr.y-3,1,2);ctx.globalAlpha=1;}}
+function drawTraps(tt){for(const tr of traps){if(efArmadilha(tr))continue;const a=tr.arm>0?.4:.9;ctx.globalAlpha=a;ctx.fillStyle='#5a4a2a';ctx.fillRect(tr.x-5,tr.y-1,10,2);ctx.fillStyle='#c8c0a0';for(let k=-4;k<=4;k+=2)ctx.fillRect(tr.x+k,tr.y-3,1,2);ctx.globalAlpha=1;}}
