@@ -120,6 +120,77 @@ for f in range(5):
     arco('rastro', 12, a1, a0, 0.3, larg, s*0.5, n=28, esp=0.4)
     arco('fio', 12.6, a1 - 0.2*(a1 - a0), a0, 0.2, larg*0.45, s, n=24, esp=0.5)
     res['corte_%d' % f] = brilho(rr(), 0.5)
+
+# ----- efeitos novos (28/12/2026, pedido do dono: todas as habilidades no Blender) -----
+def pontos(nome, P, r, s, passo=0.7):
+    """linha de luz por uma lista de pontos (bolinhas juntas)"""
+    k = 0
+    for a, b in zip(P, P[1:]):
+        a, b = Vector(a), Vector(b); n = max(1, int((b - a).length/passo))
+        for i in range(n): bola('%s%d' % (nome, k), r, s, a + (b - a)*(i/n)); k += 1
+# anel de choque no chão (Nova de Gelo, Golpe Giratório, gritos, uivo, Ira da Floresta): raio 20, visto de 35 graus; 6 quadros
+camera(48, 30, 35)
+for f in range(6):
+    limpa(); t = f/5.0
+    arco('anel', 20, 0, 2*math.pi, 3.4*(1 - t) + 0.7, 3.4*(1 - t) + 0.7, 0.85*(1 - t) + 0.2, plano='xy', n=56, esp=0.5)
+    arco('dentro', 16 - 3*t, 0, 2*math.pi, 1.0, 1.0, 0.16*(1 - t) + 0.04, plano='xy', n=48, esp=0.3)
+    for k in range(14):
+        a = math.radians(k*25.7 + 9*(k % 3)); d = 20 + 2.5*noise.noise(Vector((k, 0.5, 0.2)))
+        bola('lasca%d' % k, 0.75*(1 - t) + 0.25, 0.9*(1 - t) + 0.1, (d*math.cos(a), d*math.sin(a), 1 + 7*t*(0.6 + 0.4*(k % 2))))
+    res['anel_%d' % f] = brilho(rr(), 0.6)
+# raio que cai do céu (Tempestade Arcana, Juízo Final) e que liga um alvo a outro (Corrente de Relâmpagos): de pé, 96 de altura
+camera(24, 96, 0, (0, 0, 48))
+for f in range(4):
+    limpa(); P = [(0, 0, 96)]; x = 0
+    for i in range(1, 13):
+        x = max(-7, min(7, x + 4.2*noise.noise(Vector((i*0.9, f*3.1, 0.7))) + (1.6 if (i + f) % 2 else -1.6)))
+        P.append((x if i < 12 else 0, 0, 96 - i*8))
+    pontos('nucleo', P, 0.75, 1.0); pontos('halo', P, 2.2, 0.12, 1.2)
+    for b in (3 + f % 3, 7 + f % 2):
+        x0, _, z0 = P[b]; d = -1 if b % 2 else 1
+        pontos('galho%d' % b, [P[b], (x0 + d*4, 0, z0 - 6), (x0 + d*6, 0, z0 - 13)], 0.45, 0.7)
+    res['raio_%d' % f] = brilho(rr(), 0.6)
+# meteoro: bola de fogo caindo (para baixo e para a esquerda), com a cauda para cima e para a direita; 4 quadros
+camera(40, 40, 20)
+for f in range(4):
+    limpa(); c = Vector((-8, 0, -8)); d = Vector((1, 0, 1.6)).normalized()
+    bola('nucleo', 4.0, 1.0, c, lumpy=0.25, seed=f, esc=(1, 1, 1))
+    bola('casca', 5.6, 0.2, c, lumpy=0.35, seed=f + 4)
+    for k in range(14):
+        p = c + d*(3 + k*2.0) + Vector((1.6*noise.noise(Vector((k, f, 0.1))), 0, 1.6*noise.noise(Vector((f, k, 0.4)))))
+        bola('cauda%d' % k, 3.6*(1 - k/15) + 0.4, 0.55*(1 - k/14) + 0.06, p, lumpy=0.3, seed=k + f*7)
+    res['meteoro_%d' % f] = brilho(rr(), 0.7)
+# escudo: bolha de luz em volta do herói, com a borda clara e faíscas que giram; 4 quadros
+camera(30, 34, 12, (0, 0, 13))
+for f in range(4):
+    limpa(); bola('bolha', 11.5, 0.06, (0, 3, 13), esc=(1, 1, 1.1))
+    arco('borda', 11.6, 0, 2*math.pi, 1.2, 1.2, 0.5, plano='xz', n=48, esp=0.4).location = (0, -6, 13)
+    for k in range(7):
+        a = math.radians(k*51.4 + f*13); b = math.radians(-60 + (k*37) % 120)
+        bola('faisca%d' % k, 0.7, 0.95, (11*math.cos(b)*math.cos(a), -6, 13 + 12*math.sin(b)))
+    res['escudo_%d' % f] = brilho(rr(), 0.5)
+# cura: coluna de luz com cruzinhas subindo (Luz Curativa, Rejuvenescer, cura da Ira da Floresta); 6 quadros
+camera(28, 48, 10, (0, 0, 22))
+for f in range(6):
+    limpa(); t = f/5.0; forca = 1 - abs(t - 0.35)*1.2
+    for k in range(3): bola('coluna%d' % k, 5.5 - k*1.5, 0.12*forca + 0.03*k, (0, 0, 20), esc=(1, 1, 4.2))
+    arco('base', 8, 0, 2*math.pi, 1.2, 1.2, 0.5*forca, plano='xy', n=32, esp=0.3)
+    for k in range(8):
+        z = (k*6 + f*5) % 44 + 2; a = math.radians(k*97); x, y = 6*math.cos(a), 6*math.sin(a)
+        s = 0.95*min(1, (44 - z)/14)*forca
+        if s > 0.05:
+            bola('cruzV%d' % k, 1, s, (x, y, z), esc=(0.35, 0.35, 1.5)); bola('cruzH%d' % k, 1, s, (x, y, z), esc=(1.5, 0.35, 0.35))
+    res['cura_%d' % f] = brilho(rr(), 0.5)
+# maldição: círculo de runas no chão, debaixo de quem foi amaldiçoado ou marcado; 4 quadros (gira)
+camera(34, 22, 35)
+for f in range(4):
+    limpa(); arco('fora', 13, 0, 2*math.pi, 1.0, 1.0, 0.75, plano='xy', n=48, esp=0.3)
+    arco('dentro', 10, 0, 2*math.pi, 0.5, 0.5, 0.4, plano='xy', n=40, esp=0.3)
+    for k in range(6):
+        a = math.radians(k*60 + f*15)
+        o = arco('runa%d' % k, 11.5, a - 0.18, a + 0.18, 1.6, 0.4, 0.95, plano='xy', n=6, esp=0.3)
+        bola('ponto%d' % k, 0.6, 0.9, (11.5*math.cos(a + 0.5), 11.5*math.sin(a + 0.5), 0))
+    res['maldicao_%d' % f] = brilho(rr(), 0.5)
 print('brilho ok', flush=True)
 
 # ----- flecha: objeto de verdade, passes de ID e de luz como os outros desenhos (pixelar.py), 16 ângulos
@@ -159,5 +230,82 @@ for k in range(16):
     setp('id'); a = rr(); setp('luz'); b = rr()
     idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32 - 1), -1); gm = np.where(a[..., 3] > .5, 0, -1)
     res['flecha_%d' % k] = np.stack([idm, b[..., 0], a[..., 3], gm, np.zeros_like(idm)], -1).astype(np.float16)
+
+# ----- objetos novos (28/12/2026): adaga (16 ângulos), estandarte, armadilha, raízes e as nascentes do Druida -----
+def tubo(nome, p0, p1, r0, r1, mat, seg=8):
+    p0, p1 = Vector(p0), Vector(p1); d = p1 - p0
+    o = peca(nome, cone_bm(r0, r1, d.length, seg), mat, (p0 + p1)/2)
+    o.rotation_euler = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_euler(); return o
+def caixa(nome, sx, sy, sz, mat, loc):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x*sx, v.co.y*sy, v.co.z*sz))
+    return peca(nome, bm, mat, loc)
+def disco(nome, r, h, mat, loc, seg=20): return peca(nome, cone_bm(r, r, h, seg), mat, loc)
+IDC = {}
+def renderiza():
+    ms = [o for o in sc.objects if o.type == 'MESH']
+    for o in ms:
+        if o['mat'] not in IDC: IDC[o['mat']] = mk_id(o['mat'])
+    for p in ('id', 'luz'):
+        for o in ms: o.data.materials[0] = IDC[o['mat']] if p == 'id' else DF
+        bg.inputs['Strength'].default_value = 0 if p == 'id' else 1; bg.inputs['Color'].default_value = (0.32, 0.32, 0.34, 1); sun.hide_render = p == 'id'
+        if p == 'id': a = rr()
+        else: b = rr()
+    idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32 - 1), -1); gm = np.where(a[..., 3] > .5, 0, -1)
+    return np.stack([idm, b[..., 0], a[..., 3], gm, np.zeros_like(idm)], -1).astype(np.float16)
+# adaga do Leque de Adagas: lâmina, guarda e cabo, em 16 ângulos como a flecha
+limpa(); pa = bpy.data.objects.new('adaga', None); sc.collection.objects.link(pa)
+for o in (peca('lamina', cone_bm(1.1, 0.05, 6.5, 4), 'lamina_br', (2.6, 0, 0), (0, math.pi/2, 0)),
+          peca('guarda', cone_bm(0.4, 0.4, 3.6, 6), 'ouro', (-0.8, 0, 0)),
+          peca('cabo', cone_bm(0.55, 0.55, 3.2, 8), 'couro_esc', (-2.6, 0, 0), (0, math.pi/2, 0))):
+    o.parent = pa
+camera(16, 16, 0)
+for k in range(16):
+    pa.rotation_euler = (0, -math.radians(22.5*k), 0); res['adaga_%d' % k] = renderiza()
+pa.rotation_euler = (0, 0, 0)
+# Estandarte de Guerra do Cavaleiro: mastro, travessa, bandeira vermelha com o sol dourado de Aurel; 4 quadros (a bandeira ondula)
+camera(26, 44, 22, (3, 0, 19))
+for f in range(4):
+    limpa()
+    tubo('mastro', (0, 0, 0), (0, 0, 38), 0.7, 0.6, 'madeira'); disco('pe', 2.6, 1.2, 'pedra', (0, 0, 0.6), 8)
+    bola('ponta', 1.1, 1, (0, 0, 39)).__setitem__('mat', mid('ouro'))
+    tubo('travessa', (0, 0, 35), (12, 0, 35), 0.4, 0.4, 'madeira')
+    bm = bmesh.new(); NX, NZ = 10, 8; V = {}
+    for i in range(NX + 1):
+        for j in range(NZ + 1):
+            x = 0.6 + 11.4*i/NX; z = 35 - 17*j/NZ - (2.5*(j == NZ)*abs(math.sin(i*0.9)))
+            V[i, j] = bm.verts.new((x, 1.6*(i/NX)*math.sin(i*0.8 - f*1.57), z))
+    for i in range(NX):
+        for j in range(NZ): bm.faces.new([V[i, j], V[i + 1, j], V[i + 1, j + 1], V[i, j + 1]])
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.4)
+    peca('bandeira', bm, 'vermelho')
+    disco('sol', 2.4, 0.5, 'ouro', (6.5, -0.9 + 0.8*math.sin(5.2 - f*1.57)*0.5, 27), 16).rotation_euler = (math.pi/2, 0, 0)
+    res['estandarte_%d' % f] = renderiza()
+# Armadilha de Espinhos da Patrulheira: tábua com aro de ferro e pontas
+camera(20, 14, 35, (0, 0, 1))
+limpa(); caixa('tabua', 12, 7, 1.2, 'madeira', (0, 0, 0.6)); caixa('aro', 13, 1, 1.4, 'ferro_esc', (0, -3.5, 0.8)); caixa('aro2', 13, 1, 1.4, 'ferro_esc', (0, 3.5, 0.8))
+for i in range(4):
+    for j in range(2): peca('ponta%d%d' % (i, j), cone_bm(0.7, 0.02, 2.6, 4), 'aco', (-4.2 + i*2.8, -1.4 + j*2.8, 2.4))
+res['armadilha_0'] = renderiza()
+# Raízes Enredantes: raízes que sobem do chão em volta do pé do monstro; 4 quadros (crescendo)
+camera(30, 24, 30, (0, 0, 4))
+for f in range(4):
+    limpa(); g = [0.35, 0.65, 0.9, 1.0][f]
+    for k in range(6):
+        a = math.radians(k*60 + 15); r0 = 8; pts = []
+        for i in range(5):
+            u = i/4; rr_ = r0*(1 - 0.55*u); pts.append((rr_*math.cos(a + 0.5*u), rr_*math.sin(a + 0.5*u)*0.8, 11*g*u*(1 - 0.25*u*u)))
+        for i in range(4): tubo('raiz%d_%d' % (k, i), pts[i], pts[i + 1], 1.3 - i*0.25, 1.05 - i*0.25, 'tronco')
+        if g > 0.6: bola('folha%d' % k, 1.1, 1, pts[2]).__setitem__('mat', mid('folha'))
+    res['raizes_%d' % f] = renderiza()
+# Nascentes do Druida: poça cercada de pedras; corrompida (roxa) e purificada (azul)
+camera(24, 16, 35, (0, 0, 1))
+for n, agua in (('nasc0', '#6a3a8a'), ('nasc1', 'agua')):
+    limpa(); disco('agua', 7.5, 0.6, agua, (0, 0, 0.4), 24)
+    for k in range(10):
+        a = math.radians(k*36 + 8*(k % 2)); bola('pedra%d' % k, 1.9 - 0.4*(k % 2), 1, (9*math.cos(a), 6.8*math.sin(a), 0.6), esc=(1, 1, 0.65)).__setitem__('mat', mid('pedra'))
+    if n == 'nasc1':
+        for k in range(3): bola('flor%d' % k, 0.8, 1, (6 + k, -5 + k*0.6, 1.4)).__setitem__('mat', mid('flor'))
+    res[n] = renderiza()
 np.savez_compressed(os.path.join(OUT, 'efeitos.npz'), mats=np.array(MATS), **res)
 print('OK efeitos', len(res), MATS)

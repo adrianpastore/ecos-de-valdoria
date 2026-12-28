@@ -188,7 +188,7 @@ function update(dt){time+=dt;const st=P.st;
   if(R()<.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,g:0,life:.2,max:.2,color:p.color,s:1});}
  // áreas
  for(let i=pAoe.length-1;i>=0;i--){const a=pAoe[i];a.t+=dt;if(a.kind==='storm'){if(stormTick(a,dt))pAoe.splice(i,1);continue;}
-  if(a.kind==='rain'&&R()<.8)parts.push({x:a.x+rf(-a.r,a.r),y:a.y-60+rf(-10,10),vx:0,vy:220,g:0,life:.25,max:.25,color:a.color,s:1,streak:true});
+  if(a.kind==='rain'&&efOk('ef_flecha')){if(R()<.45)fx.push({k:'flechaQ',x:a.x+rf(-a.r,a.r),y:a.y-60+rf(-10,a.r*.5),t:0,max:.22});}else if(a.kind==='rain'&&R()<.8)parts.push({x:a.x+rf(-a.r,a.r),y:a.y-60+rf(-10,10),vx:0,vy:220,g:0,life:.25,max:.25,color:a.color,s:1,streak:true});
   if(a.t>=a.delay){explode(a.x,a.y-6,a.r,a.mult,a.color,{src:'skill',root:a.root});if(a.kind==='meteor')shake(3);pAoe.splice(i,1);}}
  for(let i=teles.length-1;i>=0;i--){const t=teles[i];t.t+=dt;if(t.m.dead){teles.splice(i,1);continue;}
   if(t.t>=t.delay){fx.push({k:'boom',x:t.x,y:t.y,r:t.r,t:0,max:.35,color:t.fire?'#ff6a20':'#c8b89a'});burst(t.x,t.y,t.fire?'#ff8a20':'#a09a8a',20,90);shake(3);

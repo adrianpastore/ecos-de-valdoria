@@ -238,10 +238,23 @@ def efeitos():
     def cinza(k):
         a = d[k].astype(np.float32); L = (a[..., 0]*255).astype(np.uint8)
         return Image.fromarray(np.dstack([L, L, L, (a[..., 1]*255).astype(np.uint8)]))
+    def ob(k): return Image.fromarray(pixelate(d[k].astype(np.float32), mats, 4))
     folha('efeitos', [('ef_orbe', [cinza('orbe_%d' % i) for i in range(4)], 0, 1, 1, 4),
                       ('ef_boom', [cinza('boom_%d' % i) for i in range(7)], 0, 1, 1, 7),
                       ('ef_corte', [cinza('corte_%d' % i) for i in range(5)], 0, 1, 1, 5),
-                      ('ef_flecha', [Image.fromarray(pixelate(d['flecha_%d' % k].astype(np.float32), mats, 4)) for k in range(16)], 0, 1, 1, 16)])
+                      ('ef_flecha', [Image.fromarray(pixelate(d['flecha_%d' % k].astype(np.float32), mats, 4)) for k in range(16)], 0, 1, 1, 16),
+                      ('ef_anel', [cinza('anel_%d' % i) for i in range(6)], 0, 1, 1, 6),
+                      ('ef_raio', [cinza('raio_%d' % i) for i in range(4)], 0, 1, 1, 4),
+                      ('ef_meteoro', [cinza('meteoro_%d' % i) for i in range(4)], 0, 1, 1, 4),
+                      ('ef_escudo', [cinza('escudo_%d' % i) for i in range(4)], 0, 1, 1, 4),
+                      ('ef_cura', [cinza('cura_%d' % i) for i in range(6)], 0, 1, 1, 6),
+                      ('ef_maldicao', [cinza('maldicao_%d' % i) for i in range(4)], 0, 1, 1, 4),
+                      ('ef_adaga', [ob('adaga_%d' % k) for k in range(16)], 0, 1, 1, 16),
+                      ('ef_estandarte', [ob('estandarte_%d' % k) for k in range(4)], 0, 1, 1, 4),
+                      ('ef_armadilha', [ob('armadilha_0')], 0, 1, 1, 1),
+                      ('ef_raizes', [ob('raizes_%d' % k) for k in range(4)], 0, 1, 1, 4),
+                      ('pool0', [ob('nasc0')], 0, 1, 1, 1), ('pool1', [ob('nasc1')], 0, 1, 1, 1)])
+    q = quadros_anim(R('urso.npz')); folha('urso', [('urso', q, 2.5, 1, 8, len(q)//8)])  # a Forma de Urso do Druida
 if '--efeitos' in sys.argv: efeitos(); sys.exit()
 if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
 if '--cenario' in sys.argv: cenario(); sys.exit()

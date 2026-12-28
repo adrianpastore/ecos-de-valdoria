@@ -203,16 +203,16 @@ function useSkill(slot){if(!P||P.dead||tooHeavy())return;const id=P.bar[slot];if
   const pts=[[cx,cy]].concat(hit.map(m=>[m.x,m.y-mh(m)/2]));fx.push({k:'bolt',pts,t:0,max:.25,color:sk.color});
   hit.forEach((m,i)=>{hitMonster(m,e.mult*Math.pow(.9,i),o);burst(m.x,m.y-mh(m)/2,sk.color,6,50);});break;}
  case'curse':fx.push({k:'ring',x:t.x,y:t.y,r0:6,r1:sk.r,t:0,max:.4,color:sk.color,w:2});burst(t.x,t.y-8,sk.color,16,40);
-  for(const m of mons)if(!m.dead&&hyp(m.x-t.x,m.y-t.y)<sk.r+m.r){m.curse={t:8,amp:e.amp,weak:.25};if(m.state==='idle')m.state='chase';}break;
+  for(const m of mons)if(!m.dead&&hyp(m.x-t.x,m.y-t.y)<sk.r+m.r){m.curse={t:8,amp:e.amp,weak:.25,c:sk.color};if(m.state==='idle')m.state='chase';}break;
  case'storm':pAoe.push({x:t.x,y:t.y,r:sk.r,t:0,delay:4,mult:e.mult,color:sk.color,kind:'storm',hits:e.hits,total:e.hits,next:0,arrow:sk.arrow});break;
  case'summon':{const own=allies.filter(a=>!a.temp);if(own.length>=e.cap){own[0].dead=true;burst(own[0].x,own[0].y-8,'#9dff9a',10,40);}allies.push(makeAlly(0));break;}
  case'army':for(let k=0;k<e.count;k++)allies.push(makeAlly(20));banner('Exército dos Mortos','Os mortos atendem ao seu chamado.');break;
- case'hot':P.hot={t:6,rate:P.st.hp*e.heal/6};for(const a of allies)a.hot={t:6,rate:a.maxHp*e.heal/6};fx.push({k:'ring',x:P.x,y:P.y-4,r0:26,r1:4,t:0,max:.5,color:'#7dff7a',w:2});break;
+ case'hot':P.hot={t:6,rate:P.st.hp*e.heal/6};for(const a of allies)a.hot={t:6,rate:a.maxHp*e.heal/6};fx.push({k:'ring',x:P.x,y:P.y-4,r0:26,r1:4,t:0,max:.5,color:'#7dff7a',w:2});if(efOk('ef_cura'))fx.push({k:'cura',x:P.x,y:P.y,t:0,max:.9,color:'#7dff7a'});break;
  case'bear':{const old=P.st.hp;P.form={t:e.dur,mult:e.mult};recalc();P.hp+=P.st.hp-old;burst(P.x,P.y-8,'#c89a5a',30,70);shake(2);log('Forma de Urso!','#e8c090');buildHotbar();break;}
  case'pulse':P.pulse={n:6,next:0,mult:e.mult,r:sk.r};break;}
  updateHotbar();}
 function stormTick(a,dt){a.next-=dt;if(a.next<=0&&a.hits>0){a.hits--;a.next=a.delay/a.total;const ang=R()*6.28,d=R()*a.r;const x=a.x+Math.cos(ang)*d,y=a.y+Math.sin(ang)*d*.6;
- if(a.arrow){for(let k=0;k<5;k++)parts.push({x:x+rf(-8,8),y:y-40+rf(-6,6),vx:0,vy:300,g:0,life:.12,max:.12,color:a.color,s:1,streak:true});}else fx.push({k:'bolt',pts:[[x+rf(-8,8),y-90],[x+rf(-6,6),y-50],[x,y-6]],t:0,max:.2,color:a.color});explode(x,y-6,24,a.mult,a.color,{src:'skill'});shake(1.5);}return a.hits<=0;}
+ if(a.arrow&&efOk('ef_flecha')){for(let k=0;k<3;k++)fx.push({k:'flechaQ',x:x+rf(-8,8),y:y-46+rf(-6,6),t:0,max:.17});}else if(a.arrow){for(let k=0;k<5;k++)parts.push({x:x+rf(-8,8),y:y-40+rf(-6,6),vx:0,vy:300,g:0,life:.12,max:.12,color:a.color,s:1,streak:true});}else fx.push({k:'bolt',pts:[[x+rf(-8,8),y-90],[x+rf(-6,6),y-50],[x,y-6]],t:0,max:.2,color:a.color});explode(x,y-6,24,a.mult,a.color,{src:'skill'});shake(1.5);}return a.hits<=0;}
 
 // ================== ALIADOS ==================
 const allies=[];
