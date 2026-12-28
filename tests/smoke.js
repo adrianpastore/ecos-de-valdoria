@@ -459,7 +459,7 @@
    if(CONCH[1]!==.1||CONCH[2]!==.15||CONCH[3]!==.2||CONCH[4]!==.25)throw 'chance dos baús errada';
    switchMapNow('floresta','valdor');cura();P.cons={};P.consAt={};recalc();
    // cai do monstro
-   const m=mons.find(x=>CONS[x.type]);let n0=loots.length;for(let k=0;k<600&&!loots.slice(n0).some(l=>l.kind==='con');k++)dropCons(m); // a carta (50) também pode cair antesif(!loots.slice(n0).some(l=>l.kind==='con'&&l.con===m.type))throw 'monstro não deixou o consumível';
+   const m=mons.find(x=>CONS[x.type]&&!x.owner&&!x.boss&&!x.d.clone);let n0=loots.length;for(let k=0;k<600&&!loots.slice(n0).some(l=>l.kind==='con');k++)dropCons(m); // a carta (50) também pode cair antesif(!loots.slice(n0).some(l=>l.kind==='con'&&l.con===m.type))throw 'monstro não deixou o consumível ('+[m&&m.type,m&&m.owner,luckMul(),mons.length].join(' ')+')';
    // cai do baú
    n0=loots.length;for(let k=0;k<600&&loots.length===n0;k++)chestCons({x:P.x,y:P.y,tier:1});if(!loots.slice(n0).some(l=>l.kind==='con'))throw 'baú não deixou consumível';
    // pegar do chão, aparece na bolsa e pesa
