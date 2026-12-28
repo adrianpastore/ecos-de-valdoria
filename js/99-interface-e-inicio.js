@@ -112,7 +112,7 @@ function updateHotbar(){if(!P)return;
 function flashSlot(i){const e=hbEls[i]&&hbEls[i].el;if(e){e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');}}
 function updateHUD(){const st=P.st;$('hpFill').style.width=(P.hp/st.hp*100)+'%';$('hpTxt').textContent=`${Math.ceil(P.hp)} / ${st.hp}`;
  $('mpFill').style.width=(P.mp/st.mp*100)+'%';$('mpTxt').textContent=`${Math.floor(P.mp)} / ${st.mp}`;$('xpFill').style.width=(P.xp/xpNeed(P.lvl)*100)+'%';$('jxpFill').style.width=(P.jlvl>=jobCap()?100:P.jxp/jobNeed(P.jlvl)*100)+'%';
- $('pLvl').textContent=P.lvl;$('pJob').textContent=P.jlvl;$('pTitle').textContent=title();hudExtra();tonicHUD();$('gold').textContent=P.gold;let t=P.target;if(t&&t.fake&&!t.fake.dead)t=Object.assign(Object.create(t),{hp:t.fake.hp,maxHp:t.fake.maxHp});$('tframe').classList.toggle('hidden',!t||t.dead);
+ $('pLvl').textContent=P.lvl;$('pJob').textContent=P.jlvl;$('pTitle').textContent=title();hudExtra();tonicHUD();ouroHUD();let t=P.target;if(t&&t.fake&&!t.fake.dead)t=Object.assign(Object.create(t),{hp:t.fake.hp,maxHp:t.fake.maxHp});$('tframe').classList.toggle('hidden',!t||t.dead);
  if(t&&!t.dead){$('tName').textContent=`${t.elite?'★ ':''}${t.name} • nível ${t.lvl}`;$('tName').style.color=conColor(t.lvl);$('tFill').style.width=(t.hp/t.maxHp*100)+'%';$('tTxt').textContent=`${Math.max(0,Math.ceil(t.hp))} / ${t.maxHp}`;}
  weightHUD();const it=P.dead?null:nearestInteract(),pr=$('prompt');pr.classList.toggle('hidden',!it);if(it)pr.textContent=promptText(it);
  updateHotbar();}
