@@ -663,6 +663,24 @@
     if(!document.querySelector('.sexos')||document.querySelectorAll('.sexos button').length!==2)throw 'faltam os botões Ele/Ela na tela inicial';
    }finally{P.cls=c0;P.sexo=s0;generoAplica();lookKey='';heroSpr();}
    if(CL.guerreiro.nome!=='Guerreiro'&&P.cls!=='guerreiro')throw 'nome não voltou';});
+  t('golpe com peso (55): hit-stop, empurrão, tremor por trauma, número com pop e opção nas Configurações',()=>{const p0=impPref;
+   try{setImpacto('normal');IMP.para=true;IMP.stop=IMP.folga=IMP.tr=0;mons.length=0;let bx=P.x,by=P.y;for(let k=0;k<3000;k++){const x=ri(3,W-4)*TILE+8,y=ri(3,H-4)*TILE+8;if(![0,10,20,30,40].some(d=>blocked(x+d,y,5))){bx=x;by=y;break;}}P.x=bx;P.y=by;const m=makeMon('slime',P.x+20,P.y,P.lvl);m.hp=m.mhp=1e6;m.rootT=99;m.spd=0;m.state='idle';mons.push(m);const x0=m.x,n0=parts.length;
+    dealMonster(m,50,true,{src:'basic'});if(!(IMP.stop>0))throw 'sem hit-stop';if(!(IMP.tr>0))throw 'sem trauma';if(parts.length<=n0)throw 'sem faíscas';
+    const tx=texts[texts.length-1];if(tx.pop!==0)throw 'número sem pop';
+    const s=IMP.stop;dealMonster(m,50,false,{src:'skill'});if(IMP.stop>s)throw 'hit-stop somou';
+    for(let i=0;i<8;i++)update(.03);if(!(m.x>x0))throw 'monstro não foi empurrado';if(m.kb)throw 'empurrão não terminou';if(!(tx.sc>=1))throw 'escala do número';
+    shake(6);if(!(shakeA>0)&&!(IMP.tr>0))throw 'shake antigo não vira trauma';for(let i=0;i<40;i++)update(.05);if(IMP.tr>0)throw 'trauma não cai';
+    setImpacto('off');shake(9);update(.02);if(shakeA!==0)throw 'Desligado ainda treme';
+    if(document.querySelectorAll('#config [data-imp]').length!==3)throw 'faltam os botões nas Configurações';
+    const rows=[...document.querySelectorAll('#config .ctlrow')];if(!rows[rows.length-1].querySelector('[data-imp]'))throw 'Tremor da tela não é o último ajuste';
+   }finally{setImpacto(p0);IMP.para=false;mons.length=0;IMP.stop=IMP.folga=IMP.tr=0;}});
+  t('brilho (56): halo aditivo, coluna de nível e loot que quica',()=>{const a0=ARTE.on;
+   try{const g=brC('#ffd86a');if(!g||g.width!==64||brC('#ffd86a')!==g)throw 'halo não fica guardado';if(brA('255,200,90',.5)!=='rgba(255,200,90,0.5)'||!brA('#fff',1).startsWith('rgba(255,255,255'))throw 'cor do brilho errada';
+    const l0=P.lvl,x0=P.xp;BR.lv=0;gainXp(xpNeed(P.lvl)-P.xp+1);if(P.lvl<=l0||!(BR.lv>0))throw 'subir de nível não acende a coluna';
+    loots.length=0;const it=genItem(10,0,null,0,4);dropLoot(P.x,P.y+30,{kind:'item',item:it});const l=loots[loots.length-1];for(let k=0;k<90;k++)update(.03);if(!l.bq)throw 'o loot não quicou ao cair';
+    for(const on of [true,false]){ARTE.on=on;BR.lv=1;fx.push({k:'boom',x:P.x,y:P.y,r:30,t:0,max:.35,color:'#ff8040'});render(.016,5);}
+    if(ctx.globalCompositeOperation!=='source-over'||ctx.globalAlpha!==1)throw 'o brilho não devolveu o modo de pintura';
+   }finally{ARTE.on=a0;BR.lv=0;loots.length=0;fx.length=0;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
