@@ -674,6 +674,13 @@
     if(document.querySelectorAll('#config [data-imp]').length!==3)throw 'faltam os botões nas Configurações';
     const rows=[...document.querySelectorAll('#config .ctlrow')];if(!rows[rows.length-1].querySelector('[data-imp]'))throw 'Tremor da tela não é o último ajuste';
    }finally{setImpacto(p0);IMP.para=false;mons.length=0;IMP.stop=IMP.folga=IMP.tr=0;}});
+  t('brilho (56): halo aditivo, coluna de nível e loot que quica',()=>{const a0=ARTE.on;
+   try{const g=brC('#ffd86a');if(!g||g.width!==64||brC('#ffd86a')!==g)throw 'halo não fica guardado';if(brA('255,200,90',.5)!=='rgba(255,200,90,0.5)'||!brA('#fff',1).startsWith('rgba(255,255,255'))throw 'cor do brilho errada';
+    const l0=P.lvl,x0=P.xp;BR.lv=0;gainXp(xpNeed(P.lvl)-P.xp+1);if(P.lvl<=l0||!(BR.lv>0))throw 'subir de nível não acende a coluna';
+    loots.length=0;const it=genItem(10,0,null,0,4);dropLoot(P.x,P.y+30,{kind:'item',item:it});const l=loots[loots.length-1];for(let k=0;k<90;k++)update(.03);if(!l.bq)throw 'o loot não quicou ao cair';
+    for(const on of [true,false]){ARTE.on=on;BR.lv=1;fx.push({k:'boom',x:P.x,y:P.y,r:30,t:0,max:.35,color:'#ff8040'});render(.016,5);}
+    if(ctx.globalCompositeOperation!=='source-over'||ctx.globalAlpha!==1)throw 'o brilho não devolveu o modo de pintura';
+   }finally{ARTE.on=a0;BR.lv=0;loots.length=0;fx.length=0;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
