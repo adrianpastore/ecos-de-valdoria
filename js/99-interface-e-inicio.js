@@ -16,7 +16,7 @@ function drawS(name,x,y,face=1,sc=1,white=false,sy=1){if(ARTE.on&&artDraw(name,x
 function shadow(x,y,r){ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y,r,r*.4,0,0,6.29);ctx.fill();}
 function conColor(l){const d=l-(P?P.lvl:1);return d>=5?'#ff3b3b':d>=3?'#ff8a2a':d>=-2?'#ffd84a':d>=-5?'#5fd35a':'#a0a0a0';}
 function render(dt,tt){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;
- const vw=VW/S,vh=VH/S;let tx,ty;if(P){tx=P.x-vw/2;ty=P.y-8-vh/2;}else{tx=TC.x*TILE-vw/2+Math.sin(tt*.07)*240;ty=TC.y*TILE-vh/2+Math.cos(tt*.05)*150;}
+ const vw=VW/S,vh=VH/S;let tx,ty;if(P){tx=P.x-vw/2+CAMLA.x;ty=P.y-8-vh/2+CAMLA.y;}else{tx=TC.x*TILE-vw/2+Math.sin(tt*.07)*240;ty=TC.y*TILE-vh/2+Math.cos(tt*.05)*150;}
  cam.x+=(tx-cam.x)*Math.min(1,dt*(P?12:2));cam.y+=(ty-cam.y)*Math.min(1,dt*(P?12:2));
  cam.x=vw>=MW?(MW-vw)/2:clamp(cam.x,0,MW-vw);cam.y=vh>=MH?(MH-vh)/2:clamp(cam.y,0,MH-vh);
  const sa=shakeT>0?shakeA:0;CX=Math.round((cam.x+rf(-sa,sa))*S)/S;CY=Math.round((cam.y+rf(-sa,sa))*S)/S;
