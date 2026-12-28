@@ -459,7 +459,7 @@
    if(CONCH[1]!==.1||CONCH[2]!==.15||CONCH[3]!==.2||CONCH[4]!==.25)throw 'chance dos baús errada';
    switchMapNow('floresta','valdor');cura();P.cons={};P.consAt={};recalc();
    // cai do monstro
-   const m=mons.find(x=>CONS[x.type]);let n0=loots.length;for(let k=0;k<600&&loots.length===n0;k++)dropCons(m);if(!loots.slice(n0).some(l=>l.kind==='con'&&l.con===m.type))throw 'monstro não deixou o consumível';
+   const m=mons.find(x=>CONS[x.type]);let n0=loots.length;for(let k=0;k<600&&!loots.slice(n0).some(l=>l.kind==='con');k++)dropCons(m); // a carta (50) também pode cair antesif(!loots.slice(n0).some(l=>l.kind==='con'&&l.con===m.type))throw 'monstro não deixou o consumível';
    // cai do baú
    n0=loots.length;for(let k=0;k<600&&loots.length===n0;k++)chestCons({x:P.x,y:P.y,tier:1});if(!loots.slice(n0).some(l=>l.kind==='con'))throw 'baú não deixou consumível';
    // pegar do chão, aparece na bolsa e pesa
@@ -681,6 +681,14 @@
     for(const on of [true,false]){ARTE.on=on;BR.lv=1;fx.push({k:'boom',x:P.x,y:P.y,r:30,t:0,max:.35,color:'#ff8040'});render(.016,5);}
     if(ctx.globalCompositeOperation!=='source-over'||ctx.globalAlpha!==1)throw 'o brilho não devolveu o modo de pintura';
    }finally{ARTE.on=a0;BR.lv=0;loots.length=0;fx.length=0;}});
+  t('clima (57): cor por região e hora, raios de sol, troca de mapa em círculo e câmera à frente',()=>{const a0=ARTE.on,h0=DIA_H,l0=QUAL.leve,m0=CUR,x0=P.x,y0=P.y;
+   try{ARTE.on=true;QUAL.leve=false;switchMapNow('floresta',CUR);loading=false;DIA_H=8;climaK='';const f=climaFiltro();if(!/saturate\(/.test(f)||$('cv').style.filter!==f)throw 'sem filtro de cor no visual novo';
+    DIA_H=52;climaK='';if(climaFiltro()===f)throw 'a cor não muda com a hora';DIA_H=8;render(.016,5);if(ctx.globalCompositeOperation!=='source-over')throw 'os raios não devolveram o modo de pintura';
+    ARTE.on=false;climaFiltro();if($('cv').style.filter)throw 'o Clássico ficou com o filtro';
+    for(const k of Object.keys(LUZ))if(!GRADE[k])throw 'região sem tom: '+k;
+    CAMLA.px=null;update(.03);const bx=P.x;for(let i=0;i<15;i++){P.x+=3;update(.03);}if(!(CAMLA.x>2))throw 'a câmera não olha à frente';
+    const L=$("loading");irisPos();if(!L.style.getPropertyValue('--ix'))throw 'sem a posição do círculo';
+   }finally{ARTE.on=a0;DIA_H=h0;QUAL.leve=l0;climaK='';climaFiltro();if(CUR!==m0){switchMapNow(m0,CUR);loading=false;}P.x=x0;P.y=y0;CAMLA.px=null;CAMLA.x=CAMLA.y=0;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

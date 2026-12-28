@@ -282,3 +282,7 @@ body.toque #mundoRol{overflow:auto;max-height:calc(100vh - 128px);text-align:lef
 .ib.on{box-shadow:0 0 0 3px var(--gold)}
 .cartas{margin-top:6px;font-size:13px} .carta{display:inline-flex;align-items:center;gap:3px;margin:2px 4px 0 0;padding:1px 6px 1px 2px;border:1px solid #c8a040;border-radius:5px;background:var(--slot)} .carta img{width:15px;height:20px;image-rendering:pixelated} .carta.vazio{border-style:dashed;color:var(--muted);padding:1px 8px}
 h2 img.retrato{width:64px;height:64px;image-rendering:pixelated;vertical-align:middle;margin:-8px 10px -4px 0;border:2px solid #8a6a20;border-radius:6px;background:#e8d8b0} body.toque h2 img.retrato{width:44px;height:44px;margin:-6px 8px -2px 0}
+
+/* troca de mapa em círculo a partir do herói (57) */
+#loading.iris{opacity:1!important;clip-path:circle(150% at var(--ix,50%) var(--iy,50%));transition:clip-path .32s ease-in}
+#loading.iris.ini,#loading.iris.out{clip-path:circle(0 at var(--ix,50%) var(--iy,50%))}
