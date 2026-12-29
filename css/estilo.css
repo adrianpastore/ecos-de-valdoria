@@ -286,3 +286,46 @@ h2 img.retrato{width:64px;height:64px;image-rendering:pixelated;vertical-align:m
 /* troca de mapa em círculo a partir do herói (57) */
 #loading.iris{opacity:1!important;clip-path:circle(150% at var(--ix,50%) var(--iy,50%));transition:clip-path .32s ease-in}
 #loading.iris.ini,#loading.iris.out{clip-path:circle(0 at var(--ix,50%) var(--iy,50%))}
+/* 58: interface com cara de jogo — moldura de pixel art (9-slice), mola, botões que afundam, ouro pulando, XP brilhando, raros girando, cartão do chefe */
+:root{--moldura:var(--molduraC)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--moldura:var(--molduraE)}}
+:root[data-theme="dark"]{--moldura:var(--molduraE)}
+.panel.frame,#menu.frame{border:8px solid var(--edge);border-image:var(--moldura) 33.3334% stretch;border-radius:4px;box-shadow:0 6px 22px var(--shadow)}
+.panel,#menu{animation:mola .2s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mola{from{scale:.9;opacity:0}}
+.btn:active:not(:disabled),.hs:active,.ib:active,.slot:active,.tabs button:active{translate:0 1px;filter:brightness(.9)}
+.btn{box-shadow:0 2px 0 var(--edge2)} .btn:active:not(:disabled){box-shadow:0 1px 0 var(--edge2)}
+#goldBox.pula{animation:pula .35s ease-out} @keyframes pula{40%{scale:1.14;filter:brightness(1.35)}}
+.bar.ganho{animation:ganho .5s ease-out} @keyframes ganho{30%{box-shadow:0 0 6px 2px #ffd66a;filter:brightness(1.5)}}
+@property --gira{syntax:'<angle>';inherits:false;initial-value:0deg}
+.slot.rg3::before,.slot.rg4::before,[data-eq].rg3::before,[data-eq].rg4::before{content:'';position:absolute;inset:-2px;border-radius:6px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--gira),transparent 0 55%,var(--rgc) 72%,#fff 78%,var(--rgc) 84%,transparent 95%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gira 2.6s linear infinite}
+.rg3{--rgc:#c566ff} .rg4{--rgc:#ffb43a;box-shadow:0 0 8px rgba(255,160,40,.45)}
+.rg4::before{animation-duration:1.8s}
+@keyframes gira{to{--gira:360deg}}
+#chefeCard{position:absolute;left:0;right:0;top:20%;z-index:7;pointer-events:none;display:flex;justify-content:center}
+#chefeCard .cfx{display:flex;align-items:center;gap:12px;padding:8px 34px 8px 18px;background:linear-gradient(90deg,transparent,rgba(30,8,8,.88) 12%,rgba(30,8,8,.88) 88%,transparent);border-top:2px solid #c8a040;border-bottom:2px solid #c8a040}
+#chefeCard .cfr{width:68px;height:68px;border:3px solid #c8a040;border-radius:50%;background:radial-gradient(#5a1a14,#1b0a08);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 14px rgba(255,90,40,.5)}
+#chefeCard .cfr img{width:60px;height:60px;image-rendering:pixelated}
+#chefeCard .cft{display:flex;flex-direction:column;line-height:1.1}
+#chefeCard small{font:700 12px "Pixelify Sans",monospace;color:#ff8a5a;letter-spacing:3px}
+#chefeCard b{font:800 clamp(20px,3.6vw,30px) Cinzel,serif;color:#ffe3a0;text-shadow:0 2px 0 #5a1a0a,0 0 12px rgba(0,0,0,.8)}
+#chefeCard span{font-size:14px;color:#f4ead6;text-shadow:0 1px 2px #000}
+#chefeCard.vai .cfx{animation:chefeEntra 2.6s ease forwards}
+@keyframes chefeEntra{0%{opacity:0;translate:-60px 0}12%{opacity:1;translate:0 0}82%{opacity:1;translate:6px 0}100%{opacity:0;translate:40px 0}}
+body.toque #chefeCard{top:28%} body.toque #chefeCard .cfr{width:54px;height:54px} body.toque #chefeCard .cfr img{width:48px;height:48px}
+body.calmo .panel,body.calmo #menu,body.calmo #goldBox.pula,body.calmo .bar.ganho{animation:none}
+body.calmo .rg3::before,body.calmo .rg4::before{animation:none}
+body.calmo #chefeCard.vai .cfx{animation:chefeCalmo 2.6s steps(1) forwards} @keyframes chefeCalmo{0%{opacity:1}100%{opacity:0}}
+/* 58: o detalhe do item rola e os botões (Equipar, Vender…) ficam sempre no pé, à vista; arrastar até o boneco */
+#detail{max-height:190px;overflow:auto;padding-bottom:0}
+#detail .acts{position:sticky;bottom:0;margin:8px -10px 0;padding:7px 10px 8px;background:var(--panel2);border-top:1px solid var(--edge2)}
+body.toque #detail{padding-bottom:0}
+#invGrid .slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#arrFan{position:fixed;z-index:60;width:46px;height:46px;margin:-23px 0 0 -23px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));scale:1.15}
+#bagLeft.alvo{outline:2px dashed var(--edge);outline-offset:3px;border-radius:6px}
+#bagLeft.sobre{outline-color:#ffd24a;background:rgba(255,210,74,.08)}
+[data-eq].alvo{box-shadow:0 0 0 2px #ffd24a,0 0 10px rgba(255,210,74,.6)}
+body:not(.toque) #invGrid{max-height:max(124px,calc(min(88vh,720px) - 390px));overflow-y:auto;padding:3px;margin:-3px}
+body:not(.toque) #detail{max-height:170px}

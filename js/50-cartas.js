@@ -40,7 +40,7 @@ const CART_CV={};
 function cartaCv(t){const k=t+(ARTE.on?'n':'v');if(CART_CV[k])return CART_CV[k];const c=cnv(24,32),x=c.getContext('2d');x.imageSmoothingEnabled=false;
  x.fillStyle='#1b1320';x.fillRect(0,0,24,32);x.fillStyle='#8a6a20';x.fillRect(1,1,22,30);x.fillStyle='#f0e2b8';x.fillRect(2,2,20,28);
  x.fillStyle='#d8c490';x.fillRect(2,24,20,6);x.fillStyle=MDEF[t]&&MDEF[t].boss?'#c8a040':'#7a5a9a';x.fillRect(2,2,20,2);
- let im=null;const a=ARTE.on&&ARTE.spr[t];if(a&&arteOk(a.g))im=arteQuadro(a,a.d>1?a.f:0,false); // de lado (SE): de frente, quem voa vira um riscoif(!im&&SPR[t])im=SPR[t].n;
+ let im=null;const a=ARTE.on&&ARTE.spr[t];if(a&&arteOk(a.g))im=arteQuadro(a,a.d>1?a.f:0,false);if(!im&&SPR[t])im=SPR[t].n; // de lado (SE): de frente, quem voa vira um risco
  if(im){const b=cartaBox(im),s=Math.min(18/b[2],19/b[3],1),w=b[2]*s,h=b[3]*s;x.drawImage(im,b[0],b[1],b[2],b[3],Math.round(12-w/2),Math.round(24-h),Math.round(w),Math.round(h));}
  x.fillStyle='#8a6a20';for(let i=0;i<3;i++)x.fillRect(7+i*4,26,2,2);
  return CART_CV[k]=c;}
