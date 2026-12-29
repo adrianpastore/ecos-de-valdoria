@@ -175,11 +175,13 @@ sc.render.resolution_x = W*UP; sc.render.resolution_y = H*UP; sc.render.resoluti
 sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'
 sc.view_settings.view_transform = 'Standard'
 
-def pose(f):
+# a cauda atrasa (etapa 6): andando, meio quadro depois do corpo; nos golpes, fica para trás (deitada) ou vai para a frente
+CAUDA_L = {'A1': 0.3, 'S': -0.6, 'A2': -0.42, 'H': 0.38}
+def pose(f, ac=None):
     t = f/4*2*math.pi if f >= 0 else None
     for nm, (e, ax, amp, ph) in LIMBS.items():
         r = list(e.rotation_euler) if nm == 'cauda' else [0, 0, 0]
-        if nm == 'cauda': r = [math.radians(-55) + (0 if t is None else 0.25*math.sin(t*2)), 0, 0]
+        if nm == 'cauda': r = [math.radians(-55) + (0 if t is None else 0.25*math.cos(t*2)) + CAUDA_L.get(ac, 0), 0, 0]
         elif t is not None: r[ax] = amp*math.sin(t + ph)
         r[1] += SPLAY.get(e.name, 0)
         e.rotation_euler = r
@@ -192,12 +194,12 @@ def render_arr(path):
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']
 res = {}
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica  # o lobo não tem braços: o S dele é o corpo esticado, sem rastro
 root['E'] = ELEV; root['MG'] = 2.2 if WHO == 'hero' else 3.6
 for di, dn in enumerate(DIRS):
     for f in (-1, 0, 1, 2, 3) + tuple(range(4, 4 + len(ACOES))):
         ac = ACOES[f-4] if f >= 4 else None
-        pose(-1 if ac else f); aplica(root, math.radians(45*di), ac)
+        pose(-1 if ac else f, ac); aplica(root, math.radians(45*di), ac)
         set_pass('id'); a = render_arr('/tmp/_id_%s.exr' % WHO)
         set_pass('luz'); b = render_arr('/tmp/_luz_%s.exr' % WHO)
         set_pass('nor'); N = render_arr('/tmp/_nor_%s.exr' % WHO)

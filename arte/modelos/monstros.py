@@ -1335,19 +1335,32 @@ def rr(path):
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']; res = {}
 tmp = '/tmp/_m_%s_' % WHO
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica, bracos, ombros_de
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from acoes import ACOES, aplica, bracos, ombros_de, bate, lados, caudas, repoe, atrasa, entre, rastro, SUBS
 for fn in ANIM: fn(None)
-OMB = ombros_de(sc); RS = root.scale[0]
+OMB = ombros_de(sc); RS = root.scale[0]; TAILS = caudas(sc); BATE = bate(sc, OMB); LADO = lados(OMB, BATE)
 root['E'] = E; root['MG'] = MARGIN
+def quadro(t, ac, yaw):
+    repoe(TAILS)
+    for fn in ANIM: fn(t)
+    atrasa(TAILS, ac, root); bracos(OMB, ac, LADO); aplica(root, yaw, ac, RS)
 for di, dn in enumerate(DIRS):
     for f in (-1, 0, 1, 2, 3) + tuple(range(4, 4 + len(ACOES))):
         ac = ACOES[f-4] if f >= 4 else None
         t = None if f < 0 or ac else f/4*2*math.pi
-        for fn in ANIM: fn(t)
-        bracos(OMB, ac); aplica(root, math.radians(45*di), ac, RS)
+        quadro(t, ac, math.radians(45*di))
         setp('id'); a = rr(tmp + 'id.exr'); setp('luz'); b = rr(tmp + 'luz.exr'); setp('nor'); N = rr(tmp + 'nor.exr')
         idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*64-1), -1)
         res['%s_%d' % (dn, f+1)] = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1).astype(np.float32)
+        if ac == 'S' and BATE:  # o rastro (smear): o caminho do A1 até aqui, só do braço da arma
+            vis = {o: o.hide_render for o in meshes}
+            for o in meshes: o.hide_render = vis[o] or o not in BATE
+            setp('id'); subs = []
+            for u in SUBS:
+                entre(u); quadro(None, '~', math.radians(45*di)); c = rr(tmp + 'sub.exr')
+                subs.append((np.where(c[..., 3] > .5, np.rint(c[..., 0]*32-1), -1), c[..., 3], np.where(c[..., 3] > .5, np.rint(c[..., 1]*64-1), -1), c[..., 2]*100))
+            for o in meshes: o.hide_render = vis[o]
+            res['%s_%d' % (dn, f+1)] = rastro(res['%s_%d' % (dn, f+1)], subs, UP).astype(np.float32)
 # borda: avisa se o desenho encosta na borda do quadro (precisa de quadro maior)
 bd = [k for k, v in res.items() if (lambda m: m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any())(v[..., 2] > .5)]
 if bd: print('AVISO borda', WHO, ' '.join(sorted(bd)))

@@ -549,8 +549,8 @@
   t('animações de combate (44): heróis, monstros e chefes com preparar, golpe, golpe sofrido, caindo e caído; o corpo some aos poucos',()=>{const ant=ARTE.on,falta=[];
    for(const k in MDEF)if(ARTE.spr[k]&&!animOk(k))falta.push(k);for(const c in CL)if(ARTE.cam['corpo:'+c]&&!(ARTE.cam['corpo:'+c].f>=10))falta.push('herói '+c);if(falta.length)throw 'sem os quadros de ação: '+falta.join(', ');
    for(const vis of[true,false]){ARTE.on=vis;ARTE.heroKey='';try{switchMapNow('floresta',null);cura();cam.x=P.x-100;cam.y=P.y-80;
-    const m=makeMon('orc',P.x+12,P.y,5);mons.push(m);m.state='chase';m.atkT=.1;if(acaoMon(m)!=='a1')throw 'orc não prepara o golpe';m.lunge=.1;if(acaoMon(m)!=='a2')throw 'orc não golpeia';m.lunge=0;m.atkT=5;m.hitT=.1;if(acaoMon(m)!=='h')throw 'orc não recua';
-    P.target=m;P.swingT=.18;if(acaoHeroi()!=='a1')throw 'herói não prepara';P.swingT=.05;if(acaoHeroi()!=='a2')throw 'herói não golpeia';P.swingT=-1;P.hitT=.1;if(acaoHeroi()!=='h')throw 'herói não recua';P.hitT=0;
+    const m=makeMon('orc',P.x+12,P.y,5);mons.push(m);m.state='chase';m.atkT=.1;if(acaoMon(m)!=='a1')throw 'orc não prepara o golpe';m.lunge=.14;if(acaoMon(m)!=='s')throw 'orc não abre o golpe no rastro';m.lunge=.05;if(acaoMon(m)!=='a2')throw 'orc não golpeia';m.lunge=0;m.atkT=5;m.hitT=.1;if(acaoMon(m)!=='h')throw 'orc não recua';
+    P.target=m;P.swingT=.18;if(acaoHeroi()!==(P.cls==='arqueira'?'a2':'s'))throw 'herói não abre o golpe no rastro';P.swingT=.05;if(acaoHeroi()!=='a2')throw 'herói não golpeia';P.swingT=-1;P.auto=true;P.moving=false;P.atkT=.1;if(acaoHeroi()!=='a1')throw 'herói não prepara';P.auto=false;P.atkT=0;P.hitT=.1;if(acaoHeroi()!=='h')throw 'herói não recua';P.hitT=0;
     for(let i=0;i<5;i++){update(1/60);render(1/60,1);}const n=CORPOS.length;killMonster(m);if(CORPOS.length!==n+1)throw 'sem corpo';for(let i=0;i<20;i++){update(1/60);render(1/60,1);}
     if(vis&&animOk('orc')&&!artDraw('orc',100,100,1,1))throw 'orc caído não desenhou';
     for(let i=0;i<120;i++){update(1/60);render(1/60,1);}if(CORPOS.some(c=>c.type==='orc'&&c.x===m.x&&c.y===m.y))throw 'o corpo não sumiu';
@@ -717,6 +717,17 @@
      const R=r.getContext('2d').getImageData(0,0,r.width,r.height).data,Q=q.getContext('2d').getImageData(0,0,a.w,a.h).data;let n=0;
      for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const ar=R[((y+1)*r.width+x+1)*4+3];if(ar){n++;if(Q[(y*a.w+x)*4+3]>40)throw 'a borda cobre o desenho';}}if(n<20)throw 'borda vazia ('+n+')';}
    }finally{switchMapNow(cur,CUR);P.x=px;P.y=py;}});
+  t('exagero (60): o golpe abre no rastro, o Guerreiro prepara antes do ataque e quem está parado respira 1 pixel',()=>{const a=ARTE.spr.lobo,t0=time;
+   if(!a||!arteOk(a.g)){info('exagero: sem a folha do lobo carregada');return;}
+   try{const q=arteQuadro(a,0,false),r=arteQuadro(a,RESP.base,false);if(!r||r===q||r.width!==a.w||r.height!==a.h)throw 'sem o quadro respirando';
+    const Q=q.getContext('2d').getImageData(0,0,a.w,a.h).data,Rr=r.getContext('2d').getImageData(0,0,a.w,a.h).data,topo=d=>{for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++)if(d[(y*a.w+x)*4+3]>40)return y;};
+    if(topo(Rr)!==topo(Q)+1)throw 'o tronco não desceu 1 pixel';if(!bordaImg(a,RESP.base,1))throw 'a borda de leitura não acompanha a respiração';
+    const m=makeMon('lobo',P.x,P.y,5);m.moving=false;ART_A=null;let n=0;for(let k=0;k<24;k++){time+=.1;if(arteResp(a,m,3,0)>=RESP.base)n++;}if(!n||n===24)throw 'o lobo não respira no ritmo ('+n+'/24)';
+    if(arteResp(a,m,3,1)!==3)throw 'respira andando';m.moving=true;if(arteResp(a,m,3,0)!==3)throw 'respira andando';m.moving=false;ART_A='a1';if(arteResp(a,m,3,0)!==3)throw 'respira golpeando';
+    const mi=makeMon('mimico',P.x,P.y,5);ART_A=null;if(mi.disguise&&arteResp(a,mi,0,0)!==0)throw 'o Mímico disfarçado respira';
+    ART_A='s';ART_E=m;if(!artDraw('lobo',100,100,1,1))throw 'o quadro do rastro não desenhou';
+    info('exagero: lobo com '+a.f+' quadros por direção'+(a.f>=11?' (com o rastro)':' (o rastro cai no golpe)'));
+   }finally{time=t0;ART_A=null;ART_E=null;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 

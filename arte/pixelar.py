@@ -103,6 +103,24 @@ class _Prio(dict):
 PAL = _Pal(PAL); PRIO = _Prio(PRIO)
 TH = (0.45, 0.95)
 hx = lambda h: tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
+# sombras frias e luzes quentes (etapa 6 do guia do visual, 29/12/2026): o tom escuro de cada material puxa para o azul
+# e o claro para o amarelo, como nas pinturas; o do meio não muda. Fora disso ficam as cores-chave do herói (R_*, o jogo
+# pinta) e o que brilha sozinho (olhos, gemas, runas, fogo), que deve continuar na cor certa.
+import colorsys
+SEM_HS = ('R_', 'olho', 'gema', 'runa', 'fogo', 'luz', 'brasa', 'estrela', 'raio', 'orbe', 'eco_br', 'cristal', 'janela', 'lingua', 'dente', 'vazio', 'void', 'chama', 'sol')
+HS = {0: (235, 16, .05), 2: (52, 10, .03)}  # tom: (matiz para onde vai, quanto anda no máximo em graus, saturação a mais)
+_COR = {}
+def _gira(rgb, alvo, gr, ds):
+    h, l, s = colorsys.rgb_to_hls(*(c/255 for c in rgb)); d = ((alvo/360 - h + .5) % 1) - .5
+    g = max(-gr/360, min(gr/360, d))*min(1, s*3 + .35)  # cinza quase não gira, só ganha um pouco de cor
+    s2 = min(1, s + ds*(1 - s)); return tuple(int(round(c*255)) for c in colorsys.hls_to_rgb((h + g) % 1, l, s2))
+def cor(m, t):
+    k = (m, t)
+    if k not in _COR:
+        c = hx(PAL[m][t]); p = PAL[m]
+        if t in HS and not m.startswith(SEM_HS) and not p[0] == p[1] == p[2]: c = _gira(c, *HS[t])
+        _COR[k] = c
+    return _COR[k]
 
 def sh(A, dy, dx, fill=0):
     B = np.full_like(A, fill); H, W = A.shape
@@ -135,7 +153,7 @@ def pixelate(a, mats, f, outline=True, inner=True, rim=None, selout=None, nor=Fa
             best = max((i for i in score if i >= 0), key=lambda i: score[i])
             sel = blk == best; M[y, x] = best
             v = float(lb[sel].mean())
-            out[y, x, :3] = hx(PAL[mats[best]][tone(v, mats[best])]); out[y, x, 3] = 255
+            out[y, x, :3] = cor(mats[best], tone(v, mats[best])); out[y, x, 3] = 255
             gs, gc = np.unique(grp[sl][sel], return_counts=True); G[y, x] = gs[gc.argmax()]
             D[y, x] = float(np.median(dep[sl][sel]))
             if temN:  # Blender: z da câmera aponta para dentro da tela; aqui z > 0 = virado para quem olha
@@ -145,7 +163,7 @@ def pixelate(a, mats, f, outline=True, inner=True, rim=None, selout=None, nor=Fa
     lone = op & (nb == 0); out[lone] = 0; op &= ~lone
     kk = np.array(K, float)
     def escuro(i):  # tom mais escuro do material (as cores-chave do herói ficam num cinza neutro)
-        m = mats[i]; return np.array(hx('#3a3f4a' if m.startswith('R_') else PAL[m][0]), float)
+        m = mats[i]; return np.array(hx('#3a3f4a') if m.startswith('R_') else cor(m, 0), float)
     if rim and temN:
         # luz de borda: na beirada do desenho, a superfície virada para a direita e para trás (contra o sol) acende
         edge = np.zeros_like(op)
@@ -154,7 +172,7 @@ def pixelate(a, mats, f, outline=True, inner=True, rim=None, selout=None, nor=Fa
         for y, x in zip(*np.nonzero(r)):
             m = mats[M[y, x]]
             if m.startswith('R_'): out[y, x, :3] = hx(PAL[m][2]); continue  # cor-chave: só o tom claro, para o jogo pintar
-            c = np.array(hx(PAL[m][2]), float); out[y, x, :3] = np.clip(c + (np.array([255, 240, 210]) - c)*.3, 0, 255)
+            c = np.array(cor(m, 2), float); out[y, x, :3] = np.clip(c + (np.array([255, 240, 210]) - c)*.3, 0, 255)
     if inner:
         mark = np.zeros_like(op)
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
