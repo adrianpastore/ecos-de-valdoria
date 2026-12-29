@@ -708,6 +708,15 @@
     arrMove({clientX:x,clientY:y});arrSolta({clientX:x,clientY:y});if(P.equip.anel!==c)throw 'soltar no boneco não equipou';if(document.getElementById('arrFan'))throw 'o ícone do arrasto ficou na tela';
     renderBag();if(!$('detail').querySelector('.acts')&&sel)throw 'sem os botões no detalhe';
    }finally{arrFim();P.inv=inv0;P.equip=eq0;bagTab=tab0;sel=null;BAGT.solto=0;recalc();renderBag();toggle(bagEl,false);}});
+  t('leitura (59): borda clara ou escura em volta dos monstros, nunca no herói nem no Mímico disfarçado',()=>{const cur=CUR,px=P.x,py=P.y;
+   try{const m=makeMon('lobo',P.x+20,P.y,5);if(bordaDe(P))throw 'o herói ganhou borda';if(!bordaDe(m))throw 'o monstro ficou sem borda';
+    const mi=makeMon('mimico',P.x,P.y,5);if(mi.disguise&&bordaDe(mi))throw 'o Mímico disfarçado ganhou borda';const morto=makeMon('lobo',P.x,P.y,5);morto.hp=0;if(bordaDe(morto))throw 'monstro morto ganhou borda';
+    switchMapNow('caverna1',CUR);const b=bordaDe(makeMon('morcego',P.x,P.y,20));if(!b||!b.c)throw 'na masmorra a borda devia ser clara';
+    switchMapNow('picos',CUR);const dh=DIA_H;DIA_H=22;let esc=0,cla=0;for(let i=0;i<300;i++){const x=ri(2,W-3),y=ri(2,H-3);if(solid[y*W+x]||!REACH[y*W+x])continue;const q=bordaDe(makeMon('loboN',x*TILE+8,y*TILE+8,43));q.c?cla++:esc++;}DIA_H=dh;if(!esc)throw 'na neve nenhuma borda saiu escura';
+    const a=ARTE.spr.lobo;if(a&&arteOk(a.g)){const r=bordaImg(a,0,1),q=arteQuadro(a,0,false);if(r.width!==a.w+2)throw 'borda sem a margem';
+     const R=r.getContext('2d').getImageData(0,0,r.width,r.height).data,Q=q.getContext('2d').getImageData(0,0,a.w,a.h).data;let n=0;
+     for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const ar=R[((y+1)*r.width+x+1)*4+3];if(ar){n++;if(Q[(y*a.w+x)*4+3]>40)throw 'a borda cobre o desenho';}}if(n<20)throw 'borda vazia ('+n+')';}
+   }finally{switchMapNow(cur,CUR);P.x=px;P.y=py;}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
