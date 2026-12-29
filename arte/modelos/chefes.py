@@ -253,19 +253,33 @@ def rr(path):
     bpy.data.images.remove(img); os.remove(path); return a
 
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NO', 'O', 'SO']; res = {}
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica, bracos, ombros_de
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from acoes import ACOES, aplica, bracos, ombros_de, bate, lados, caudas, repoe, atrasa, entre, rastro, SUBS
 for fn in ANIM: fn(None)
-OMB = ombros_de(sc); root['E'] = E; root['MG'] = MARGIN
+OMB = ombros_de(sc); root['E'] = E; root['MG'] = MARGIN; TAILS = caudas(sc); BATE = bate(sc, OMB); LADO = lados(OMB, BATE)
+def quadro(t, ac, yaw):
+    repoe(TAILS)
+    for fn in ANIM: fn(t)
+    atrasa(TAILS, ac, root); bracos(OMB, ac, LADO); aplica(root, yaw, ac, K)
 for di, dn in enumerate(DIRS):
     for f in (-1, 0, 1, 2, 3) + tuple(range(4, 4 + len(ACOES))):
         ac = ACOES[f-4] if f >= 4 else None
         t = None if f < 0 or ac else f/4*2*math.pi
-        for fn in ANIM: fn(t)
-        bracos(OMB, ac); aplica(root, math.radians(45*di), ac, K)
+        quadro(t, ac, math.radians(45*di))
         setp('id'); a = rr('/tmp/_id_%s.exr' % WHO); setp('luz'); b = rr('/tmp/_luz_%s.exr' % WHO); setp('nor'); N = rr('/tmp/_nor_%s.exr' % WHO)
         idm = np.where(a[..., 3] > .5, np.rint(a[..., 0]*32-1), -1); gm = np.where(a[..., 3] > .5, np.rint(a[..., 1]*64-1), -1)
         res['%s_%d' % (dn, f+1)] = np.stack([idm, b[..., 0], a[..., 3], gm, a[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1).astype(np.float32)
+        if ac == 'S' and BATE:  # o rastro (smear): o caminho do A1 até aqui, só do braço da arma
+            vis = {o: o.hide_render for o in meshes}
+            for o in meshes: o.hide_render = vis[o] or o not in BATE
+            setp('id'); subs = []
+            for u in SUBS:
+                entre(u); quadro(None, '~', math.radians(45*di)); c = rr('/tmp/_sub_%s.exr' % WHO)
+                subs.append((np.where(c[..., 3] > .5, np.rint(c[..., 0]*32-1), -1), c[..., 3], np.where(c[..., 3] > .5, np.rint(c[..., 1]*64-1), -1), c[..., 2]*100))
+            for o in meshes: o.hide_render = vis[o]
+            res['%s_%d' % (dn, f+1)] = rastro(res['%s_%d' % (dn, f+1)], subs, UP).astype(np.float32)
 bd = [k for k, v in res.items() if (lambda m: m[0].any() or m[:, 0].any() or m[:, -1].any() or m[-1].any())(v[..., 2] > .5)]
 if bd: print('AVISO borda', WHO, ' '.join(sorted(bd)))
-np.savez_compressed(os.path.join(OUT, WHO + '.npz'), mats=np.array(MATS), **res)
+# a Raposa Anciã sai como raposaAnc.npz: raposa.npz é a Raposa Espiritual do monstros.py (antes uma apagava a outra)
+np.savez_compressed(os.path.join(OUT, {'raposa': 'raposaAnc'}.get(WHO, WHO) + '.npz'), mats=np.array(MATS), **res)
 print('OK', WHO, MATS, len(GRPS))

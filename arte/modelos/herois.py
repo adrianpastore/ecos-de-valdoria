@@ -104,15 +104,16 @@ sph('rosto', 2.9, (0, -0.35, -0.3), 'pele', head, s=(1, 1, 0.95))
 for s in (-1, 1): box('olho%d' % s, (0.6, 0.4, 0.9), (s*1.1, -3.0, -0.6), 'olho', head)
 HAIR = {'guerreiro': 'cabelo_g', 'mago': 'cabelo_m', 'arqueira': 'cabelo_a'}[CLS]
 sph('cabelo', 3.15, (0, 0.25, 0.05), HAIR, head, s=(1.03, 1.03, 1.0), cut=lambda c: c.y < -0.8 and c.z < 1.5, lumpy=0.18, seed=3)
+cab_e = emp('cabelo_piv', (0, 3.0, 0.3), head)  # o cabelo comprido pende daqui e atrasa nos golpes, como a capa (etapa 6)
 if SEXO == 'f' and CLS == 'arqueira':
-    chain('rabo', [(0, 3.0, 0.4), (0, 3.9, -1.4), (0, 4.1, -3.4), (0, 3.7, -5.0)], [1.0, 0.9, 0.7, 0.3], HAIR, head)
+    chain('rabo', [(0, 0, 0.1), (0, 0.9, -1.7), (0, 1.1, -3.7), (0, 0.7, -5.3)], [1.0, 0.9, 0.7, 0.3], HAIR, cab_e)
 # o cabelo comprido e a barba saem numa camada à parte ('cabelo'), que o jogo põe por cima do peitoral (senão a armadura cobre)
 if SEXO != SEXO0: PECA = 'cabelo'
 if SEXO == 'f' and CLS == 'guerreiro':  # Guerreira: trança grossa nas costas e mechas dos lados
-    chain('tranca', [(0, 3.0, 0.2), (0, 3.6, -1.6), (0, 3.7, -3.6), (0, 3.4, -5.6)], [1.15, 1.0, 0.85, 0.45], HAIR, head)
+    chain('tranca', [(0, 0, -0.1), (0, 0.6, -1.9), (0, 0.7, -3.9), (0, 0.4, -5.9)], [1.15, 1.0, 0.85, 0.45], HAIR, cab_e)
     for s in (-1, 1): box('mecha%d' % s, (0.9, 1.3, 3.0), (s*2.8, -0.9, -1.2), HAIR, head, bevel=0.35)
 if SEXO == 'f' and CLS == 'mago':  # Maga: cabelo comprido e solto, caindo nas costas
-    box('cabelo_atras', (5.6, 1.8, 6.0), (0, 1.9, -2.2), HAIR, head, bevel=0.7)
+    box('cabelo_atras', (5.6, 1.8, 6.0), (0, -1.1, -2.5), HAIR, cab_e, bevel=0.7)
     for s in (-1, 1): box('mecha%d' % s, (1.0, 1.4, 4.4), (s*2.75, -0.9, -1.8), HAIR, head, bevel=0.4)
 if SEXO == 'm' and CLS == 'arqueira':  # Arqueiro: cabelo curto e queixo com barba rala
     sph('barba', 2.2, (0, -2.0, -1.9), HAIR, head, s=(1.1, 0.7, 0.8), cut=lambda c: c.z > 0.6)
@@ -518,15 +519,20 @@ def rr(path):
     img = bpy.data.images.load(path); a = np.array(img.pixels[:], dtype=np.float32).reshape(img.size[1], img.size[0], 4)[::-1]
     bpy.data.images.remove(img); os.remove(path); return a
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from acoes import ACOES, aplica, entre, rastro, SUBS
+CONJ_U = 0
 root['E'] = ELEV; root['MG'] = 3.0  # câmera e pés a 3 px da borda de baixo (look, abaixo)
 # braços em cada ação (giro do ombro para a frente; 1 = braço da arma, -1 = o outro / o do arco), por classe
-GOLPE = {'guerreiro': {'A1': {1: -2.6, -1: -0.5}, 'A2': {1: -1.1, -1: 0.4}},      # arma erguida sobre o ombro e o golpe de cima para baixo
-         'mago': {'A1': {1: -2.2, -1: -1.2}, 'A2': {1: -1.4, -1: -1.5}},           # ergue o cajado e aponta para o alvo
-         'arqueira': {'A1': {1: -1.3, -1: -1.45}, 'A2': {1: -0.9, -1: -1.6}}}[CLS]  # arco à frente, a mão da corda puxa para trás
+# etapa 6 (29/12/2026): o A1 vai mais longe para trás, o A2 passa do ponto e o S (rastro) fica no meio do caminho
+GOLPE = {'guerreiro': {'A1': {1: -3.05, -1: -0.75}, 'A2': {1: -0.55, -1: 0.65}, 'S': {1: -1.75, -1: 0.0}},  # arma erguida sobre o ombro e o golpe de cima para baixo
+         'mago': {'A1': {1: -2.2, -1: -1.2}, 'A2': {1: -1.4, -1: -1.5}, 'S': {1: -1.8, -1: -1.35}},           # ergue o cajado e aponta para o alvo
+         'arqueira': {'A1': {1: -1.3, -1: -1.45}, 'A2': {1: -0.9, -1: -1.6}, 'S': {1: -0.9, -1: -1.6}}}[CLS]  # arco à frente, a mão da corda puxa para trás
 # mão (pulso) em cada ação: mantém a arma de pé quando o braço sobe (giro somado ao da mão parada)
-PULSO = {'guerreiro': {'A1': (1.9, 0), 'A2': (0.2, 0)}, 'mago': {'A1': (2.2, 0), 'A2': (0.6, 0)},
-         'arqueira': {'A1': (0, 1.45), 'A2': (0, 1.6)}}[CLS]
+PULSO = {'guerreiro': {'A1': (2.2, 0), 'A2': (-0.1, 0), 'S': (1.0, 0)}, 'mago': {'A1': (2.2, 0), 'A2': (0.6, 0), 'S': (1.4, 0)},
+         'arqueira': {'A1': (0, 1.45), 'A2': (0, 1.6), 'S': (0, 1.6)}}[CLS]
+# a capa e o cabelo comprido atrasam: o corpo recua e eles ficam para a frente; o golpe vai e eles ficam para trás
+CAPA = {'A1': 0.0, 'S': 0.85, 'A2': 0.62, 'H': 0.02, 'D1': 0.35, 'D2': 0.08}
+CABELO = {'A1': -0.12, 'S': 0.7, 'A2': 0.5, 'H': -0.15, 'D1': 0.3, 'D2': 0.0}
 YAW = 0; HAND0 = tuple(hand.rotation_euler); HANDB0 = tuple(hand_b.rotation_euler); HANDBL = hand_b.location.copy()
 BR = {'H': {1: 0.5, -1: 0.5}, 'D1': {1: -0.7, -1: -0.4}, 'D2': {1: -2.9, -1: -2.9}}
 def pose(t, ac=None):
@@ -538,9 +544,11 @@ def pose(t, ac=None):
     hand.rotation_euler = (HAND0[0] + pa, HAND0[1], HAND0[2]); hand_b.rotation_euler = (HANDB0[0] + pb, HANDB0[1], HANDB0[2]); hand_b.location = HANDBL
     if hand_b.parent != arms[-1]: hand_b.parent = arms[-1]
     body.rotation_euler = (0, 0, 0); head.rotation_euler = (0, 0, 0)
-    if ac in ('A1', 'A2') and CLS == 'arqueira': mira(ac)
-    if ac in ('A1', 'A2') and CLS == 'mago': conjura(ac)
-    cape_e.rotation_euler = (0.08 + (0 if t is None else 0.18 + 0.08*math.sin(t*2)), 0, 0)
+    if ac in ('A1', 'A2', 'S') and CLS == 'arqueira': mira('A1' if ac == 'A1' else 'A2')  # o S do arco é o próprio disparo
+    if ac in ('A1', 'A2', 'S', '~') and CLS == 'mago': conjura(ac)
+    # andando, a capa e o cabelo sobem quando o corpo desce e descem quando ele sobe (meio quadro de atraso)
+    cape_e.rotation_euler = (CAPA[ac] if ac in CAPA else 0.08 + (0 if t is None else 0.18 + 0.08*math.cos(t*2)), 0, 0)
+    cab_e.rotation_euler = (CABELO[ac] if ac in CABELO else 0 if t is None else 0.1 + 0.08*math.cos(t*2), 0, 0)
     body.location.z = 0 if t is None else 0.35*abs(math.sin(t))
 
 def aponta(sh, d):
@@ -574,15 +582,17 @@ def mira(ac):
         p0, p1 = seg_em; v = p1 - p0
         o.location = p0; o.rotation_euler = Vector((0, 0, 1)).rotation_difference(v.normalized()).to_euler(); o.scale = (1, 1, v.length)
 
+CONJ = {'A1': 0.0, 'S': 0.55, 'A2': 1.0}  # onde cada quadro fica no caminho do feitiço (0 = cajado erguido, 1 = apontado)
 def conjura(ac):
     """Mago: no A1 ergue o cajado bem alto, de pé, com a outra mão aberta para a frente (carregando a magia);
-    no A2 estende o cajado com força para o alvo, a ponta à frente, e a outra mão vai para trás"""
-    a1 = ac == 'A1'; th = 0.35 if a1 else -0.25
-    body.rotation_euler = (0.12 if a1 else -0.1, 0, th); head.rotation_euler = (0, 0, -0.6*th)
-    aponta(arms[1], (0.25, -0.35, 1) if a1 else (-0.1, -1, 0.55))
-    aponta(arms[-1], (-0.2, -1, 0.35) if a1 else (-0.5, 0.5, -0.8))
+    no A2 estende o cajado com força para o alvo, a ponta à frente, e a outra mão vai para trás; S e '~' ficam no meio"""
+    u = CONJ.get(ac, CONJ_U); L = lambda a, b: tuple(x*(1-u) + y*u for x, y in zip(a, b))
+    th = 0.35*(1-u) - 0.25*u
+    body.rotation_euler = (0.12*(1-u) - 0.1*u, 0, th); head.rotation_euler = (0, 0, -0.6*th)
+    aponta(arms[1], L((0.25, -0.35, 1), (-0.1, -1, 0.55)))
+    aponta(arms[-1], L((-0.2, -1, 0.35), (-0.5, 0.5, -0.8)))
     vl = bpy.context.view_layer; vl.update()
-    d = Vector((0.05, -0.12, 1) if a1 else (0, -0.75, 1)).normalized()
+    d = Vector(L((0.05, -0.12, 1), (0, -0.75, 1))).normalized()
     M = rel(arms[1]).to_3x3().normalized(); hand.rotation_euler = (M.inverted() @ d.to_track_quat('Z', 'Y').to_matrix()).to_euler()
 
 def camada(p):
@@ -610,9 +620,17 @@ for p in PECAS:
             YAW = math.radians(45*di); pose(None if f < 0 or ac else f/4*2*math.pi, ac); aplica(root, math.radians(45*di), ac)
             for o in meshes:
                 if o.get('so') or o.get('nao'): o.hide_render = o['peca'] != p or (o.get('so', ac) != ac) or (o.get('nao') == ac)
-            setp('id'); A = rr('/tmp/_id_%s.exr' % CLS); setp('luz'); B = rr('/tmp/_luz_%s.exr' % CLS); setp('nor'); N = rr('/tmp/_nor_%s.exr' % CLS)
+            setp('id'); A = rr('/tmp/_id_%s%s.exr' % (CLS, SEXO)); setp('luz'); B = rr('/tmp/_luz_%s%s.exr' % (CLS, SEXO)); setp('nor'); N = rr('/tmp/_nor_%s%s.exr' % (CLS, SEXO))
             idm = np.where(A[..., 3] > .5, np.rint(A[..., 0]*64-1), -1); gm = np.where(A[..., 3] > .5, np.rint(A[..., 1]*128-1), -1)
-            res['%s|%s_%d' % (p, dn, f+1)] = np.stack([idm, B[..., 0], A[..., 3], gm, A[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1).astype(np.float16)
+            q = np.stack([idm, B[..., 0], A[..., 3], gm, A[..., 2]*100, N[..., 0], N[..., 1], N[..., 2]], -1)
+            if ac == 'S' and p.startswith('arma:') and CLS != 'arqueira':  # o rastro da arma: o caminho do A1 até aqui
+                setp('id'); subs = []
+                for u in SUBS:
+                    entre(u, [GOLPE, PULSO]); CONJ_U = u*CONJ['S']; pose(None, '~'); aplica(root, YAW, '~')
+                    C = rr('/tmp/_sub_%s%s.exr' % (CLS, SEXO))
+                    subs.append((np.where(C[..., 3] > .5, np.rint(C[..., 0]*64-1), -1), C[..., 3], np.where(C[..., 3] > .5, np.rint(C[..., 1]*128-1), -1), C[..., 2]*100))
+                pose(None, ac); aplica(root, YAW, ac); q = rastro(q, subs, UP)
+            res['%s|%s_%d' % (p, dn, f+1)] = q.astype(np.float16)
     print('camada', p, flush=True)
 fn = os.path.join(OUT, 'herois_%s.npz' % CLS if SEXO == SEXO0 else 'herois_%s_%s.npz' % (CLS, SEXO))
 if so and os.path.exists(fn):  # só algumas peças: junta com o que já estava renderizado

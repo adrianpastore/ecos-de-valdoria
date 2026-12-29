@@ -10,8 +10,9 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(RAIZ, '..', 'img', 'arte')
 
 def nquadros(d, prefixo=''):
-    """5 (parado + 4 andando) ou 10 (mais as ações de arte/modelos/acoes.py: preparar, golpe, golpe sofrido, caindo, caído)"""
-    return 10 if '%sS_9' % prefixo in d.files else 5
+    """5 (parado + 4 andando), 10 (mais as ações de arte/modelos/acoes.py: preparar, golpe, golpe sofrido, caindo, caído)
+    ou 11 (mais o rastro do golpe, S, da etapa 6)"""
+    return 11 if '%sS_10' % prefixo in d.files else 10 if '%sS_9' % prefixo in d.files else 5
 def px(a, mats):
     """um quadro pixelado; se o render tem o passe do relevo, a imagem leva junto o relevo (.nm) para a luz da noite"""
     a = a.astype(np.float32)
@@ -127,7 +128,7 @@ def monstros():
     def um(n, arq, pe, base):
         q = quadros_anim(R(arq)); return (n, q, pe, base, 8, len(q)//8)
     folha('monstros', [um('lobo', 'lobo.npz', 3.6, 1), um('wyrm', 'wyrm.npz', 20*1.15, 1.6),
-                       um('senhorOssos', 'ossos.npz', 4*1.35, 1.7), um('raposaAnc', 'raposa.npz', 5*1.25, 1.5)])
+                       um('senhorOssos', 'ossos.npz', 4*1.35, 1.7), um('raposaAnc', 'raposaAnc.npz', 5*1.25, 1.5)])
     for reg, lista in COMUNS.items():
         itens = []
         for e in lista:
@@ -255,6 +256,8 @@ def efeitos():
                       ('ef_raizes', [ob('raizes_%d' % k) for k in range(4)], 0, 1, 1, 4),
                       ('pool0', [ob('nasc0')], 0, 1, 1, 1), ('pool1', [ob('nasc1')], 0, 1, 1, 1)])
     q = quadros_anim(R('urso.npz')); folha('urso', [('urso', q, 2.5, 1, 8, len(q)//8)])  # a Forma de Urso do Druida
+# só a Forma de Urso do Druida (o urso também sai no fim do efeitos(), mas aquele precisa do efeitos.npz)
+if '--urso' in sys.argv: q = quadros_anim(R('urso.npz')); folha('urso', [('urso', q, 2.5, 1, 8, len(q)//8)]); sys.exit()
 if '--efeitos' in sys.argv: efeitos(); sys.exit()
 if '--construcoes' in sys.argv: construcoes(); cenario(); sys.exit()
 if '--cenario' in sys.argv: cenario(); sys.exit()
