@@ -50,3 +50,33 @@ function chefeCartao(b){$('banner').classList.remove('show'); // o cartão já d
 const _uiSw=switchMapNow;switchMapNow=function(id,from){const r=_uiSw.apply(this,arguments);const M=MAPS[CUR];
  if(M&&M.boss){const b=mons.find(m=>m.boss&&!m.dead&&!m.owner);if(b)setTimeout(()=>{if(MAPS[CUR]===M&&!b.dead)chefeCartao(b);},700);}
  return r;};
+// Trocar de equipamento mais fácil (29/12/2026, pedido do dono): dois toques (ou clique duplo) num equipamento da bolsa equipa, dois toques
+// num espaço do boneco tira; arrastar um equipamento até o boneco (o lado esquerdo da bolsa) equipa. No mouse o arrasto começa ao mexer;
+// no toque, segurando o dedo parado por um instante (senão o dedo rola a bolsa). O renderBag do 99 chama bagToque e bagArrasta.
+// O "Equipar" fica sempre à vista no pé do detalhe, que rola por cima dele (CSS no fim do estilo.css).
+const BAGT={k:null,t:0,solto:0};
+function bagToque(key,eq){const now=performance.now();if(now<BAGT.solto)return true; // o clique que vem logo depois de soltar um arrasto
+ const duplo=BAGT.k===key+(eq?'e':'')&&now-BAGT.t<400;BAGT.k=key+(eq?'e':'');BAGT.t=now;if(!duplo)return false;BAGT.k=null;
+ if(eq){const it=Object.values(P.equip).find(x=>x&&x.id===key);if(it){itemAction('un',it);return true;}}
+ else if(bagTab==='equip'){const it=P.inv.find(x=>x.id===key);if(it){itemAction('eq',it);return true;}}
+ return false;}
+const ARR={on:false,e:null,x0:0,y0:0,t:0,fan:null,toque:false};
+function bagArrasta(ev,e,b){if(bagTab!=='equip'||ev.button>0)return;arrFim();
+ Object.assign(ARR,{e,x0:ev.clientX,y0:ev.clientY,toque:ev.pointerType!=='mouse',img:e.img,on:false});
+ if(ARR.toque)ARR.t=setTimeout(()=>arrComeca(ARR.x0,ARR.y0),280);
+ addEventListener('pointermove',arrMove);addEventListener('pointerup',arrSolta);addEventListener('pointercancel',arrFim);}
+function arrComeca(x,y){ARR.on=true;const f=ARR.fan=new Image();f.src=ARR.img;f.id='arrFan';f.alt='';document.body.append(f);arrPoe(x,y);
+ const it=P.inv.find(i=>i.id===ARR.e.key);const s=it&&document.querySelector(`[data-eq="${it.slot}"]`);if(s)s.classList.add('alvo');$('bagLeft').classList.add('alvo');}
+function arrPoe(x,y){if(ARR.fan){ARR.fan.style.left=x+'px';ARR.fan.style.top=y+'px';}if(ARR.on)$('bagLeft').classList.toggle('sobre',arrDentro(x,y));}
+function arrDentro(x,y){const r=$('bagLeft').getBoundingClientRect();return r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
+function arrMove(ev){if(!ARR.e)return;const dx=ev.clientX-ARR.x0,dy=ev.clientY-ARR.y0;
+ if(!ARR.on){if(ARR.toque){if(dx*dx+dy*dy>100)arrFim();return;}if(dx*dx+dy*dy>36)arrComeca(ev.clientX,ev.clientY);else return;}
+ arrPoe(ev.clientX,ev.clientY);}
+function arrSolta(ev){const on=ARR.on,e=ARR.e,dentro=on&&arrDentro(ev.clientX,ev.clientY);arrFim();if(!on)return;BAGT.solto=performance.now()+250;
+ const it=e&&P.inv.find(i=>i.id===e.key);if(dentro&&it)itemAction('eq',it);}
+function arrFim(){clearTimeout(ARR.t);ARR.on=false;ARR.e=null;if(ARR.fan){ARR.fan.remove();ARR.fan=null;}
+ document.querySelectorAll('.alvo,.sobre').forEach(x=>x.classList.remove('alvo','sobre'));
+ removeEventListener('pointermove',arrMove);removeEventListener('pointerup',arrSolta);removeEventListener('pointercancel',arrFim);}
+// com o dedo arrastando, a bolsa não rola
+$('bag').addEventListener('touchmove',ev=>{if(ARR.on)ev.preventDefault();},{passive:false});
+$('bag').addEventListener('contextmenu',ev=>{if(ARR.e)ev.preventDefault();});

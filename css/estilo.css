@@ -318,3 +318,14 @@ body.toque #chefeCard{top:28%} body.toque #chefeCard .cfr{width:54px;height:54px
 body.calmo .panel,body.calmo #menu,body.calmo #goldBox.pula,body.calmo .bar.ganho{animation:none}
 body.calmo .rg3::before,body.calmo .rg4::before{animation:none}
 body.calmo #chefeCard.vai .cfx{animation:chefeCalmo 2.6s steps(1) forwards} @keyframes chefeCalmo{0%{opacity:1}100%{opacity:0}}
+/* 58: o detalhe do item rola e os botões (Equipar, Vender…) ficam sempre no pé, à vista; arrastar até o boneco */
+#detail{max-height:190px;overflow:auto;padding-bottom:0}
+#detail .acts{position:sticky;bottom:0;margin:8px -10px 0;padding:7px 10px 8px;background:var(--panel2);border-top:1px solid var(--edge2)}
+body.toque #detail{padding-bottom:0}
+#invGrid .slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#arrFan{position:fixed;z-index:60;width:46px;height:46px;margin:-23px 0 0 -23px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));scale:1.15}
+#bagLeft.alvo{outline:2px dashed var(--edge);outline-offset:3px;border-radius:6px}
+#bagLeft.sobre{outline-color:#ffd24a;background:rgba(255,210,74,.08)}
+[data-eq].alvo{box-shadow:0 0 0 2px #ffd24a,0 0 10px rgba(255,210,74,.6)}
+body:not(.toque) #invGrid{max-height:max(124px,calc(min(88vh,720px) - 390px));overflow-y:auto;padding:3px;margin:-3px}
+body:not(.toque) #detail{max-height:170px}

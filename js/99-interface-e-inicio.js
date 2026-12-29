@@ -123,15 +123,15 @@ function renderBag(){const g=$('invGrid');g.innerHTML='';
  const E=bagEntries(),n=Math.max(24,Math.ceil(E.length/6)*6);
  for(let i=0;i<n;i++){const e=E[i],b=document.createElement('button');b.className='slot';
   if(e){if(e.border)b.style.borderColor=e.border;b.innerHTML=`<img src="${e.img}" alt="">`+(e.up?'<span class="up">▲</span>':'')+(e.n>1?`<span class="qt">${e.n}</span>`:'')+(e.ref?`<span class="qt">+${e.ref}</span>`:'');b.title=e.name;
-   if(sel&&!sel.eq&&sel.key===e.key)b.classList.add('sel');b.onclick=()=>{sel={key:e.key,eq:false};renderBag();};}
+   if(sel&&!sel.eq&&sel.key===e.key)b.classList.add('sel');b.onclick=()=>{if(bagToque(e.key,false))return;sel={key:e.key,eq:false};renderBag();};b.onpointerdown=ev=>bagArrasta(ev,e,b);}
   g.append(b);}
  document.querySelectorAll('[data-eq]').forEach(b=>{const s=b.dataset.eq,it=P.equip[s];b.style.borderColor=it?RARC[it.rar]:'';b.classList.toggle('sel',!!(it&&sel&&sel.key===it.id));
-  b.innerHTML=it?`<img src="${iconOf(it)}" alt="">`:`<span class="ph">${SLOTN[s]}</span>`;b.onclick=()=>{if(it){sel={key:it.id,eq:true};renderBag();}};});
+  b.innerHTML=it?`<img src="${iconOf(it)}" alt="">`:`<span class="ph">${SLOTN[s]}</span>`;b.onclick=()=>{if(it){if(bagToque(it.id,true))return;sel={key:it.id,eq:true};renderBag();}};});
  {const hs=heroSpr();$('dollImg').src=arteBoneco()||toURL(cropC(SPR[hs].n,HOX,0,19,HGH),6);}$('invCount').textContent=E.length?`${E.length} ${E.length>1?'tipos':'tipo'} de item`:'Nada nesta aba';$('sortBtn').style.display=bagTab==='equip'?'':'none';weightBar();
  const st=P.st;$('statsBox').innerHTML=`<span>Nível de Base</span><b>${P.lvl}</b><span>Nível de Classe</span><b>${P.jlvl} / ${jobCap()}</b><span>Vida</span><b>${st.hp}</b><span>Mana</span><b>${st.mp}</b><span>Ataque</span><b>${st.atk}</b><span>Defesa</span><b>${st.def}</b><span>Crítico</span><b>${st.crit}%</b><span>Velocidade</span><b>+${st.spd}%</b><span>Ouro</span><b>${P.gold}</b>`;
  const d=$('detail');if(sel&&!sel.eq&&sel.key.includes(':'))return stackDetail(d,sel.key);
  const it=sel&&(sel.eq?Object.values(P.equip).find(x=>x&&x.id===sel.key):P.inv.find(x=>x.id===sel.key));
- if(!it){d.innerHTML='<span style="color:var(--muted)">Toque num item para ver os detalhes.'+(bagTab==='equip'?' ▲ indica um item melhor que o equipado.':'')+'</span>';return;}
+ if(!it){d.innerHTML='<span style="color:var(--muted)">Toque num item para ver os detalhes.'+(bagTab==='equip'?' ▲ indica um item melhor que o equipado. Para equipar, toque duas vezes no item ou arraste até o boneco.':'')+'</span>';return;}
  const cur=P.equip[it.slot];let h=`<h3 class="r${it.rar}">${it.name}</h3><div class="meta">${SLOTN[it.slot]} • nível ${it.ilvl} • ${RAR[it.rar].n}</div>`;
  for(const k in it.stats)h+=`<div>${statLine(k,it.stats[k])}</div>`;
  h+=cartaSlotsHTML(it); // espaços para cartas (50)

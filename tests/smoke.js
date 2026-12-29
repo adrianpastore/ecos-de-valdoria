@@ -699,6 +699,15 @@
     if(!el||el.classList.contains('hidden')||el.querySelector('b').textContent!==b.name)throw 'sem o cartão do chefe';if(!chefeCv(b.type).getContext('2d').getImageData(0,0,64,64).data.some(v=>v>0))throw 'retrato do chefe vazio';
     if(!cartaCv('slime').getContext('2d').getImageData(4,4,16,18).data.some((v,i)=>i%4===0&&v<120))throw 'carta sem o desenho do monstro';
    }finally{P.gold=g0;OUROV.v=null;P.inv=inv0;renderBag();if(CUR!==m0){switchMapNow(m0,CUR);loading=false;}P.x=x0;P.y=y0;const el=$('chefeCard');if(el)el.classList.add('hidden');}});
+  t('bolsa (58): dois toques equipam e tiram, arrastar até o boneco equipa',()=>{const inv0=P.inv,eq0=Object.assign({},P.equip),tab0=bagTab;
+   try{toggle(bagEl,true);bagTab='equip';const a=genItem(10,0,'elmo',2,2),c=genItem(10,0,'anel',1,1);P.inv=[a,c];delete P.equip.elmo;delete P.equip.anel;renderBag();BAGT.k=null;BAGT.solto=0;
+    if(bagToque(a.id,false))throw 'um toque só já equipou';if(!bagToque(a.id,false)||P.equip.elmo!==a)throw 'dois toques não equiparam';
+    BAGT.k=null;bagToque(a.id,true);if(!bagToque(a.id,true)||P.equip.elmo)throw 'dois toques no boneco não tiraram';
+    const r=$('bagLeft').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/3;
+    bagArrasta({button:0,clientX:0,clientY:0,pointerType:'mouse'},{key:c.id,img:''},null);arrMove({clientX:20,clientY:20});if(!ARR.on)throw 'o arrasto não começou';
+    arrMove({clientX:x,clientY:y});arrSolta({clientX:x,clientY:y});if(P.equip.anel!==c)throw 'soltar no boneco não equipou';if(document.getElementById('arrFan'))throw 'o ícone do arrasto ficou na tela';
+    renderBag();if(!$('detail').querySelector('.acts')&&sel)throw 'sem os botões no detalhe';
+   }finally{arrFim();P.inv=inv0;P.equip=eq0;bagTab=tab0;sel=null;BAGT.solto=0;recalc();renderBag();toggle(bagEl,false);}});
   t('guilda: no máximo '+MISS_MAX+' missões aceitas',()=>{P.miss={on:[],cd:{}};for(const q of MISS)missAction('aceitar',q.id);if(P.miss.on.length!==MISS_MAX)throw P.miss.on.length+' aceitas';P.miss={on:[],cd:{}};});
  }catch(e){bad('teste interrompido',e);}
 
